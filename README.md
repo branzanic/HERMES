@@ -303,7 +303,7 @@ Psychopompos traces optimal electron transfer pathways through molecular systems
 If you use HERMES, please cite the paper and the software version you used:
 
 > A. M. V. Brânzanic and U. Ryde, *HERMES: A Cross-Framework Green's Function Analyzer for Electron-Transfer
-> Propagator Elements*, J. Chem. Theory Comput., submitted (2026).
+> Propagator Elements*, in preparation (2026).
 
 > A. M. V. Brânzanic and U. Ryde, *HERMES: Hierarchical Electronic Route Mapping via Eigenstate Summation*,
 > version 1.0.0, https://github.com/branzanic/HERMES (2026).
