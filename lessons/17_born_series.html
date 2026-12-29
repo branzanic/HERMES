@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 17: The Born Series</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style>
+<style>
+  dl.gloss { margin: 0.6rem 0 0; }
+  dl.gloss dt { font-weight: 700; color: var(--accent); margin-top: 0.85rem; font-size: 0.95rem; }
+  dl.gloss dt .alt { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  dl.gloss dd { margin: 0.15rem 0 0 0; color: var(--text); }
+  dl.gloss dd .trap { color: var(--warn); }
+  .gcol { columns: 2; column-gap: 2.2rem; }
+  @media (max-width: 760px) { .gcol { columns: 1; } }
+  .gcol dt { break-after: avoid; } .gcol dd { break-inside: avoid; margin-bottom: 0.2rem; }
+  table.num { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 0.9rem 0; }
+  table.num th, table.num td { padding: 0.38rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+  table.num th { font-size: 0.73rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  table.num td.n { font-family: ui-monospace, 'SF Mono', monospace; text-align: right; }
+  table.num tr.hi td { background: rgba(88,166,255,0.08); }
+  table.num tr.bad td { background: rgba(248,81,73,0.07); }
+  .runlabel { font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--text-muted);
+              text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+  .three { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.7rem; margin: 1.1rem 0; }
+  @media (max-width: 820px) { .three { grid-template-columns: 1fr; } }
+  .three > div { background: var(--surface); border: 1px solid var(--border);
+                 border-radius: 6px; padding: 0.85rem 0.95rem; border-left: 3px solid var(--accent); }
+  .three .tag { font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.74rem;
+                letter-spacing: 0.05em; color: var(--accent); }
+  .three p { font-size: 0.86rem; margin: 0.3rem 0 0; }
+</style>
+</head>
+<body>
+<div class="lesson-header">
+<div class="series">HERMES lessons &#183; 17</div>
+<h1>The Born Series</h1>
+<div class="subtitle">Perturbation theory for a propagator &#8212; where it comes from,
+what it costs, and where it stops working</div>
+</div>
+
+<div class="key-box">
+<div class="box-title">The short version</div>
+<p>Split the Hamiltonian into a part you can invert and a part you cannot,
+$H = H_0 + V$. The exact propagator then satisfies an identity,
+$G = G_0 + G_0 V G$, in which $G$ appears on both sides. Substituting it into itself
+repeatedly gives the <strong>Born series</strong>,</p>
+<div class="math-block">
+$$G \;=\; G_0 \;+\; G_0 V G_0 \;+\; G_0 V G_0 V G_0 \;+\; \cdots$$
+</div>
+<p>a sum over how many times the particle scatters. It converges when the spectral radius
+of $G_0 V$ is below one, which in a bridge means the coupling must be small compared with
+the gap between the bridge levels and the tunnelling energy. Everything HERMES computes is
+the <em>first term</em>.</p>
+</div>
+
+<h2>0. Index of terms</h2>
+
+<div class="concept-box">
+<div class="gcol">
+<dl class="gloss">
+
+<dt>unperturbed Hamiltonian <span class="alt">&#183; $H_0$</span></dt>
+<dd>The part you choose to solve exactly. The choice is yours and it is the single most
+consequential decision in the whole construction. <span class="trap">Different splits give
+different series, different diagrams, and different convergence conditions for the same
+molecule.</span></dd>
+
+<dt>perturbation <span class="alt">&#183; $V$</span></dt>
+<dd>Everything left over, $V = H - H_0$. Not necessarily small &#8212; whether it is small
+is exactly what section 7 measures.</dd>
+
+<dt>resolvent <span class="alt">&#183; Green's function, propagator</span></dt>
+<dd>$G(E) = (E - H)^{-1}$. A matrix, one element per pair of basis states. Its $(r,s)$
+element is the amplitude to get from $s$ to $r$ at energy $E$.</dd>
+
+<dt>free propagator <span class="alt">&#183; $G_0$</span></dt>
+<dd>$G_0(E) = (E - H_0)^{-1}$, the resolvent of the part you can invert.
+<span class="trap">&#8220;Free&#8221; means free of $V$, not short-ranged</span> &#8212;
+$G_0$ connects any two states directly.</dd>
+
+<dt>Born series</dt>
+<dd>The expansion of $G$ in powers of $V$. Named for Born's 1926 collision paper, where the
+first term of it became the Born approximation.</dd>
+
+<dt>Born approximation</dt>
+<dd>Truncating after the single-scattering term, $G \approx G_0 + G_0 V G_0$. The
+&#8220;first Born approximation&#8221;; keeping one more term gives the second.</dd>
+
+<dt>order</dt>
+<dd>How many factors of $V$ a term carries. Order $n$ means $n$ scattering events.</dd>
+
+<dt>spectral radius <span class="alt">&#183; $\rho$</span></dt>
+<dd>The largest absolute eigenvalue of a matrix. $\rho(G_0 V) &lt; 1$ is the convergence
+condition for the series, and it is checkable before you sum anything.</dd>
+
+<dt>Dyson's equation</dt>
+<dd>The same identity written with the <em>self-energy</em> in place of $V$,
+$G = G_0 + G_0 \Sigma G$, where $\Sigma$ collects everything that cannot be cut in two by
+severing one propagator line. Exact, and the resummed form of the series.</dd>
+
+<dt>self-energy <span class="alt">&#183; $\Sigma$</span></dt>
+<dd>The sum of all irreducible insertions. $\Sigma = 0$ is the statement that the propagator
+is undressed. <span class="trap">In the HERMES manuscript $\Sigma$ already means two other
+things</span> &#8212; the lead self-energy and the $GW$ self-energy &#8212; so read the
+context.</dd>
+
+<dt>$t$-matrix <span class="alt">&#183; scattering amplitude</span></dt>
+<dd>The resummation of all repeated scattering off <em>one</em> site,
+$t = V(1 - G_0 V)^{-1}$. Exact for a single scatterer at any strength, which is why it
+survives where the bare series does not.</dd>
+
+<dt>resonance</dt>
+<dd>$E$ coincides with an eigenvalue of $H_0$, so $G_0$ blows up. The series has nothing to
+converge to and the physics changes from tunnelling to real occupation of the bridge.</dd>
+
+<dt>superexchange <span class="alt">&#183; McConnell</span></dt>
+<dd>The lowest-order path term for a bridge, proportional to
+$\beta^{\,n-1}/\Delta^{\,n}$. One term of a Born series, with the convergence condition
+usually left unstated.</dd>
+
+</dl>
+</div>
+</div>
+
+<h2>1. The split, and why it is the whole game</h2>
+
+<p>Every perturbation theory begins by writing the Hamiltonian as something solvable plus
+a remainder,</p>
+
+<div class="math-block">
+$$H \;=\; H_0 \;+\; V .$$
+</div>
+
+<p>Nothing so far is an approximation. $H_0$ and $V$ are whatever you declare them to be,
+and the only requirement is that you can diagonalise or invert $H_0$. The approximation
+enters later, when the series in $V$ is truncated.</p>
+
+<p>The choice matters more than beginners expect. In many-body theory $H_0$ is the full
+one-electron Hamiltonian &#8212; kinetic energy and every nucleus &#8212; and $V$ is the
+electron&#8211;electron interaction. In the electron-transfer literature $H_0$ is the
+diagonal of site energies and $V$ is the inter-site coupling. Same molecule, same total $H$,
+two different series, two different sets of diagrams, and two different conditions for
+convergence. A statement that is true in one split can be meaningless in the other.</p>
+
+<div class="warning-box">
+<div class="box-title">The first trap</div>
+<p>&#8220;Perturbation theory converges&#8221; is not a property of a molecule. It is a
+property of a molecule <em>together with a choice of $H_0$</em>. Changing the split can turn
+a divergent expansion into a convergent one without changing any physics.</p>
+</div>
+
+<h2>2. Ordinary perturbation theory, and what it actually gives</h2>
+
+<p>The version taught first is Rayleigh&#8211;Schr&#246;dinger, which expands the
+<em>energies and states</em>. For a non-degenerate level $n$,</p>
+
+<div class="math-block">
+$$E_n \;=\; E_n^{(0)} \;+\; V_{nn} \;+\; \sum_{m \neq n}
+\frac{|V_{nm}|^{2}}{E_n^{(0)} - E_m^{(0)}} \;+\; \cdots$$
+</div>
+
+<p>The structure of the second-order term is worth staring at, because everything in this
+lesson is a generalisation of it. It is a sum over <em>other states</em>, each contributing
+a squared coupling divided by an energy denominator. Large coupling helps, small denominator
+helps, and when the denominator approaches zero the expression diverges &#8212; which is
+degenerate perturbation theory's reason to exist.</p>
+
+<p>Take the smallest possible example, two levels separated by $\Delta = 1$ and coupled by
+$v$:</p>
+
+<div class="math-block">
+$$H = \begin{pmatrix} 0 & v \\ v & \Delta \end{pmatrix},
+\qquad E_-^{\text{exact}} = \tfrac{1}{2}\left(\Delta - \sqrt{\Delta^2 + 4v^2}\right),
+\qquad E_-^{(2)} = -\frac{v^2}{\Delta}.$$
+</div>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; second and fourth order against the exact root</div>
+<div class="runlabel">$\Delta = 1$; $E^{(2)} = -v^2/\Delta$, $E^{(4)} = -v^2/\Delta + v^4/\Delta^3$</div>
+<table class="num">
+<tr><th>$v$</th><th>$v/\Delta$</th><th>exact $E_-$</th><th>2nd order</th><th>4th order</th>
+    <th>err 2nd</th><th>err 4th</th></tr>
+<tr><td class="n">0.05</td><td class="n">0.05</td><td class="n">&#8722;0.002494</td><td class="n">&#8722;0.002500</td><td class="n">&#8722;0.002494</td><td class="n">0.25&#8201;%</td><td class="n">0.001&#8201;%</td></tr>
+<tr><td class="n">0.10</td><td class="n">0.10</td><td class="n">&#8722;0.009902</td><td class="n">&#8722;0.010000</td><td class="n">&#8722;0.009900</td><td class="n">0.99&#8201;%</td><td class="n">0.02&#8201;%</td></tr>
+<tr><td class="n">0.20</td><td class="n">0.20</td><td class="n">&#8722;0.038516</td><td class="n">&#8722;0.040000</td><td class="n">&#8722;0.038400</td><td class="n">3.85&#8201;%</td><td class="n">0.30&#8201;%</td></tr>
+<tr><td class="n">0.30</td><td class="n">0.30</td><td class="n">&#8722;0.083095</td><td class="n">&#8722;0.090000</td><td class="n">&#8722;0.081900</td><td class="n">8.31&#8201;%</td><td class="n">1.44&#8201;%</td></tr>
+<tr class="hi"><td class="n">0.50</td><td class="n">0.50</td><td class="n">&#8722;0.207107</td><td class="n">&#8722;0.250000</td><td class="n">&#8722;0.187500</td><td class="n">20.7&#8201;%</td><td class="n">9.5&#8201;%</td></tr>
+<tr class="bad"><td class="n">0.80</td><td class="n">0.80</td><td class="n">&#8722;0.443398</td><td class="n">&#8722;0.640000</td><td class="n">&#8722;0.230400</td><td class="n">44.3&#8201;%</td><td class="n">48.0&#8201;%</td></tr>
+</table>
+<p>At $v/\Delta = 0.8$ the fourth-order result is <em>worse</em> than the second. That is
+the signature of a divergent series rather than a slowly converging one, and adding terms
+will not rescue it.</p>
+</div>
+
+<h2>3. Why a propagator instead of a state</h2>
+
+<p>Rayleigh&#8211;Schr&#246;dinger answers &#8220;what is the energy of level $n$&#8221;. For
+electron transfer that is the wrong question. We want the amplitude to get from one place to
+another at a fixed energy, which is a property of the whole spectrum at once. The object
+that carries it is the resolvent,</p>
+
+<div class="math-block">
+$$G(E) \;=\; \bigl(E - H\bigr)^{-1},$$
+</div>
+
+<p>whose $(r,s)$ element is the amplitude for propagation from $s$ to $r$ at energy $E$.
+Expanding $G$ rather than $E_n$ has three advantages. It gives a matrix rather than a
+number, so it carries spatial information. It is defined at any $E$, not just at an
+eigenvalue. And its expansion has an exact closed form, which Rayleigh&#8211;Schr&#246;dinger
+does not.</p>
+
+<h2>4. The identity everything follows from</h2>
+
+<div class="derivation-box">
+<div class="box-title">Three lines</div>
+<p>Write $G = (E - H_0 - V)^{-1}$ and $G_0 = (E - H_0)^{-1}$. Then
+$G^{-1} = E - H_0 - V = G_0^{-1} - V$. Multiply by $G_0$ on the left and $G$ on the right:</p>
+<div class="math-block">
+$$G_0\,G^{-1}\,G \;=\; G_0\bigl(G_0^{-1} - V\bigr)G
+\qquad\Longrightarrow\qquad
+G_0 \;=\; G - G_0 V G,$$
+</div>
+<p>and rearranging gives the identity</p>
+<div class="math-block">
+$$\boxed{\;G \;=\; G_0 \;+\; G_0\,V\,G\;}$$
+</div>
+<p>This is <em>exact</em>. No approximation has been made and nothing has been assumed small.
+$G$ appears on both sides, which is what makes it useful.</p>
+</div>
+
+<h2>5. Iterating it: the Born series</h2>
+
+<p>Substitute the identity into its own right-hand side. The first substitution gives
+$G = G_0 + G_0 V (G_0 + G_0 V G)$; the second expands the remaining $G$ again, and so on:</p>
+
+<div class="math-block">
+$$G \;=\; G_0 \;+\; G_0 V G_0 \;+\; G_0 V G_0 V G_0
+\;+\; G_0 V G_0 V G_0 V G_0 \;+\; \cdots$$
+</div>
+
+<p>Every term alternates free propagation with one action of the perturbation. Read left to
+right it is a history &#8212; propagate freely, scatter, propagate freely, scatter again,
+propagate freely out. The term with $n$ factors of $V$ is the $n$-th order term and describes
+$n$ scattering events.</p>
+
+<p>In a basis of sites this becomes explicit. With a local perturbation that is diagonal,
+$V_{aa} = U_a$,</p>
+
+<div class="math-block">
+$$G_{rs} \;=\; G^{0}_{rs}
+\;+\; \sum_{a} G^{0}_{ra}\,U_a\,G^{0}_{as}
+\;+\; \sum_{a,b} G^{0}_{ra}\,U_a\,G^{0}_{ab}\,U_b\,G^{0}_{bs}
+\;+\; \cdots$$
+</div>
+
+<p>and each new order adds one sum over the site at which the scattering happens. This is the
+expression the manuscript's section 2.10 carries, and it is why the cost grows so quickly
+&#8212; order $n$ costs $n$ nested sums over the bridge.</p>
+
+<h2>6. Order by order, measured</h2>
+
+<p>Take a five-site linear bridge. All sites sit at $\Delta$ above the tunnelling energy,
+nearest neighbours are coupled by $\beta$, and we evaluate at $E = 0$. Then
+$H_0 = \Delta\mathbf{1}$, $V = \beta\mathbf{A}$ with $\mathbf{A}$ the adjacency matrix, and
+$G_0 = -\mathbf{1}/\Delta$. We watch the $(1,5)$ element, the end-to-end amplitude.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; partial sums of the Born series</div>
+<div class="runlabel">5-site bridge, $\beta/\Delta = 0.3$, $E = 0$; exact $G_{15} = -0.01219329$</div>
+<table class="num">
+<tr><th>order</th><th>partial sum</th><th>error</th><th></th></tr>
+<tr><td class="n">0</td><td class="n">0.00000000</td><td class="n">100&#8201;%</td><td>no path yet</td></tr>
+<tr><td class="n">1&#8211;3</td><td class="n">0.00000000</td><td class="n">100&#8201;%</td><td>still too few hops</td></tr>
+<tr class="hi"><td class="n">4</td><td class="n">&#8722;0.00810000</td><td class="n">33.6&#8201;%</td><td>first non-zero &#8212; the McConnell term</td></tr>
+<tr><td class="n">5</td><td class="n">&#8722;0.00810000</td><td class="n">33.6&#8201;%</td><td>odd order contributes nothing</td></tr>
+<tr><td class="n">6</td><td class="n">&#8722;0.01101600</td><td class="n">9.66&#8201;%</td><td></td></tr>
+<tr><td class="n">8</td><td class="n">&#8722;0.01186893</td><td class="n">2.66&#8201;%</td><td></td></tr>
+<tr><td class="n">10</td><td class="n">&#8722;0.01210513</td><td class="n">0.72&#8201;%</td><td></td></tr>
+<tr><td class="n">12</td><td class="n">&#8722;0.01216943</td><td class="n">0.20&#8201;%</td><td></td></tr>
+</table>
+</div>
+
+<p>Two features of that table are worth more than the convergence itself.</p>
+
+<p><strong>The first four orders give exactly zero.</strong> The $(1,5)$ element cannot be
+reached in fewer than four hops, so every term below fourth order is identically zero for
+this pair. The series does not start at order zero for a non-local quantity &#8212; it starts
+at the shortest path, and the order at which it starts <em>is</em> the number of bonds
+between the two atoms. That is the origin of exponential distance decay.</p>
+
+<p><strong>Odd orders contribute nothing at all.</strong> A linear chain is bipartite:
+sites 1, 3, 5 form one sublattice and 2, 4 the other. Any walk from site 1 to site 5 joins
+two atoms of the same sublattice and therefore has even length. Odd-order terms have no walks
+to contribute. The same sublattice argument, applied to benzene at midgap, is what makes the
+meta coupling vanish.</p>
+
+<h2>7. The radius of convergence</h2>
+
+<p>The series is a geometric series in the operator $G_0 V$, so it converges when that
+operator's spectral radius is below one:</p>
+
+<div class="math-block">
+$$\rho\bigl(G_0 V\bigr) \;&lt;\; 1 .$$
+</div>
+
+<p>For the bridge above, $G_0 = -\mathbf{1}/\Delta$ and $V = \beta\mathbf{A}$, so
+$\rho = (\beta/\Delta)\,\rho(\mathbf{A})$, and for an $n$-site chain
+$\rho(\mathbf{A}) = 2\cos\!\bigl(\pi/(n+1)\bigr)$. The condition becomes</p>
+
+<div class="math-block">
+$$\frac{\beta}{\Delta}\cdot 2\cos\frac{\pi}{n+1} \;&lt;\; 1 ,$$
+</div>
+
+<p>which tightens as the bridge lengthens, approaching $\beta/\Delta &lt; 1/2$.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; summing 30 orders at each coupling strength</div>
+<div class="runlabel">5-site bridge, $E = 0$, partial sum to order 30 against the exact inverse</div>
+<table class="num">
+<tr><th>$\beta/\Delta$</th><th>$\rho(G_0V)$</th><th>exact $G_{15}$</th>
+    <th>sum to 30</th><th>error</th><th>converges?</th></tr>
+<tr><td class="n">0.10</td><td class="n">0.173</td><td class="n">&#8722;0.00010413</td><td class="n">&#8722;0.00010413</td><td class="n">0.0000&#8201;%</td><td>yes</td></tr>
+<tr><td class="n">0.20</td><td class="n">0.346</td><td class="n">&#8722;0.00189394</td><td class="n">&#8722;0.00189394</td><td class="n">0.0000&#8201;%</td><td>yes</td></tr>
+<tr><td class="n">0.30</td><td class="n">0.520</td><td class="n">&#8722;0.01219329</td><td class="n">&#8722;0.01219330</td><td class="n">0.0000&#8201;%</td><td>yes</td></tr>
+<tr><td class="n">0.40</td><td class="n">0.693</td><td class="n">&#8722;0.05860806</td><td class="n">&#8722;0.05860550</td><td class="n">0.0043&#8201;%</td><td>yes</td></tr>
+<tr class="hi"><td class="n">0.49</td><td class="n">0.849</td><td class="n">&#8722;0.27122855</td><td class="n">&#8722;0.26810000</td><td class="n">1.15&#8201;%</td><td>yes, slowly</td></tr>
+<tr class="hi"><td class="n">0.50</td><td class="n">0.866</td><td class="n">&#8722;0.33333333</td><td class="n">&#8722;0.32665200</td><td class="n">2.00&#8201;%</td><td>yes, slowly</td></tr>
+<tr class="bad"><td class="n">0.60</td><td class="n">1.039</td><td class="n">&#8201;2.53125000</td><td class="n">&#8722;4.60613000</td><td class="n">282&#8201;%</td><td>NO</td></tr>
+<tr class="bad"><td class="n">0.80</td><td class="n">1.386</td><td class="n">&#8201;1.23671498</td><td class="n">&#8722;6177.23</td><td class="n">5&#215;10&#8309;&#8201;%</td><td>NO</td></tr>
+</table>
+</div>
+
+<p>Note what happens either side of $\rho = 1$. Below it, thirty terms are enough for six
+decimal places. Above it, thirty terms are not merely inaccurate &#8212; they are further
+from the answer than the first term alone, and adding more makes it worse without limit. The
+exact $G_{15}$ still exists at $\beta/\Delta = 0.6$; it is $+2.53$. The series simply has no
+access to it.</p>
+
+<div class="warning-box">
+<div class="box-title">Why this matters for electron transfer</div>
+<p>The McConnell superexchange formula is the lowest-order term of this series. For a
+saturated bridge, $\beta/\Delta$ is small and the formula is excellent. For a conjugated
+bridge the two energies are comparable, which puts you at or past the right-hand end of that
+table. A pathway analysis in that regime is not a poor approximation &#8212; it is a term
+of a series that does not converge.</p>
+</div>
+
+<h2>8. Resummation: Dyson's equation</h2>
+
+<p>Nothing forces us to sum the series term by term. Starting again from
+$G^{-1} = G_0^{-1} - V$ and inverting directly gives the closed form</p>
+
+<div class="math-block">
+$$G \;=\; \bigl(G_0^{-1} - V\bigr)^{-1},$$
+</div>
+
+<p>which is the whole series in one expression and is valid whether or not the series
+converges. Written with the self-energy in place of the bare perturbation it is Dyson's
+equation, $G = G_0 + G_0 \Sigma G$, with $\Sigma$ the sum of all insertions that cannot be
+cut in two by severing a single propagator line.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; the closed form against the summed series</div>
+<div class="runlabel">5-site bridge, $\beta/\Delta = 0.3$, $E = 0$, worst matrix element</div>
+<table class="num">
+<tr><th>quantity</th><th>max deviation from $(E-H)^{-1}$</th></tr>
+<tr><td>$\bigl(G_0^{-1} - V\bigr)^{-1}$</td><td class="n">0.000&#215;10&#8304;</td></tr>
+<tr><td>sum of 200 Born terms</td><td class="n">4.441&#215;10&#8315;&#185;&#8310;</td></tr>
+</table>
+<p>The closed form is exact to machine zero because it is the same matrix inverse. The
+series reaches the same answer only because $\rho = 0.52 &lt; 1$ here.</p>
+</div>
+
+<h2>9. One site done exactly: the $t$-matrix</h2>
+
+<p>There is a middle route between truncating and inverting. If the perturbation sits on a
+single site, the repeated scattering off <em>that</em> site forms a geometric series that can
+be summed in closed form without touching anything else:</p>
+
+<div class="math-block">
+$$t \;=\; \frac{V}{1 - G_0 V},
+\qquad\text{so that}\qquad
+G \;=\; G_0 + G_0\,t\,G_0 \quad\text{exactly.}$$
+</div>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; a single site, $\Delta = 1$, $U = 0.6$, $E = 0$</div>
+<table class="num">
+<tr><th>quantity</th><th>value</th></tr>
+<tr><td>free propagator $g = 1/(E-\Delta)$</td><td class="n">&#8722;1.00000000</td></tr>
+<tr><td>exact $G = 1/(E-\Delta-U)$</td><td class="n">&#8722;0.62500000</td></tr>
+<tr><td>$t = U/(1-gU)$</td><td class="n">&#8201;0.37500000</td></tr>
+<tr class="hi"><td>$g + g\,t\,g$</td><td class="n">&#8722;0.62500000</td></tr>
+</table>
+<div class="runlabel">the bare series at the same coupling, order by order</div>
+<table class="num">
+<tr><th>order</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>6</th><th>8</th></tr>
+<tr><td>partial sum</td><td class="n">&#8722;1.000</td><td class="n">&#8722;0.400</td><td class="n">&#8722;0.760</td><td class="n">&#8722;0.544</td><td class="n">&#8722;0.674</td><td class="n">&#8722;0.642</td><td class="n">&#8722;0.631</td></tr>
+</table>
+<p>Eight orders of the bare series still have not reached three figures, oscillating about
+the answer with $|gU| = 0.6$ per step. The $t$-matrix gets there in one line because it sums
+that oscillation analytically.</p>
+</div>
+
+<p>This is the resummation a circled vertex represents in a diagram. A bare vertex is one
+factor of $V$; a circled one is $t$, the whole tower of repeats at that site.</p>
+
+<h2>10. Resonance, where there is nothing to converge to</h2>
+
+<p>Let the bridge levels fall towards the tunnelling energy. $G_0 = -\mathbf{1}/\Delta$ grows
+without bound, and with it the spectral radius.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; closing the gap at fixed coupling</div>
+<div class="runlabel">5-site bridge, $\beta = 0.3$ held fixed, $E = 0$, $\Delta$ decreasing</div>
+<table class="num">
+<tr><th>$\Delta$</th><th>$\beta/\Delta$</th><th>$\rho(G_0V)$</th><th>exact $G_{15}$</th>
+    <th>lowest-order term</th><th>ratio</th></tr>
+<tr><td class="n">1.00</td><td class="n">0.30</td><td class="n">0.520</td><td class="n">&#8722;0.0122</td><td class="n">&#8722;0.0081</td><td class="n">0.66</td></tr>
+<tr class="bad"><td class="n">0.50</td><td class="n">0.60</td><td class="n">1.039</td><td class="n">&#8201;5.0625</td><td class="n">&#8722;0.2592</td><td class="n">0.05</td></tr>
+<tr class="bad"><td class="n">0.20</td><td class="n">1.50</td><td class="n">2.598</td><td class="n">&#8722;3.5217</td><td class="n">&#8722;25.31</td><td class="n">7.19</td></tr>
+<tr class="bad"><td class="n">0.10</td><td class="n">3.00</td><td class="n">5.196</td><td class="n">&#8722;3.8942</td><td class="n">&#8722;810.0</td><td class="n">208</td></tr>
+<tr class="bad"><td class="n">0.05</td><td class="n">6.00</td><td class="n">10.392</td><td class="n">&#8722;6.9212</td><td class="n">&#8722;25920</td><td class="n">3745</td></tr>
+</table>
+</div>
+
+<p>At $\Delta = 0.05$ the lowest-order term overestimates by a factor of 3745 and the sign
+has stopped meaning anything. Notice also that the exact answer stays finite and modest
+throughout &#8212; a few units &#8212; while the series estimate explodes. The physics has
+not become violent; the expansion has stopped describing it. Physically this is the crossover
+from tunnelling, where the bridge is virtual, to real occupation of the bridge, where
+transport becomes sequential hopping and a different model is needed.</p>
+
+<h2>11. The same thing in diagrams</h2>
+
+<p>Each term in the series has a picture. A directed line is a free propagator, a dot on it
+is a vertex, and a dashed line to a cross is the scatterer. Reading upward in time:</p>
+
+<div class="figure">
+<svg viewBox="0 0 780 232" role="img" aria-label="First three terms of the Born series as Feynman diagrams">
+<line x1="95" y1="182" x2="95" y2="42" stroke="#e6edf3" stroke-width="2"/>
+<polygon points="90.5,117.0 99.5,117.0 95,108.0" fill="#e6edf3"/>
+<circle cx="95" cy="182" r="4" fill="#e6edf3"/>
+<circle cx="95" cy="42" r="4" fill="#e6edf3"/>
+<text x="95" y="202" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" fill="#8b949e">r</text>
+<text x="95" y="32" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" fill="#8b949e">s</text>
+<text x="95" y="215" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#8b949e">G0</text>
+<text x="190" y="118" text-anchor="middle" font-family="ui-monospace,monospace" font-size="18" fill="#e6edf3">+</text>
+<line x1="285" y1="182" x2="285" y2="42" stroke="#e6edf3" stroke-width="2"/>
+<polygon points="280.5,152.0 289.5,152.0 285,143.0" fill="#e6edf3"/>
+<circle cx="285" cy="182" r="4" fill="#e6edf3"/>
+<circle cx="285" cy="42" r="4" fill="#e6edf3"/>
+<text x="285" y="202" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" fill="#8b949e">r</text>
+<text x="285" y="32" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" fill="#8b949e">s</text>
+<circle cx="285" cy="112" r="4.5" fill="#58a6ff"/>
+<line x1="290" y1="112" x2="331" y2="112" stroke="#8b949e" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="343" y="117" text-anchor="middle" font-family="ui-monospace,monospace" font-size="15" fill="#f85149">&#215;</text>
+<text x="285" y="215" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#8b949e">G0 V G0</text>
+<text x="420" y="118" text-anchor="middle" font-family="ui-monospace,monospace" font-size="18" fill="#e6edf3">+</text>
+<line x1="515" y1="182" x2="515" y2="42" stroke="#e6edf3" stroke-width="2"/>
+<polygon points="510.5,137.0 519.5,137.0 515,128.0" fill="#e6edf3"/>
+<circle cx="515" cy="182" r="4" fill="#e6edf3"/>
+<circle cx="515" cy="42" r="4" fill="#e6edf3"/>
+<text x="515" y="202" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" fill="#8b949e">r</text>
+<text x="515" y="32" text-anchor="middle" font-family="ui-monospace,monospace" font-size="12" fill="#8b949e">s</text>
+<circle cx="515" cy="82" r="4.5" fill="#58a6ff"/>
+<line x1="520" y1="82" x2="561" y2="82" stroke="#8b949e" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="573" y="87" text-anchor="middle" font-family="ui-monospace,monospace" font-size="15" fill="#f85149">&#215;</text>
+<circle cx="515" cy="142" r="4.5" fill="#58a6ff"/>
+<line x1="520" y1="142" x2="561" y2="142" stroke="#8b949e" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="573" y="147" text-anchor="middle" font-family="ui-monospace,monospace" font-size="15" fill="#f85149">&#215;</text>
+<text x="515" y="215" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#8b949e">G0 V G0 V G0</text>
+<text x="675" y="118" text-anchor="middle" font-family="ui-monospace,monospace" font-size="18" fill="#e6edf3">+ &#8943;</text>
+</svg>
+<div class="figure-caption">The first three terms. Time runs upward. A directed line is a
+free propagator, a blue dot a vertex, and the red cross the scatterer reached by the dashed
+interaction line. Count crosses to read off the order.</div>
+</div>
+
+<p>The rules are mechanical. Each internal line is a factor of $G_0$, each vertex a factor
+of $V$, and each internal vertex position is summed over. A diagram with $n$ crosses has
+$n+1$ lines and $n$ sums, which is the cost statement of section 5 drawn rather than
+written.</p>
+
+<p>Resummation has a picture too. The $t$-matrix of section 9 replaces an unbounded tower of
+repeated scatterings at one site with a single circled vertex, and Dyson's equation replaces
+the whole series with a double line.</p>
+
+<h2>12. Where HERMES sits</h2>
+
+<p>HERMES evaluates</p>
+
+<div class="math-block">
+$$G_{rs} \;=\; \sum_k \frac{C_{rk} C_{sk}}{E_\mathrm{F} - \varepsilon_k},$$
+</div>
+
+<p>which in the many-body split &#8212; $H_0$ the full one-electron Hamiltonian, $V$ the
+electron&#8211;electron interaction &#8212; is the <em>zeroth</em> term. No scattering, no
+insertions, every pole at unit weight. In Dyson's language, $\Sigma = 0$ and $Z = 1$.</p>
+
+<p>Two consequences follow, and they pull in opposite directions.</p>
+
+<p>Because it is term zero of <em>that</em> split, every nucleus and the entire molecular
+framework are already inside it. $G_{rs}$ is not a short-range quantity being extrapolated;
+it is an exact matrix element of the one-electron problem, with correlation left out.</p>
+
+<p>But a route built from several such elements multiplied together is <em>not</em> a term of
+any series. The terms of section 5 alternate $G_0$ with $V$. A product $G_{ra}G_{as}$ has no
+vertex between the two factors, carries no factor of $V$, and so has no order. Concretely,
+$\sum_a G_{ra}G_{as} = (G^2)_{rs} \neq G_{rs}$. Psychopompos routes are a comparative device
+for finding which atoms carry the coupling, and the manuscript says so explicitly where it
+notes that a path score has dimensions of (inverse energy)$^{N_\text{hops}}$ and is not an
+observable.</p>
+
+<h2>13. Traps</h2>
+
+<div class="warning-box">
+<div class="box-title">Six ways to get this wrong</div>
+<p><strong>Assuming small $V$ means convergence.</strong> The condition is
+$\rho(G_0V) &lt; 1$, which couples $V$ to the <em>denominator</em>. A modest $V$ with a small
+gap diverges; a large $V$ far off resonance converges.</p>
+<p><strong>Reading a truncation error as a physical effect.</strong> At
+$\beta/\Delta = 0.6$ the lowest-order term has the wrong sign. Nothing about the molecule
+changed sign.</p>
+<p><strong>Adding more terms to fix a divergent series.</strong> Sections 2 and 7 both show
+the error growing with order. Resum or repartition instead.</p>
+<p><strong>Mixing the two splits.</strong> Statements about the many-body series do not
+transfer to the transfer-Hamiltonian series, or the other way round.</p>
+<p><strong>Forgetting the series starts late.</strong> For a non-local element the first
+several orders are identically zero, so &#8220;first order&#8221; and &#8220;first
+non-vanishing&#8221; are different things.</p>
+<p><strong>Treating a product of propagators as a term.</strong> It has no vertex and no
+order. See section 12.</p>
+</div>
+
+<div class="concept-box">
+<div class="box-title">Reproducing every number here</div>
+<p>All tables come from <code>lesson17_numerics.py</code> in this directory. Run
+<code>python3 lesson17_numerics.py</code>; its section headings match this lesson's.</p>
+</div>
+
+<div class="nav-footer">
+<a href="16_diabatic_couplings.html">&#8592; Lesson 16: A Scalar and a Matrix</a>
+<span></span>
+</div>
+
+</body>
+</html>

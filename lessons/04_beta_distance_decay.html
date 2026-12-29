@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4: Measuring β — the Distance-Decay of Electronic Coupling</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: {
+      ready: () => {
+        MathJax.startup.defaultReady();
+        document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3');
+      }
+    }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- HEADER -->
+<!-- ============================================================ -->
+<div class="lesson-header">
+  <div class="series">HERMES Lesson Series</div>
+  <h1>Lesson 4: Measuring $\beta$, the Distance-Decay of Electronic Coupling</h1>
+  <div class="subtitle">How to pull a tunnelling decay constant out of a Green's-function coupling &mdash; and the one thing that quietly wrecks it</div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 1. WHAT BETA IS -->
+<!-- ============================================================ -->
+<h2>1. What $\beta$ Is, and Why It's the Number That Matters</h2>
+
+<p>In non-adiabatic electron transfer the rate factorises (golden rule) into a nuclear part and an <em>electronic</em> part &mdash; the donor&ndash;acceptor coupling $H_{DA}$. At any distance worth caring about, donor and acceptor don't touch: the coupling is built entirely from <em>virtual occupation of the bridge</em> &mdash; McConnell superexchange. That coupling decays geometrically with the number of bridge units, i.e. exponentially with distance:</p>
+
+<div class="math-block">
+$$|H_{DA}| \propto e^{-(\beta/2)\,R} \qquad \Longrightarrow \qquad |H_{DA}|^2 \propto e^{-\beta\,R}$$
+</div>
+
+<div class="concept-box">
+  <div class="box-title">Typical values</div>
+  <p>$\beta$ is a per-&Aring;ngstr&ouml;m attenuation. $\sigma$-bridges: $\sim 0.8$&ndash;$1.0$ &Aring;$^{-1}$ (steep). $\pi$-wires: $\sim 0.1$&ndash;$0.4$ &Aring;$^{-1}$ (shallow). One number separates a molecular wire from an insulator. Getting $\beta$ right is the whole game &mdash; and it is more delicate than it looks.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 2. THE RECIPE -->
+<!-- ============================================================ -->
+<h2>2. Three Steps from Orbitals to $\beta$</h2>
+
+<h3>Step 1: Get the coupling from the Green's function</h3>
+
+<p>HERMES computes the Yoshizawa orbital-communication transmission between two atoms $r$, $s$ in the NAO basis:</p>
+
+<div class="math-block">
+$$G_{rs} = \sum_k \frac{C_{rk}\, C_{sk}}{E_F - \varepsilon_k}$$
+</div>
+
+<p>Sum over molecular orbitals $k$, with coefficients on the two atoms and the orbital energy $\varepsilon_k$, evaluated at the Fermi level $E_F$ (default: the HOMO&ndash;LUMO midpoint). $|G_{rs}|$ is our proxy for $|H_{DA}|$.</p>
+
+<h3>Step 2: Measure it at a spread of distances</h3>
+
+<p>Take a set of donor/acceptor pairs at different separations $R$ (here: every pair of guanines in the duplex). For each pair, the coupling is the peak $|G_{rs}|$ over the atoms of the two redox centres.</p>
+
+<h3>Step 3: Fit the log, double the slope</h3>
+
+<p>Plot $\ln|G|$ against $R$ and fit a line. Because $|H|$ decays as $e^{-(\beta/2)R}$, the slope of $\ln|G|$ is $-\beta/2$:</p>
+
+<div class="math-block">
+$$\beta_{\text{rate}} = -2 \times \text{slope}(\ln|G| \;\text{vs}\; R)$$
+</div>
+
+<div class="warning-box">
+  <div class="box-title">The factor of 2</div>
+  <p>The factor of 2 is the difference between the coupling and the coupling <em>squared</em>. The rate $k_{ET} \propto |H_{DA}|^2$, so $\beta_{\text{rate}} = 2\,\beta_{\text{coupling}}$. Miss it and your $\beta$ is off by exactly $\times 2$.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 3. WORKED EXAMPLE -->
+<!-- ============================================================ -->
+<h2>3. Worked Example: DNA Hole Transport</h2>
+
+<h3>3.1 Guanine-to-guanine across the Dickerson dodecamer</h3>
+
+<p>The hole in DNA lives on guanine (lowest oxidation potential) and hops guanine-to-guanine. In 5&prime;-CGCGAATTCGCG-3&prime; the eight guanines sit at the two helix ends with a guanine-free A&middot;T tract in between. Plotting the peak guanine$\leftrightarrow$guanine coupling against centre-to-centre distance gives the fit below.</p>
+
+<div class="figure">
+  <svg viewBox="0 0 660 400" role="img" aria-label="Log coupling versus distance, showing two regimes and the beta fit line">
+    <!-- floor band -->
+    <rect x="70" y="278" width="550" height="62" fill="var(--text-muted)" opacity="0.1"/>
+    <text x="614" y="296" text-anchor="end" font-family="inherit" font-size="11" fill="var(--text-muted)">numerical floor</text>
+    <!-- gridlines y (log10 0..-5) -->
+    <g font-family="'SF Mono',monospace" font-size="11" fill="var(--text-muted)">
+      <line x1="70" y1="30"  x2="620" y2="30"  stroke="var(--border)"/>
+      <line x1="70" y1="92"  x2="620" y2="92"  stroke="var(--border)"/>
+      <line x1="70" y1="154" x2="620" y2="154" stroke="var(--border)"/>
+      <line x1="70" y1="216" x2="620" y2="216" stroke="var(--border)"/>
+      <line x1="70" y1="278" x2="620" y2="278" stroke="var(--border)"/>
+      <line x1="70" y1="340" x2="620" y2="340" stroke="var(--border)"/>
+      <text x="62" y="34"  text-anchor="end">1</text>
+      <text x="62" y="96"  text-anchor="end">0.1</text>
+      <text x="62" y="158" text-anchor="end">10&#x207B;&#xB2;</text>
+      <text x="62" y="220" text-anchor="end">10&#x207B;&#xB3;</text>
+      <text x="62" y="282" text-anchor="end">10&#x207B;&#x2074;</text>
+      <text x="62" y="344" text-anchor="end">10&#x207B;&#x2075;</text>
+    </g>
+    <!-- x ticks (distance) -->
+    <g font-family="'SF Mono',monospace" font-size="11" fill="var(--text-muted)">
+      <line x1="70" y1="340" x2="620" y2="340" stroke="var(--text)" opacity=".35"/>
+      <text x="104" y="360" text-anchor="middle">5</text>
+      <text x="277" y="360" text-anchor="middle">10</text>
+      <text x="449" y="360" text-anchor="middle">15</text>
+      <text x="618" y="360" text-anchor="middle">20 &#xC5;</text>
+    </g>
+    <!-- fit line -->
+    <line x1="87" y1="41" x2="457" y2="340" stroke="var(--accent)" stroke-width="2" stroke-dasharray="7 5" opacity=".85"/>
+    <!-- strong (blue) points — stacked guanines -->
+    <g fill="var(--accent)">
+      <circle cx="139" cy="47" r="5"/><circle cx="135" cy="52" r="5"/>
+      <circle cx="122" cy="57" r="5"/><circle cx="118" cy="60" r="5"/>
+      <circle cx="122" cy="70" r="5"/><circle cx="125" cy="82" r="5"/>
+      <circle cx="183" cy="129" r="5"/><circle cx="180" cy="137" r="5"/>
+      <circle cx="197" cy="142" r="5"/><circle cx="183" cy="145" r="5"/>
+      <circle cx="300" cy="197" r="5"/><circle cx="304" cy="216" r="5"/>
+    </g>
+    <!-- AT crossing point (amber, on the floor) -->
+    <circle cx="503" cy="321" r="6" fill="var(--warn)"/>
+    <text x="503" y="312" text-anchor="middle" font-family="inherit" font-size="11" fill="var(--warn)">A4&middot;B16 = 2&times;10&#x207B;&#x2075;</text>
+    <!-- region labels -->
+    <text x="150" y="24" font-family="inherit" font-size="12" fill="var(--accent)" font-weight="600">stacked guanines</text>
+    <text x="470" y="255" font-family="inherit" font-size="12" fill="var(--warn)" font-weight="600" text-anchor="middle">A&middot;T tunnelling</text>
+  </svg>
+  <div class="figure-caption">Figure 1: Peak guanine$\leftrightarrow$guanine $|G_{rs}|$ vs distance (full Green's function, log scale). Intra-cluster stacks (blue) carry 0.01&ndash;0.54; the coupling <em>across</em> the guanine-free A&middot;T tract (amber) crashes to $\sim 2\times 10^{-5}$. Fit over the resolvable points: $\beta_{\text{rate}} \approx 2.06$ &Aring;$^{-1}$ &mdash; the steep, deep-tunnelling regime.</div>
+</div>
+
+<p>Physically clean: the two end-clusters conduct beautifully within themselves and are essentially <em>decoupled</em> across the A&middot;T bridge. Coherent superexchange can't cross it &mdash; the hole has to thermally hop onto adenine. That's exactly the Giese picture, and $\beta \approx 2$ &Aring;$^{-1}$ is the fingerprint.</p>
+
+
+<!-- ============================================================ -->
+<!-- 4. THE TRAP -->
+<!-- ============================================================ -->
+<h2>4. The Trap: $\beta$ Lives in the Virtual Orbitals</h2>
+
+<p>Superexchange is <em>virtual</em> occupation of the bridge. So the sum $\sum_k$ in step 1 <strong>must include unoccupied (virtual) MOs</strong> &mdash; and, crucially, the ones on the <em>bridge</em>, which for DNA are the non-guanine A&middot;T and backbone orbitals. Drop them and you've deleted the mechanism.</p>
+
+<p>Worse: a <em>truncated</em> window doesn't just under-count, it can give a wrong, non-monotonic answer. Watch the A&middot;T-crossing coupling as the MO window widens:</p>
+
+<div class="figure">
+  <svg viewBox="0 0 660 300" role="img" aria-label="Coupling of the AT crossing versus MO window width, non-monotonic, converging low at the full sum">
+    <!-- y gridlines -->
+    <g font-family="'SF Mono',monospace" font-size="11" fill="var(--text-muted)">
+      <line x1="86" y1="30"  x2="620" y2="30"  stroke="var(--border)"/>
+      <line x1="86" y1="90"  x2="620" y2="90"  stroke="var(--border)"/>
+      <line x1="86" y1="150" x2="620" y2="150" stroke="var(--border)"/>
+      <line x1="86" y1="210" x2="620" y2="210" stroke="var(--border)"/>
+      <line x1="86" y1="255" x2="620" y2="255" stroke="var(--text)" opacity=".35"/>
+      <text x="78" y="34"  text-anchor="end">10&#x207B;&#xB9;</text>
+      <text x="78" y="94"  text-anchor="end">10&#x207B;&#xB2;</text>
+      <text x="78" y="154" text-anchor="end">10&#x207B;&#xB3;</text>
+      <text x="78" y="214" text-anchor="end">10&#x207B;&#x2074;</text>
+    </g>
+    <!-- data line -->
+    <polyline points="120,210 200,163 280,178 360,70 440,95 520,118 600,252"
+      fill="none" stroke="var(--warn)" stroke-width="2.4"/>
+    <g fill="var(--bg)" stroke="var(--warn)" stroke-width="2.2">
+      <circle cx="120" cy="210" r="5"/><circle cx="200" cy="163" r="5"/>
+      <circle cx="280" cy="178" r="5"/><circle cx="360" cy="70" r="5"/>
+      <circle cx="440" cy="95" r="5"/><circle cx="520" cy="118" r="5"/>
+    </g>
+    <circle cx="600" cy="252" r="6.5" fill="var(--accent2)"/>
+    <!-- annotations -->
+    <text x="360" y="58" text-anchor="middle" font-family="inherit" font-size="11.5" fill="var(--warn)" font-weight="600">phantom spike (uncancelled)</text>
+    <text x="600" y="242" text-anchor="middle" font-family="inherit" font-size="11.5" fill="var(--accent2)" font-weight="700">converged</text>
+    <!-- x labels -->
+    <g font-family="'SF Mono',monospace" font-size="11.5" fill="var(--text-muted)">
+      <text x="120" y="278" text-anchor="middle">occ</text>
+      <text x="200" y="278" text-anchor="middle">w10</text>
+      <text x="280" y="278" text-anchor="middle">w25</text>
+      <text x="360" y="278" text-anchor="middle">w50</text>
+      <text x="440" y="278" text-anchor="middle">w100</text>
+      <text x="520" y="278" text-anchor="middle">w200</text>
+      <text x="600" y="278" text-anchor="middle" fill="var(--accent2)" font-weight="700">FULL</text>
+    </g>
+  </svg>
+  <div class="figure-caption">Figure 2: A&middot;T-crossing coupling $|G(\text{A4},\text{B16})|$ vs MO window ($w_N$ = HOMO$-N$ : LUMO$+N$; FULL = all 7480 MOs). It bounces &mdash; a fake $\times 17$ spike at $w_{50}$ that <em>cancels</em> once the whole spectrum is summed. Only the full sum is trustworthy: $2\times 10^{-5}$.</div>
+</div>
+
+<h3>4.1 The Numbers</h3>
+
+<table>
+  <tr><th>Window</th><th>Occ MOs</th><th>Virt MOs</th><th>Stack (A12&middot;B14)</th><th>A&middot;T (A4&middot;B16)</th></tr>
+  <tr><td>$\pi$-HOMO only</td><td>8</td><td style="color:var(--text-muted)">0</td><td>0.381</td><td>0.0001</td></tr>
+  <tr><td>$w_{10}$</td><td>11</td><td>11</td><td>0.381</td><td>0.0013</td></tr>
+  <tr><td style="color:var(--warn); font-weight:600">$w_{50}$</td><td style="color:var(--warn); font-weight:600">51</td><td style="color:var(--warn); font-weight:600">51</td><td style="color:var(--warn); font-weight:600">0.560</td><td style="color:var(--warn); font-weight:600">0.022</td></tr>
+  <tr><td>$w_{200}$</td><td>201</td><td>201</td><td>0.424</td><td>0.0034</td></tr>
+  <tr><td style="color:var(--accent2)">FULL (7480)</td><td style="color:var(--accent2)">1890</td><td style="color:var(--accent2)">5590</td><td style="color:var(--accent2)">0.361</td><td style="color:var(--accent2)">0.00002</td></tr>
+</table>
+
+
+<!-- ============================================================ -->
+<!-- 5. THE LESSON -->
+<!-- ============================================================ -->
+<h2>5. The Lesson</h2>
+
+<div class="warning-box">
+  <div class="box-title">Never read $\beta$ off a narrow window</div>
+  <p>The coupling &mdash; and therefore $\beta$ &mdash; is a full-spectrum quantity. A symmetric $\pm 10$-MO window omits the bridge-mediating virtuals; a mid-width window can hand you a phantom resonance that isn't real. Sum the whole spectrum (or converge explicitly), and treat the occupied-only "frontier" coupling as direct overlap, not superexchange.</p>
+  <p>And note the tell: the values that <em>change most</em> with the window are exactly the long-range, bridge-mediated ones &mdash; the couplings $\beta$ actually depends on.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 6. SUMMARY -->
+<!-- ============================================================ -->
+<h2>6. Summary</h2>
+
+<div class="concept-box">
+  <div class="box-title">The Corrected Recipe</div>
+  <ol>
+    <li>$\beta_{\text{rate}} = -2 \times \text{slope of } \ln|G_{rs}| \text{ vs distance}$. Keep the factor of 2 straight (coupling vs coupling-squared).</li>
+    <li>Compute $G_{rs}$ over the <strong>full MO spectrum</strong>, occupied <em>and</em> virtual &mdash; superexchange is virtual bridge occupation.</li>
+    <li>If you must window, <strong>prove convergence</strong>: widen it until the long-range couplings stop moving. Mid-width spikes are partial-sum artefacts.</li>
+    <li>Occupied-only gives <em>direct overlap</em>, not the bridge-mediated coupling &mdash; useful, but a different quantity.</li>
+    <li>A steep $\beta$ (here $\approx 2$ &Aring;$^{-1}$ across A&middot;T) isn't a wire failing &mdash; it's the signature that transport has left coherent tunnelling for thermal hopping.</li>
+  </ol>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- REFERENCES -->
+<!-- ============================================================ -->
+<h2>References</h2>
+
+<ol>
+  <li>Marcus, R. A. &ldquo;On the Theory of Oxidation&ndash;Reduction Reactions Involving Electron Transfer&rdquo;, J. Chem. Phys. <strong>24</strong>, 966&ndash;978 (1956)</li>
+  <li>McConnell, H. M. &ldquo;Intramolecular Charge Transfer in Aromatic Free Radicals&rdquo;, J. Chem. Phys. <strong>35</strong>, 508&ndash;515 (1961)</li>
+  <li>Giese, B. &ldquo;Long-Distance Electron Transfer Through DNA&rdquo;, Annu. Rev. Biochem. <strong>71</strong>, 51&ndash;70 (2002)</li>
+  <li>Priyadarshy, S.; Skourtis, S. S.; Risser, S. M.; Beratan, D. N. &ldquo;Bridge-mediated electronic interactions&rdquo;, J. Phys. Chem. <strong>100</strong>, 17678&ndash;17682 (1996)</li>
+  <li>Yoshizawa, K.; Tada, T.; Staykov, A. &ldquo;Orbital views of the electron transport in molecular devices&rdquo;, J. Am. Chem. Soc. <strong>130</strong>, 9406&ndash;9413 (2008)</li>
+</ol>
+
+
+<!-- ============================================================ -->
+<!-- NAVIGATION -->
+<!-- ============================================================ -->
+<div class="nav-footer">
+  <a href="03_wigner_d2_rotation.html">&larr; Lesson 3: The Wigner $D^{(2)}$ Rotation Matrix</a>
+  <a href="05_gw_quasiparticle.html">Lesson 5: GW Quasiparticle Energies &rarr;</a>
+</div>
+
+</body>
+</html>

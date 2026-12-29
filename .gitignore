@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+# Bomos -- user input files (keep .gitkeep only)
+bomos/*
+!bomos/.gitkeep
+# Kerygma -- generated output (keep .gitkeep only)
+kerygma/*
+!kerygma/.gitkeep
+# Large binary checkpoints
+*.chk
+*.gbw
+*.npz

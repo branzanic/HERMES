@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 5: Beyond Kohn-Sham &#8212; GW Quasiparticle Energies in the Green&#8217;s Function</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: {
+      ready: () => {
+        MathJax.startup.defaultReady();
+        document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3');
+      }
+    }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- HEADER -->
+<!-- ============================================================ -->
+<div class="lesson-header">
+  <div class="series">HERMES Lesson Series</div>
+  <h1>Lesson 5: Beyond Kohn&#8211;Sham &#8212; GW Quasiparticle Energies in the Green&#8217;s Function</h1>
+  <div class="subtitle">Why DFT eigenvalues underestimate the HOMO&#8211;LUMO gap, how the GW self-energy fixes it, and what that does to the coupling</div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 1. THE PROBLEM -->
+<!-- ============================================================ -->
+<h2>1. The Problem with Kohn&#8211;Sham Eigenvalues</h2>
+
+<p>Kohn&#8211;Sham DFT is a ground-state theory. Its eigenvalues are Lagrange multipliers that enforce orthogonality &#8212; not physical ionisation or affinity energies. The only eigenvalue with formal meaning is the HOMO, which equals the exact ionisation potential (Janak&#8217;s theorem). Everything else is a convenient fiction.</p>
+
+<p>In practice, the KS HOMO&#8211;LUMO gap systematically <em>underestimates</em> the fundamental gap (IP $-$ EA). Semi-local and hybrid functionals suffer from incomplete cancellation of self-interaction: the occupied states are too shallow, the virtuals too low.</p>
+
+<div class="concept-box">
+  <div class="box-title">Why this matters for HERMES</div>
+  <p>The Green&#8217;s function coupling has eigenvalues in its denominator:</p>
+  <div class="math-block">
+  $$G_{rs} = \sum_k \frac{C_{rk}\, C_{sk}}{E_F - \varepsilon_k}$$
+  </div>
+  <p>A gap that is too small makes the denominators too small, and the coupling too large. The LUMO sits at $-0.31$ eV in KS&#8211;B3PW91 benzene, barely below the Fermi level. If the true quasiparticle LUMO is at $+2.3$ eV, the KS coupling is overshoot.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 2. THE GW METHOD -->
+<!-- ============================================================ -->
+<h2>2. GW: The Self-Energy of a Quasiparticle</h2>
+
+<p>The GW approximation (Hedin, 1965) replaces the DFT exchange&#8211;correlation potential with a physically motivated self-energy. The name says exactly what it computes:</p>
+
+<div class="math-block">
+$$\Sigma(1,2) = i\, G(1,2)\, W(1,2)$$
+</div>
+
+<p>where $G$ is the one-particle Green&#8217;s function and $W$ is the dynamically screened Coulomb interaction. The quasiparticle equation is:</p>
+
+<div class="math-block">
+$$\varepsilon_k^{\text{QP}} = \varepsilon_k^{\text{KS}} + Z_k \left[\Sigma_k(\varepsilon^{\text{QP}}) - V_{xc,k}\right]$$
+</div>
+
+<h3>2.1 The two parts of the self-energy</h3>
+
+<p><strong>Exchange $\Sigma_x$:</strong> The Fock-like bare-exchange contribution. Analogous to Hartree&#8211;Fock exchange but evaluated with the KS orbitals. For benzene HOMO: $\Sigma_x = -16.12$ eV.</p>
+
+<p><strong>Correlation $\Sigma_c$:</strong> The dynamical screening &#8212; how the electron gas polarises in response to adding or removing an electron. This requires the <em>RPA response function</em>: the full spectrum of particle&#8211;hole excitations. For benzene HOMO: $\Sigma_c = +0.16$ eV. Small, but it is what converts a bare Hartree&#8211;Fock-like correction into a screened many-body one.</p>
+
+<h3>2.2 $G_0W_0$: the single-shot approximation</h3>
+
+<p>In $G_0W_0$, $G$ and $W$ are built from the KS orbitals and eigenvalues without self-consistency. This is the standard starting point: cheap, well-benchmarked, and usually sufficient for main-group organic molecules where the KS starting point is reasonable.</p>
+
+<div class="key-box">
+  <div class="box-title">The quasiparticle weight $Z$</div>
+  <p>The self-energy $\Sigma(\omega)$ is frequency-dependent. Near the quasiparticle pole, it can be linearised. The renormalisation factor $Z = (1 - \partial\Sigma/\partial\omega)^{-1}$ measures how much of the spectral weight sits in the quasiparticle peak versus the satellite structure.</p>
+  <ul>
+    <li><strong>$Z \approx 0.85$&#8211;$0.90$</strong>: well-defined quasiparticle. The orbital picture holds. Typical for valence states of organic molecules.</li>
+    <li><strong>$Z &lt; 0.5$</strong>: spectral weight is smeared into satellites. The single-particle picture breaks down. Beware of core states and strongly correlated systems.</li>
+  </ul>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 3. BSE -->
+<!-- ============================================================ -->
+<h2>3. Bethe&#8211;Salpeter: Electron&#8211;Hole Pairs on Top of GW</h2>
+
+<p>GW gives the energies of <em>charged</em> excitations &#8212; the cost of adding or removing one electron (IPs and EAs). But optical absorption creates <em>neutral</em> excitations: an electron is promoted, leaving a hole behind. The electron and hole interact via the screened Coulomb potential $W$, and this interaction &#8212; the exciton binding &#8212; is what GW alone cannot capture.</p>
+
+<p>The Bethe&#8211;Salpeter equation (BSE) is the equation of motion for the two-particle Green&#8217;s function:</p>
+
+<div class="math-block">
+$$H^{\text{BSE}} A = \Omega\, A \qquad\text{where}\qquad H^{\text{BSE}} = (\varepsilon_a^{\text{QP}} - \varepsilon_i^{\text{QP}})\,\delta + K^{eh}$$
+</div>
+
+<p>The diagonal is the GW quasiparticle gap; the off-diagonal kernel $K^{eh}$ mixes electron&#8211;hole configurations and binds them into excitons. BSE typically <em>lowers</em> the optical gap below the fundamental gap by the exciton binding energy (0.1&#8211;1 eV for organic molecules).</p>
+
+<div class="derivation-box">
+  <div class="box-title">The hierarchy</div>
+  <p><strong>DFT</strong> (ground state) &#8594; <strong>GW</strong> (charged excitations, quasiparticle gap) &#8594; <strong>BSE</strong> (neutral excitations, optical gap, exciton binding). Each level builds on the one below.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">What HERMES uses</div>
+  <p>HERMES uses <strong>GW quasiparticle energies</strong> in the Green&#8217;s function denominator (<code>--qpenergies</code>). It can also use <strong>BSE excitation energies</strong> through the Rooted approach (<code>--excitation-energies</code>), where BSE neutral excitation thresholds replace virtual orbital energies &#8212; the same mechanism already used with TD-DFT excitations, now upgraded to the GW level. See section 4.4.</p>
+  <p>The reason both matter is simple: better eigenvalues &#8594; better denominators &#8594; more physical couplings. BSE adds a further constraint: virtual energies anchored to physical excitation thresholds rather than individual quasiparticle poles.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 4. WORKED EXAMPLE -->
+<!-- ============================================================ -->
+<h2>4. Worked Example: Benzene KS vs GW</h2>
+
+<p>Benzene (C$_6$H$_6$, 114 AOs, 21 occupied MOs) is the simplest $\pi$-system in the benchmark and a clean test case. The $G_0W_0$@B3PW91 calculation converges in 10 quasiparticle iterations.</p>
+
+<h3>4.1 The gap opens</h3>
+
+<table>
+  <tr><th>Orbital</th><th>KS (eV)</th><th>QP (eV)</th><th>$\Sigma_x$ (eV)</th><th>$\Sigma_c$ (eV)</th><th>$Z$</th></tr>
+  <tr><td style="color:var(--warn); font-weight:600">HOMO (21a)</td><td style="color:var(--warn)">&#8722;7.08</td><td style="color:var(--warn)">&#8722;8.67</td><td>&#8722;16.12</td><td>+0.16</td><td>0.871</td></tr>
+  <tr><td style="color:var(--accent2); font-weight:600">LUMO (22a)</td><td style="color:var(--accent2)">&#8722;0.31</td><td style="color:var(--accent2)">+2.27</td><td>&#8722;8.21</td><td>&#8722;1.83</td><td>0.880</td></tr>
+</table>
+
+<div class="concept-box">
+  <div class="box-title">Gap comparison</div>
+  <p>KS gap: <strong>6.77 eV</strong> &#8594; QP gap: <strong>10.94 eV</strong>. The experimental ionisation potential of benzene is 9.24 eV; the GW HOMO ($-8.67$ eV) is much closer than KS ($-7.08$ eV). The LUMO crosses zero &#8212; benzene doesn&#8217;t bind an extra electron, and the QP energy reflects this.</p>
+</div>
+
+<div class="figure">
+  <svg viewBox="0 0 660 320" role="img" aria-label="Energy level diagram showing KS vs GW HOMO-LUMO for benzene">
+    <g font-family="'SF Mono',monospace" font-size="11" fill="var(--text-muted)">
+      <line x1="80" y1="39" x2="580" y2="39" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="80" y1="76" x2="580" y2="76" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="80" y1="113" x2="580" y2="113" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="80" y1="150" x2="580" y2="150" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="80" y1="187" x2="580" y2="187" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="80" y1="224" x2="580" y2="224" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="80" y1="261" x2="580" y2="261" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <line x1="80" y1="298" x2="580" y2="298" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <text x="72" y="43" text-anchor="end">+4</text>
+      <text x="72" y="80" text-anchor="end">+2</text>
+      <text x="72" y="117" text-anchor="end">0</text>
+      <text x="72" y="154" text-anchor="end">&#8722;2</text>
+      <text x="72" y="191" text-anchor="end">&#8722;4</text>
+      <text x="72" y="228" text-anchor="end">&#8722;6</text>
+      <text x="72" y="265" text-anchor="end">&#8722;8</text>
+      <text x="72" y="302" text-anchor="end">&#8722;10</text>
+      <text x="40" y="170" text-anchor="middle" transform="rotate(-90,40,170)" font-family="inherit" font-size="12">Energy (eV)</text>
+    </g>
+    <!-- E_F dashed lines -->
+    <line x1="100" y1="181" x2="280" y2="181" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 3"/>
+    <line x1="360" y1="172" x2="540" y2="172" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 3"/>
+    <!-- KS levels -->
+    <line x1="140" y1="244" x2="240" y2="244" stroke="var(--warn)" stroke-width="3.5"/>
+    <text x="250" y="248" font-family="'SF Mono',monospace" font-size="12" fill="var(--warn)">&#8722;7.08</text>
+    <line x1="140" y1="119" x2="240" y2="119" stroke="var(--warn)" stroke-width="3.5"/>
+    <text x="250" y="123" font-family="'SF Mono',monospace" font-size="12" fill="var(--warn)">&#8722;0.31</text>
+    <line x1="130" y1="244" x2="130" y2="119" stroke="var(--warn)" stroke-width="1" opacity=".5"/>
+    <text x="120" y="182" text-anchor="end" font-family="inherit" font-size="11" fill="var(--warn)">6.77</text>
+    <text x="190" y="290" text-anchor="middle" font-family="inherit" font-size="13" fill="var(--warn)" font-weight="600">Kohn&#8211;Sham</text>
+    <!-- GW levels -->
+    <line x1="400" y1="274" x2="500" y2="274" stroke="var(--accent2)" stroke-width="3.5"/>
+    <text x="510" y="278" font-family="'SF Mono',monospace" font-size="12" fill="var(--accent2)">&#8722;8.67</text>
+    <line x1="400" y1="71" x2="500" y2="71" stroke="var(--accent2)" stroke-width="3.5"/>
+    <text x="510" y="75" font-family="'SF Mono',monospace" font-size="12" fill="var(--accent2)">+2.27</text>
+    <line x1="390" y1="274" x2="390" y2="71" stroke="var(--accent2)" stroke-width="1" opacity=".5"/>
+    <text x="380" y="173" text-anchor="end" font-family="inherit" font-size="11" fill="var(--accent2)">10.94</text>
+    <text x="450" y="290" text-anchor="middle" font-family="inherit" font-size="13" fill="var(--accent2)" font-weight="600">G&#8320;W&#8320;</text>
+    <!-- correction arrows -->
+    <line x1="280" y1="244" x2="360" y2="274" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    <line x1="280" y1="119" x2="360" y2="71" stroke="var(--text-muted)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    <defs><marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="none" stroke="var(--text-muted)" stroke-width="1.2"/></marker></defs>
+  </svg>
+  <div class="figure-caption">Figure 1: Energy levels of benzene. Left: KS B3PW91 eigenvalues. Right: $G_0W_0$ quasiparticle energies. The HOMO deepens by 1.6 eV toward the experimental IP; the LUMO rises by 2.6 eV, opening the gap from 6.77 to 10.94 eV. Dashed lines mark $E_F$.</div>
+</div>
+
+<h3>4.2 Benzene electronic structure</h3>
+
+<p>Benzene has 21 occupied MOs (42 electrons). Six are carbon 1s core (1a&#8211;6a, &#8776;&#8722;277 eV). The valence region contains 15 occupied and 93 virtual MOs. The &#960; system comprises three occupied MOs &#8212; the a&#8322;&#7512; singlet (17a) and the degenerate e&#8321;g HOMO pair (20a/21a) &#8212; and three &#960;* MOs including the degenerate e&#8322;&#7512; LUMO pair (22a/23a). All other valence MOs are &#963;-type.</p>
+
+<div class="figure">
+  <svg viewBox="0 0 700 490" role="img" aria-label="Benzene valence electronic structure with MO window annotations">
+    <defs>
+      <marker id="arr2" markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0,0 L6,2.5 L0,5" fill="none" stroke="var(--text-muted)" stroke-width="1"/></marker>
+    </defs>
+    <g font-family="'SF Mono',monospace" font-size="10" fill="var(--text-muted)">
+      <line x1="70" y1="25" x2="70" y2="445" stroke="var(--border)"/>
+      <line x1="65" y1="25" x2="70" y2="25" stroke="var(--border)"/><text x="60" y="29" text-anchor="end">+6</text>
+      <line x1="65" y1="65" x2="70" y2="65" stroke="var(--border)"/><text x="60" y="69" text-anchor="end">+4</text>
+      <line x1="65" y1="105" x2="70" y2="105" stroke="var(--border)"/><text x="60" y="109" text-anchor="end">+2</text>
+      <line x1="65" y1="145" x2="70" y2="145" stroke="var(--border)"/><text x="60" y="149" text-anchor="end">0</text>
+      <line x1="65" y1="185" x2="70" y2="185" stroke="var(--border)"/><text x="60" y="189" text-anchor="end">&#8722;2</text>
+      <line x1="65" y1="225" x2="70" y2="225" stroke="var(--border)"/><text x="60" y="229" text-anchor="end">&#8722;4</text>
+      <line x1="65" y1="265" x2="70" y2="265" stroke="var(--border)"/><text x="60" y="269" text-anchor="end">&#8722;6</text>
+      <line x1="65" y1="305" x2="70" y2="305" stroke="var(--border)"/><text x="60" y="309" text-anchor="end">&#8722;8</text>
+      <line x1="65" y1="345" x2="70" y2="345" stroke="var(--border)"/><text x="60" y="349" text-anchor="end">&#8722;10</text>
+      <line x1="65" y1="385" x2="70" y2="385" stroke="var(--border)"/><text x="60" y="389" text-anchor="end">&#8722;12</text>
+      <line x1="65" y1="425" x2="70" y2="425" stroke="var(--border)"/><text x="60" y="429" text-anchor="end">&#8722;14</text>
+      <text x="30" y="235" text-anchor="middle" transform="rotate(-90,30,235)" font-family="inherit" font-size="12">Energy (eV)</text>
+    </g>
+    <!-- gap shading -->
+    <rect x="75" y="151" width="260" height="136" fill="var(--surface)" opacity="0.4" rx="3"/>
+    <text x="205" y="222" text-anchor="middle" font-family="inherit" font-size="11" fill="var(--text-muted)" opacity="0.6">HOMO&#8211;LUMO gap</text>
+    <!-- E_F -->
+    <line x1="80" y1="219" x2="330" y2="219" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="6 3"/>
+    <text x="335" y="223" font-family="inherit" font-size="10" fill="var(--text-muted)">E_F</text>
+    <!-- === OCCUPIED LEVELS === -->
+    <line x1="120" y1="431" x2="240" y2="431" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="250" y="435" font-family="inherit" font-size="10" fill="var(--text-muted)">12a &#963;</text>
+    <line x1="120" y1="394" x2="240" y2="394" stroke="var(--text-muted)" stroke-width="2"/>
+    <line x1="120" y1="389" x2="240" y2="389" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="250" y="394" font-family="inherit" font-size="10" fill="var(--text-muted)">13a,14a &#963;</text>
+    <line x1="120" y1="378" x2="195" y2="378" stroke="var(--text-muted)" stroke-width="2"/>
+    <line x1="165" y1="373" x2="240" y2="373" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="250" y="378" font-family="inherit" font-size="10" fill="var(--text-muted)">15a/16a &#963;</text>
+    <!-- 17a: pi -->
+    <line x1="120" y1="348" x2="240" y2="348" stroke="var(--warn)" stroke-width="2.5"/>
+    <text x="250" y="352" font-family="inherit" font-size="10" fill="var(--warn)">17a &#960; (a&#8322;&#7512;)</text>
+    <line x1="120" y1="337" x2="195" y2="337" stroke="var(--text-muted)" stroke-width="2"/>
+    <line x1="165" y1="332" x2="240" y2="332" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="250" y="337" font-family="inherit" font-size="10" fill="var(--text-muted)">18a/19a &#963;</text>
+    <!-- HOMO -->
+    <line x1="120" y1="290" x2="195" y2="290" stroke="var(--warn)" stroke-width="3"/>
+    <line x1="165" y1="285" x2="240" y2="285" stroke="var(--warn)" stroke-width="3"/>
+    <text x="250" y="290" font-family="inherit" font-size="10" fill="var(--warn)" font-weight="600">20a/21a &#960; HOMO (e&#8321;g)</text>
+    <!-- === VIRTUAL LEVELS === -->
+    <!-- LUMO -->
+    <line x1="120" y1="154" x2="195" y2="154" stroke="var(--accent2)" stroke-width="3"/>
+    <line x1="165" y1="149" x2="240" y2="149" stroke="var(--accent2)" stroke-width="3"/>
+    <text x="250" y="154" font-family="inherit" font-size="10" fill="var(--accent2)" font-weight="600">22a/23a &#960;* LUMO (e&#8322;&#7512;)</text>
+    <line x1="120" y1="110" x2="240" y2="110" stroke="var(--text-muted)" stroke-width="1.5" opacity="0.6"/>
+    <text x="250" y="114" font-family="inherit" font-size="10" fill="var(--text-muted)">24a &#963;*</text>
+    <line x1="120" y1="88" x2="195" y2="88" stroke="var(--text-muted)" stroke-width="1.5" opacity="0.6"/>
+    <line x1="165" y1="83" x2="240" y2="83" stroke="var(--text-muted)" stroke-width="1.5" opacity="0.6"/>
+    <text x="250" y="88" font-family="inherit" font-size="10" fill="var(--text-muted)">25a/26a &#963;*</text>
+    <line x1="120" y1="68" x2="195" y2="68" stroke="var(--text-muted)" stroke-width="1.5" opacity="0.6"/>
+    <line x1="165" y1="63" x2="240" y2="63" stroke="var(--text-muted)" stroke-width="1.5" opacity="0.6"/>
+    <line x1="120" y1="58" x2="240" y2="58" stroke="var(--text-muted)" stroke-width="1.5" opacity="0.6"/>
+    <line x1="120" y1="50" x2="240" y2="50" stroke="var(--text-muted)" stroke-width="1.5" opacity="0.6"/>
+    <text x="250" y="63" font-family="inherit" font-size="10" fill="var(--text-muted)">27a&#8211;30a &#963;*</text>
+    <text x="180" y="458" text-anchor="middle" font-family="inherit" font-size="10" fill="var(--text-muted)">&#8595; 7a&#8211;11a &#963; core (&#8722;16 to &#8722;23 eV)</text>
+    <text x="180" y="472" text-anchor="middle" font-family="inherit" font-size="10" fill="var(--text-muted)">&#8595; 1a&#8211;6a C 1s (&#8722;277 eV)</text>
+    <!-- === WINDOW BRACKETS === -->
+    <text x="490" y="18" text-anchor="middle" font-family="inherit" font-size="11" fill="var(--text-muted)">MO windows</text>
+    <!-- H-2:L+2 -->
+    <line x1="400" y1="110" x2="400" y2="337" stroke="#e8912d" stroke-width="2"/>
+    <line x1="395" y1="110" x2="405" y2="110" stroke="#e8912d" stroke-width="2"/>
+    <line x1="395" y1="337" x2="405" y2="337" stroke="#e8912d" stroke-width="2"/>
+    <text x="412" y="228" font-family="inherit" font-size="11" fill="#e8912d" font-weight="600">H&#8722;2:L+2</text>
+    <!-- H-5:L+5 -->
+    <line x1="480" y1="63" x2="480" y2="378" stroke="#3fb950" stroke-width="2"/>
+    <line x1="475" y1="63" x2="485" y2="63" stroke="#3fb950" stroke-width="2"/>
+    <line x1="475" y1="378" x2="485" y2="378" stroke="#3fb950" stroke-width="2"/>
+    <text x="492" y="225" font-family="inherit" font-size="11" fill="#3fb950" font-weight="600">H&#8722;5:L+5</text>
+    <!-- H-10:L+10 -->
+    <line x1="570" y1="30" x2="570" y2="445" stroke="#58a6ff" stroke-width="2"/>
+    <line x1="560" y1="30" x2="570" y2="30" stroke="#58a6ff" stroke-width="2"/>
+    <path d="M567,30 L570,22 L573,30" fill="none" stroke="#58a6ff" stroke-width="1.5"/>
+    <line x1="560" y1="445" x2="570" y2="445" stroke="#58a6ff" stroke-width="2"/>
+    <path d="M567,445 L570,453 L573,445" fill="none" stroke="#58a6ff" stroke-width="1.5"/>
+    <text x="582" y="225" font-family="inherit" font-size="11" fill="#58a6ff" font-weight="600">H&#8722;10:L+10</text>
+    <text x="582" y="240" font-family="inherit" font-size="9" fill="#58a6ff">(extends beyond)</text>
+  </svg>
+  <div class="figure-caption">Figure 2: Benzene KS valence electronic structure (B3PW91/def2-SVP). &#960; orbitals (amber/green) form three occupied and three unoccupied MOs from the six carbon p&#7435; orbitals; the rest are &#963;. The degenerate HOMO (e&#8321;g) and LUMO (e&#8322;&#7512;) pairs dominate the para coupling through constructive &#960;-interference. Coloured brackets show the MO windows tested in Table 2.</div>
+</div>
+
+<h3>4.3 Window sensitivity of GW couplings</h3>
+
+<p>The Green&#8217;s function sums over a window of MOs. Which orbitals enter the sum determines not only the magnitude but the <em>ranking</em> of couplings between substitution positions. All values below use the XY plane (p&#7435;, &#960;-transport channel).</p>
+
+<table>
+  <tr>
+    <th rowspan="2">Window</th><th rowspan="2">MOs</th>
+    <th colspan="3" style="border-bottom:1px solid var(--border)">|G&#8347;&#8347;| KS</th>
+    <th colspan="3" style="border-bottom:1px solid var(--border)">|G&#8347;&#8347;| GW</th>
+    <th colspan="2" style="border-bottom:1px solid var(--border)">para/ortho</th>
+  </tr>
+  <tr>
+    <th>ortho</th><th>para</th><th>meta</th>
+    <th>ortho</th><th>para</th><th>meta</th>
+    <th>KS</th><th>GW</th>
+  </tr>
+  <tr><td>0 : HOMO</td><td>21</td>
+    <td>2.04</td><td>1.98</td><td>0.64</td>
+    <td>1.38</td><td>1.11</td><td>0.28</td>
+    <td>0.97</td><td>0.80</td></tr>
+  <tr><td>H : L</td><td>2</td>
+    <td>3.09</td><td style="color:var(--warn)">3.89</td><td>1.81</td>
+    <td>1.91</td><td style="color:var(--accent2)">2.40</td><td>1.12</td>
+    <td style="color:var(--warn)">1.26</td><td style="color:var(--accent2)">1.26</td></tr>
+  <tr><td style="color:#e8912d; font-weight:600">H&#8722;2 : L+2</td><td>5</td>
+    <td>2.62</td><td style="color:var(--warn)">5.25</td><td>0.05</td>
+    <td>1.62</td><td style="color:var(--accent2)">3.24</td><td>0.03</td>
+    <td style="color:var(--warn)">2.00</td><td style="color:var(--accent2)">2.00</td></tr>
+  <tr><td style="color:#3fb950; font-weight:600">H&#8722;5 : L+5</td><td>11</td>
+    <td>3.32</td><td style="color:var(--warn)">4.55</td><td>0.65</td>
+    <td>2.17</td><td style="color:var(--accent2)">2.70</td><td>0.52</td>
+    <td style="color:var(--warn)">1.37</td><td style="color:var(--accent2)">1.24</td></tr>
+  <tr><td style="color:#58a6ff; font-weight:600">H&#8722;10 : L+10</td><td>21</td>
+    <td>3.86</td><td style="color:var(--warn)">4.01</td><td>0.12</td>
+    <td style="color:var(--accent2); font-weight:600">2.63</td><td>2.24</td><td>0.06</td>
+    <td style="color:var(--warn)">1.04</td><td style="color:red; font-weight:600">0.85 &#8592;</td></tr>
+  <tr><td>all</td><td>114</td>
+    <td>3.88</td><td style="color:var(--warn)">4.01</td><td>0.10</td>
+    <td style="color:var(--accent2); font-weight:600">2.65</td><td>2.24</td><td>0.05</td>
+    <td style="color:var(--warn)">1.03</td><td style="color:red; font-weight:600">0.84 &#8592;</td></tr>
+</table>
+
+<div class="key-box">
+  <div class="box-title">Para dominance lives in the frontier &#960; orbitals</div>
+  <p>The degenerate HOMO (e&#8321;g) and LUMO (e&#8322;&#7512;) pairs drive the para &gt; ortho ordering through constructive &#960;-interference. At the H&#8722;2:L+2 window, para is 2&#215; ortho, and the ratio is <strong>identical</strong> for KS and GW (2.00) &#8212; because all five frontier MOs receive nearly uniform QP shifts (~1.6 eV occupied, ~2.6 eV virtual). GW preserves relative rankings when corrections are uniform.</p>
+  <p>As deeper &#963; MOs enter the sum (H&#8722;5, H&#8722;10, all), they boost ortho more than para &#8212; nearest-neighbour overlap always contributes to ortho regardless of orbital symmetry. With KS eigenvalues, para barely survives (ratio 1.03 at all-MO). With GW, the non-uniform corrections on deeper MOs tip the balance, and ortho overtakes para at H&#8722;10 and beyond.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">GW + full spectrum can invert rankings</div>
+  <p>G&#8320;W&#8320; corrections become less reliable far from the Fermi level. Deep occupied and high virtual orbitals can receive non-physical QP shifts (e.g. orbital 101a shifts by &#8722;29 eV). When these enter the Green&#8217;s function sum, they distort the interference pattern that determines substitution-position rankings. For benzene, the para &gt; ortho ordering &#8212; correct experimentally &#8212; survives in KS at all windows but is inverted by GW beyond H&#8722;5:L+5.</p>
+  <p>The practical recommendation: when using GW-corrected couplings, restrict the MO window to the frontier region where QP corrections are well-behaved (Z &#8819; 0.8), or verify that rankings are stable as the window expands.</p>
+</div>
+
+<h3>4.4 BSE-Rooted: the full hierarchy</h3>
+
+<p>The KS and GW gaps from section 4.1 are <em>one-particle</em> gaps &#8212; the cost of removing or adding an electron (IP, EA). Neither is the optical excitation energy, which creates a bound electron&#8211;hole pair (exciton). TD-DFT and BSE compute neutral excitations: same number of electrons, one promoted.</p>
+
+<table>
+  <tr>
+    <th>Method</th>
+    <th>Type</th>
+    <th>S&#8321; energy (eV)</th>
+    <th>Error (eV)</th>
+  </tr>
+  <tr><td>KS gap</td><td>one-particle (&#949;&#8321;&#7524;&#8336;&#8336; &#8722; &#949;&#8321;&#7524;&#8344;&#8338;)</td>
+    <td>6.77</td><td style="color:var(--red)">+1.87</td></tr>
+  <tr><td>TD-DFT (B3PW91)</td><td>neutral excitation</td>
+    <td>5.52</td><td style="color:var(--warn)">+0.62</td></tr>
+  <tr><td>GW gap</td><td>fundamental (IP &#8722; EA)</td>
+    <td>10.94</td><td style="color:var(--red)">+6.04 &#8224;</td></tr>
+  <tr><td style="color:var(--accent2); font-weight:600">BSE@GW</td><td>neutral excitation</td>
+    <td style="color:var(--accent2); font-weight:600">4.86</td><td style="color:var(--accent2); font-weight:600">&#8722;0.04</td></tr>
+  <tr><td>Experiment</td><td>optical (1B&#8322;&#7524;)</td>
+    <td>4.90</td><td>&#8212;</td></tr>
+</table>
+
+<p style="font-size:0.85rem; color:var(--text-muted)">&#8224; The GW gap is the wrong quantity for optical excitations. The exciton binding energy (GW gap &#8722; BSE excitation = 6.1 eV) is large because the electron and hole are confined to the same molecule with minimal dielectric screening.</p>
+
+<p>BSE@$G_0W_0$ nails the experimental first singlet to within 0.04 eV. This accuracy in the excitation energies is what makes BSE valuable for the Rooted approach &#8212; physical excitation thresholds translate into physical virtual-orbital energies in the Green&#8217;s function.</p>
+
+<p>HERMES already uses TD-DFT excitation energies in the <em>Rooted</em> approach, replacing virtual orbital energies with $\varepsilon_{\text{HOMO}} + \omega_n$ where $\omega_n$ are excitation energies. Since BSE excitation energies are the GW-level equivalent of TD-DFT excitations, they slot directly into the same formula:</p>
+
+<div class="math-block">
+$$\varepsilon_{\text{eff}}(\text{LUMO}+i) \;=\; \varepsilon_{\text{HOMO}}^{\text{QP}} + \omega_i^{\text{BSE}}$$
+</div>
+
+<p>This BSE-Rooted approach is the full upgrade path: GW quasiparticle energies for the occupied MOs, BSE excitation energies for the virtuals. For benzene, we computed 20 BSE singlet excitations on top of $G_0W_0$@B3PW91/def2-SVP (first excitation at 4.86 eV vs experimental 4.9 eV) and fed them into HERMES with the same MO windows as before.</p>
+
+<table>
+  <tr>
+    <th rowspan="2">Window</th>
+    <th colspan="2" style="border-bottom:1px solid var(--border)">para/ortho ratio</th>
+    <th colspan="3" style="border-bottom:1px solid var(--border)">|G&#8347;&#8347;| para</th>
+    <th colspan="3" style="border-bottom:1px solid var(--border)">|G&#8347;&#8347;| ortho</th>
+  </tr>
+  <tr>
+    <th>KS / GW</th><th>BSE-R</th>
+    <th>KS</th><th>GW</th><th>BSE-R</th>
+    <th>KS</th><th>GW</th><th>BSE-R</th>
+  </tr>
+  <tr><td>H : L</td>
+    <td>1.26 / 1.26</td><td style="color:var(--accent2); font-weight:600">2.00</td>
+    <td>3.89</td><td>2.40</td><td style="color:var(--accent2)">3.65</td>
+    <td>3.09</td><td>1.91</td><td>1.83</td></tr>
+  <tr><td style="color:#e8912d; font-weight:600">H&#8722;2 : L+2</td>
+    <td>2.00 / 2.00</td><td style="color:var(--accent2); font-weight:600">2.00</td>
+    <td>5.25</td><td>3.24</td><td style="color:var(--accent2)">6.80</td>
+    <td>2.62</td><td>1.62</td><td>3.40</td></tr>
+  <tr><td style="color:#3fb950; font-weight:600">H&#8722;5 : L+5</td>
+    <td>1.37 / 1.24</td><td style="color:var(--accent2); font-weight:600">1.39</td>
+    <td>4.55</td><td>2.70</td><td style="color:var(--accent2)">5.93</td>
+    <td>3.32</td><td>2.17</td><td>4.27</td></tr>
+  <tr><td style="color:#58a6ff; font-weight:600">H&#8722;10 : L+10</td>
+    <td>1.04 / <span style="color:red; font-weight:600">0.85</span></td>
+    <td style="color:var(--accent2); font-weight:600">1.02</td>
+    <td>4.01</td><td>2.24</td><td style="color:var(--accent2)">5.14</td>
+    <td>3.86</td><td style="color:red">2.63</td><td>5.06</td></tr>
+  <tr><td>all</td>
+    <td>1.03 / <span style="color:red; font-weight:600">0.84</span></td>
+    <td style="color:var(--accent2); font-weight:600">1.01</td>
+    <td>4.01</td><td>2.24</td><td style="color:var(--accent2)">5.14</td>
+    <td>3.88</td><td style="color:red">2.65</td><td>5.08</td></tr>
+</table>
+
+<div class="key-box">
+  <div class="box-title">BSE-Rooted never inverts the ranking</div>
+  <p>GW alone inverts para &gt; ortho at wide windows (ratio 0.85 at H&#8722;10, 0.84 at all-MO) because non-uniform QP corrections on deep &#963; orbitals accumulate against para. BSE-Rooted avoids this: the virtual orbital energies are anchored to physical neutral excitation thresholds rather than individual quasiparticle poles, constraining them to a physically meaningful spectrum. The para/ortho ratio stays above 1.0 at every window.</p>
+  <p>At the frontier (H:L), BSE-Rooted actually <em>improves</em> the para/ortho ratio to 2.00, better than KS or GW (both 1.26). The BSE first excitation energy (4.86 eV) places the effective LUMO symmetrically about $E_F$ relative to the QP HOMO, maximising the constructive &#960;-interference that drives para dominance.</p>
+</div>
+
+<div class="concept-box">
+  <div class="box-title">The HERMES energy hierarchy</div>
+  <p>Three levels of theory for the Green&#8217;s function denominator, each building on the last:</p>
+  <table style="width:auto; margin:0.5rem 0">
+    <tr><th>Level</th><th>Occupied energies</th><th>Virtual energies</th></tr>
+    <tr><td>KS</td><td>KS eigenvalues</td><td>KS eigenvalues</td></tr>
+    <tr><td>GW</td><td>QP energies</td><td>QP energies</td></tr>
+    <tr><td style="color:var(--accent2); font-weight:600">BSE-Rooted</td><td>QP energies</td><td>$\varepsilon_{\text{HOMO}}^{\text{QP}} + \omega^{\text{BSE}}$</td></tr>
+  </table>
+  <p>BSE-Rooted combines the best of both worlds: GW-corrected occupied levels with BSE excitation-anchored virtuals. It is available in HERMES via <code>--qpenergies</code> combined with <code>--excitation-energies</code>.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 5. THE PHYSICS -->
+<!-- ============================================================ -->
+<h2>5. The Physics of the Correction</h2>
+
+<p>The Green&#8217;s function $G_{rs}(E_F)$ is a sum over all MOs. Each term is weighted by $1/(E_F - \varepsilon_k)$. The Fermi level sits in the gap, so:</p>
+
+<ul>
+  <li><strong>Occupied orbitals</strong> have $E_F - \varepsilon_k > 0$. GW deepens the HOMO, making these denominators <em>larger</em>.</li>
+  <li><strong>Virtual orbitals</strong> have $E_F - \varepsilon_k &lt; 0$. GW raises the LUMO, making these denominators more negative (&#8594; larger in magnitude).</li>
+  <li><strong>Every term shrinks.</strong> The frontier orbitals shrink most, because a fixed shift is a larger <em>relative</em> change for a small denominator.</li>
+</ul>
+
+<div class="key-box">
+  <div class="box-title">KS couplings are upper bounds</div>
+  <p>GW uniformly <em>suppresses</em> the Green&#8217;s-function coupling. The suppression is physically correct &#8212; KS eigenvalues overestimate the coupling because the gap is too small. The electrons appear more delocalised than they actually are. GW pulls the coupling toward reality.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 6. IMPLEMENTATION -->
+<!-- ============================================================ -->
+<h2>6. Implementation in HERMES</h2>
+
+<h3>Step 1: Run a $G_0W_0$ calculation in Turbomole</h3>
+
+<p>Add a <code>$gw</code> block to the control file. The critical keyword is <code>gw_rpa</code> &#8212; without it, only exchange self-energy ($\Sigma_x$) is computed and $\Sigma_c$ is zero. Also requires a correlation auxiliary basis (<code>cbas</code>) for the RI approximation.</p>
+
+<pre>$gw
+  gw_nl 1
+  gw_gam 0.001
+  gw_rpa
+  gw_itest 5
+  gw_qpeiter 10</pre>
+
+<h3>Step 2: Extract the quasiparticle energies</h3>
+
+<p>Turbomole writes <code>qpenergies.dat</code> containing, for every orbital: KS eigenvalue, QP energy, self-energy components, $V_{xc}$, and $Z$. The QP energy column (column 3) is what HERMES needs.</p>
+
+<h3>Step 3: Pass to HERMES with <code>--qpenergies</code></h3>
+
+<pre>python hermes_grs_from_checkpoint.py \
+  --checkpoint hermes_nao_checkpoint.npz \
+  --qpenergies qpenergies.dat \
+  --family p d --sites 1 2</pre>
+
+<p>The flag tells <code>hermes_grs_from_checkpoint.py</code> to read <code>qpenergies.dat</code>, parse the QP energies, and substitute them for the KS eigenvalues before computing $G_{rs}$. Every orbital in the sum gets the corrected denominator.</p>
+
+<h3>Step 4 (optional): BSE-Rooted with <code>--excitation-energies</code></h3>
+
+<p>To use BSE excitation energies in the Rooted approach, first run a BSE calculation on top of GW (add <code>$bse</code> to the control file, remove <code>$gw</code>, keep <code>$scfinstab rpas</code> and <code>$soes</code>). Then pass the BSE excitation energies as comma-separated values:</p>
+
+<pre>python hermes_grs_from_checkpoint.py \
+  --checkpoint hermes_nao_checkpoint.npz \
+  --qpenergies qpenergies.dat \
+  --excitation-energies "4.86,5.82,6.67,6.67,7.51,..." \
+  --family p d --sites 1 2</pre>
+
+<p>This combines GW-corrected occupied energies with BSE-anchored virtuals &#8212; the full hierarchy.</p>
+
+<div class="warning-box">
+  <div class="box-title">The gw_rpa trap</div>
+  <p>If you forget <code>gw_rpa</code>, the calculation runs, produces output, and writes <code>qpenergies.dat</code> &#8212; but $\Sigma_c$ is zero for every orbital. The QP energies differ from KS only by the exchange correction ($\Sigma_x - V_{xc}$), the Hartree&#8211;Fock-like part. You get numbers that look plausible but have no screening.</p>
+  <p>The diagnostic: check the &#8220;rpa response function&#8221; flag in the output, or verify that $\Sigma_c$ is non-zero.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 7. SUMMARY -->
+<!-- ============================================================ -->
+<h2>7. Summary</h2>
+
+<div class="concept-box">
+  <div class="box-title">When to use GW in HERMES</div>
+  <ol>
+    <li>GW corrects the fundamental gap. For benzene, KS gives 6.77 eV; GW gives 10.94 eV. The experimental value is ~10.5 eV.</li>
+    <li>The coupling $G_{rs}$ drops by 30&#8211;60% with GW eigenvalues. Bridge-mediated (superexchange) channels are hit hardest; direct-overlap channels are more stable.</li>
+    <li>GW costs ~100$\times$ more than DFT for the eigenvalues, but the Green&#8217;s function evaluation is unchanged &#8212; it just reads different numbers from a file. For a 370-AO molecule, the GW step takes about 2 hours.</li>
+    <li>Always check $Z$. If $Z &lt; 0.5$ for frontier orbitals, the quasiparticle picture is breaking down and the single-pole Green&#8217;s function may not be appropriate.</li>
+    <li>The <code>gw_rpa</code> keyword is non-negotiable. Without it, $\Sigma_c = 0$ and the &#8220;GW&#8221; is really just a Hartree&#8211;Fock exchange correction.</li>
+  </ol>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- REFERENCES -->
+<!-- ============================================================ -->
+<h2>References</h2>
+
+<ol>
+  <li>Hedin, L. &#8220;New Method for Calculating the One-Particle Green&#8217;s Function with Application to the Electron-Gas Problem&#8221;, Phys. Rev. <strong>139</strong>, A796&#8211;A823 (1965)</li>
+  <li>Hybertsen, M. S.; Louie, S. G. &#8220;Electron correlation in semiconductors and insulators: Band gaps and quasiparticle energies&#8221;, Phys. Rev. B <strong>34</strong>, 5390&#8211;5413 (1986)</li>
+  <li>van Setten, M. J.; Weigend, F.; Evers, F. &#8220;The GW-Method for Quantum Chemistry Applications: Theory and Implementation&#8221;, J. Chem. Theory Comput. <strong>9</strong>, 232&#8211;246 (2013)</li>
+  <li>Onida, G.; Reining, L.; Rubio, A. &#8220;Electronic excitations: density-functional versus many-body Green&#8217;s-function approaches&#8221;, Rev. Mod. Phys. <strong>74</strong>, 601&#8211;659 (2002)</li>
+  <li>Salpeter, E. E.; Bethe, H. A. &#8220;A Relativistic Equation for Bound-State Problems&#8221;, Phys. Rev. <strong>84</strong>, 1232&#8211;1242 (1951)</li>
+</ol>
+
+
+<!-- ============================================================ -->
+<!-- NAVIGATION -->
+<!-- ============================================================ -->
+<div class="nav-footer">
+  <a href="04_beta_distance_decay.html">&#8592; Lesson 4: Measuring $\beta$, the Distance-Decay</a>
+  <span></span>
+</div>
+
+</body>
+</html>

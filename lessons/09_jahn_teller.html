@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9: The Jahn-Teller Trap</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style>
+</head>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Lesson 9</div>
+  <h1>The Jahn&#8211;Teller Trap</h1>
+  <div class="subtitle">Why a degenerate ground state breaks your geometry optimisation, how to prove it must,
+  and how we walked into it</div>
+</div>
+
+<h2>1. The theorem</h2>
+
+<p>Jahn and Teller published their result in 1937. In its usual form:</p>
+
+<div class="key-box">
+  <div class="box-title">The Jahn&#8211;Teller theorem</div>
+  <p>Any non-linear molecule in a spatially degenerate electronic state is unstable with
+  respect to at least one nuclear distortion that lowers the symmetry and removes the
+  degeneracy.</p>
+  <p style="margin-top:0.6em">Linear molecules are exempt. Spin degeneracy alone does not
+  count &#8212; it must be <em>orbital</em> degeneracy.</p>
+</div>
+
+<h3>1.1 Why it is true &#8212; the order-counting argument</h3>
+
+<p>The proof is short, and worth seeing, because it explains why the effect is unavoidable
+rather than merely common.</p>
+
+<p>Take a doubly degenerate electronic state $\{\psi_1,\psi_2\}$ at the symmetric geometry
+$Q=0$, with energy $E_0$. Expand the electronic Hamiltonian in a nuclear displacement $Q$
+belonging to some vibrational mode:</p>
+
+<div class="math-block">
+$$\hat{H}(Q) = \hat{H}_0 + Q\left(\frac{\partial \hat{H}}{\partial Q}\right)_0
+ + \tfrac{1}{2}Q^2\left(\frac{\partial^2 \hat{H}}{\partial Q^2}\right)_0 + \dots$$
+</div>
+
+<p>Within the degenerate pair, first-order degenerate perturbation theory requires
+diagonalising the $2\times2$ matrix of the linear term. Write
+$V = (\partial \hat{H}/\partial Q)_0$ and</p>
+
+<div class="math-block">
+$$\mathbf{W}(Q) = Q\begin{pmatrix}
+\langle\psi_1|V|\psi_1\rangle & \langle\psi_1|V|\psi_2\rangle \\
+\langle\psi_2|V|\psi_1\rangle & \langle\psi_2|V|\psi_2\rangle
+\end{pmatrix}
+\;\equiv\; Q\begin{pmatrix} a & c \\ c & b \end{pmatrix}$$
+</div>
+
+<p>Adding the elastic restoring energy $\tfrac{1}{2}kQ^2$ of the mode, the two adiabatic
+sheets are</p>
+
+<div class="math-block">
+$$E_{\pm}(Q) = E_0 + \tfrac{1}{2}kQ^2 + \tfrac{1}{2}Q(a+b) \pm
+\tfrac{1}{2}|Q|\sqrt{(a-b)^2 + 4c^2}$$
+</div>
+
+<p>Everything now turns on one observation. The elastic term is $O(Q^2)$. The splitting term
+is $O(|Q|)$ &#8212; <strong>first order</strong>. So for small enough $Q$, the linear gain
+always beats the quadratic cost:</p>
+
+<div class="math-block">
+$$E_-(Q) \simeq E_0 - g|Q| + \tfrac{1}{2}kQ^2, \qquad g = \tfrac{1}{2}\sqrt{(a-b)^2+4c^2}$$
+</div>
+
+<p>which has its minimum not at $Q=0$ but at $|Q| = g/k$, with stabilisation energy</p>
+
+<div class="math-block">
+$$E_{\mathrm{JT}} = \frac{g^2}{2k}$$
+</div>
+
+<div class="concept-box">
+  <div class="box-title">What the theorem actually needs</div>
+  <p>Only one thing: that some vibrational mode gives a non-zero off-diagonal coupling $c$,
+  or unequal diagonal elements $a \neq b$, within the degenerate electronic pair. Group
+  theory supplies exactly that. The linear coupling matrix element
+  $\langle\psi_i|V|\psi_j\rangle$ is non-zero only if the mode's irrep appears in the
+  symmetric direct product</p>
+  <div class="math-block">$$[\Gamma_e \otimes \Gamma_e]_{\mathrm{sym}}$$</div>
+  <p>and for <em>every</em> degenerate irrep of <em>every</em> non-linear point group, that
+  product contains a non-totally-symmetric representation. There is always such a mode. That
+  is the whole content of the theorem &#8212; the rest is the order counting above.</p>
+</div>
+
+<p>Two consequences follow immediately, and both matter computationally:</p>
+
+<ul>
+<li><strong>$Q=0$ is a cusp, not a smooth maximum.</strong> $E_-$ goes as $-g|Q|$, which is
+continuous but not differentiable at the origin. The symmetric point is a singular point of
+the lower sheet.</li>
+<li><strong>The gradient still vanishes there by symmetry.</strong> A gradient-following
+optimiser sees zero force and stops. It is not malfunctioning; it has found a genuine
+stationary point that happens not to be a minimum.</li>
+</ul>
+
+<p>That combination &#8212; a stationary point that is not a minimum, reached by a perfectly
+healthy optimisation &#8212; is the trap.</p>
+
+<h3>1.2 The $E \otimes e$ problem and the Mexican hat</h3>
+
+<p>When a doubly degenerate electronic state couples to a doubly degenerate vibration (the
+$E \otimes e$ case, which is ours), the distortion coordinate is two-dimensional,
+$(Q_\theta, Q_\epsilon)$. Writing them in polar form $Q_\theta = \rho\cos\phi$,
+$Q_\epsilon = \rho\sin\phi$, the sheets become</p>
+
+<div class="math-block">
+$$E_{\pm}(\rho) = E_0 + \tfrac{1}{2}k\rho^2 \pm g\rho$$
+</div>
+
+<p>independent of the angle $\phi$. The lower sheet is therefore a circular trough &#8212;
+the &#8220;Mexican hat&#8221; &#8212; with a continuous ring of equivalent minima at
+$\rho = g/k$ and a conical intersection spike at the centre.</p>
+
+<img src="figures/jt_mexican_hat.png" alt="Jahn-Teller adiabatic sheets, Mexican hat, and warping">
+
+<p>Real molecules add anharmonic and quadratic-coupling terms that depend on $\phi$, which
+&#8220;warp&#8221; the trough into a small number of equivalent minima separated by low
+barriers &#8212; three for a $D_{5d}$ metallocene, as sketched in the right-hand panel. Which
+one an optimisation lands in is arbitrary; they are related by symmetry and degenerate in
+energy.</p>
+
+<h2>2. Where it shows up &#8212; the general picture</h2>
+
+<p>The theorem applies to any orbitally degenerate state, but in practice the recurring
+cases are transition-metal complexes and small conjugated radicals.</p>
+
+<table>
+<thead><tr><th>system</th><th>configuration</th><th>degenerate?</th><th>outcome</th></tr></thead>
+<tbody>
+<tr><td>octahedral Cu(II)</td><td>$d^9$, $t_{2g}^6e_g^3$</td><td>$^2E_g$</td>
+    <td>strong: axial elongation, the classic case</td></tr>
+<tr><td>octahedral high-spin Mn(III)</td><td>$d^4$, $t_{2g}^3e_g^1$</td><td>$^5E_g$</td>
+    <td>strong: hole in $e_g$, $\sigma$-antibonding</td></tr>
+<tr><td>octahedral low-spin Fe(II)</td><td>$d^6$, $t_{2g}^6$</td><td>$^1A_{1g}$</td>
+    <td><strong>none</strong> &#8212; closed shell</td></tr>
+<tr><td>octahedral Ti(III)</td><td>$d^1$, $t_{2g}^1$</td><td>$^2T_{2g}$</td>
+    <td>weak: $t_{2g}$ is $\pi$-type, poorly coupled</td></tr>
+<tr><td>ferrocene</td><td>$d^6$ sandwich</td><td>$^1A_{1g}$</td><td><strong>none</strong></td></tr>
+<tr><td><strong>ferrocenium</strong></td><td>$d^5$ sandwich</td><td>$^2E_{2g}$</td>
+    <td><strong>yes &#8212; our case</strong></td></tr>
+<tr><td>cyclopentadienyl radical C$_5$H$_5{\cdot}$</td><td>$\pi^5$</td><td>$^2E_1''$</td>
+    <td>yes: ring distorts from $D_{5h}$</td></tr>
+<tr><td>benzene cation C$_6$H$_6^+$</td><td>$\pi^5$</td><td>$^2E_{1g}$</td>
+    <td>yes: quinoid/antiquinoid distortion</td></tr>
+<tr><td>C$_{60}^-$ and fullerene anions</td><td>$t_{1u}^n$</td><td>$T$ states</td>
+    <td>yes: central to fulleride superconductivity</td></tr>
+</tbody>
+</table>
+
+<div class="concept-box">
+  <div class="box-title">The rule of thumb, and why it works</div>
+  <p>The effect is strong when the degenerate orbitals point <em>at</em> the ligands
+  ($e_g$ in $O_h$, i.e. $\sigma$-antibonding) and weak when they point <em>between</em> them
+  ($t_{2g}$, $\pi$-type). Distorting the ligand field shifts a $\sigma$-antibonding orbital
+  far more than a $\pi$ one, so $g$ is larger and $E_{\mathrm{JT}} = g^2/2k$ larger still.
+  Cu(II) and Mn(III) are textbook cases for exactly this reason.</p>
+</div>
+
+<h2>3. Our pair: one electron apart</h2>
+
+<p>Ferrocene and ferrocenium are the cleanest demonstration available: identical ligands,
+identical geometry type, differing by a single electron.</p>
+
+<table>
+<thead><tr><th>&nbsp;</th><th>ferrocene</th><th>ferrocenium</th></tr></thead>
+<tbody>
+<tr><td>iron</td><td>Fe(II), $d^6$</td><td>Fe(III), $d^5$</td></tr>
+<tr><td>charge / spin</td><td>0, $S=0$</td><td>$+1$, $S=1/2$</td></tr>
+<tr><td>ground term in $D_{5d}$</td><td>$^1A_{1g}$ &#8212; non-degenerate</td>
+    <td>$^2E_{2g}$ &#8212; <strong>degenerate</strong></td></tr>
+<tr><td>Jahn&#8211;Teller active</td><td>no</td><td><strong>yes</strong></td></tr>
+<tr><td>Fe&#8211;C, computed</td><td>2.0454&#8211;2.0456 &#197;</td>
+    <td><strong>2.0600&#8211;2.1465 &#197;</strong></td></tr>
+<tr><td>spread across the ten bonds</td><td>0.2 m&#197;</td><td><strong>87 m&#197;</strong></td></tr>
+</tbody>
+</table>
+
+<p>In ferrocene the $d^6$ configuration fills $e_{2g}$ and $a_{1g}$ completely: one closed
+shell, one non-degenerate term, nothing for the theorem to act on. Removing one electron
+leaves a hole in the doubly degenerate $e_{2g}$ pair, and the theorem applies at once.</p>
+
+<img src="figures/jt_geometry.png" alt="Fe-C distances: ferrocene, symmetric ferrocenium, distorted ferrocenium">
+
+<p>The measured distortion is a factor of 400 larger than the residual numerical spread in
+the two non-degenerate cases &#8212; it is not a convergence artefact.</p>
+
+<h2>4. What the orbitals do</h2>
+
+<p>Here are the frontier $\alpha$ orbitals from our own calculations, sliced through the iron
+perpendicular to the C$_5$ axis. On the left, the degenerate pair of the symmetric ion; on
+the right, the same two orbitals after the distortion.</p>
+
+<img src="figures/jt_orbitals.png" alt="Frontier alpha orbitals, symmetric versus distorted">
+
+<p>The symmetric pair look alike, as degenerate partners must &#8212; they are
+interchangeable, related by a rotation about the axis, and no physical measurement can
+distinguish them. After the distortion the two are visibly different from each other: one has
+acquired the four-lobed in-plane character that points toward the shortened Fe&#8211;C
+contacts, the other has not. That difference <em>is</em> the lifted degeneracy.</p>
+
+<p>The same statement in numbers, taken from the orbital energies rather than the pictures:</p>
+
+<img src="figures/jt_mo_correlation.png" alt="Orbital-pair splittings and the level scheme">
+
+<div class="key-box">
+  <div class="box-title">The measured splittings</div>
+  <table>
+  <thead><tr><th>$\alpha$ orbital pair</th><th>symmetric</th><th>distorted</th><th>ratio</th></tr></thead>
+  <tbody>
+  <tr><td>lower mixed pair (MO 42/43)</td><td>0.1 meV</td><td>5.0 meV</td><td>&#215;50</td></tr>
+  <tr><td><strong>frontier $d$ pair (singly occupied)</strong></td><td><strong>0.1 meV</strong></td>
+      <td><strong>17.9 meV</strong></td><td><strong>&#215;179</strong></td></tr>
+  <tr><td>virtual pair (MO 48/49)</td><td>0.02 meV</td><td>5.3 meV</td><td>&#215;265</td></tr>
+  </tbody>
+  </table>
+  <p style="margin-top:0.6em">The 0.1 meV residuals in the symmetric column are numerical
+  noise, not physics: those pairs are exactly degenerate by symmetry.</p>
+</div>
+
+<h2>5. How we walked into it</h2>
+
+<p>We optimised ferrocenium starting from ferrocene's geometry. It converged. It printed
+<code>Optimization completed</code>. It returned a structure with all ten Fe&#8211;C
+distances equal to 2.0682 &#197;. Every indicator said success.</p>
+
+<div class="warning-box">
+  <div class="box-title">It was 0.618 eV above the true ground state</div>
+  <table>
+  <thead><tr><th>step</th><th>$E$ (Ha)</th><th>relative</th><th>what it fixed</th></tr></thead>
+  <tbody>
+  <tr><td>optimisation in the symmetric geometry</td><td>&#8722;1649.970786</td><td>+0.618 eV</td><td>&#8212;</td></tr>
+  <tr><td>stability analysis at that geometry</td><td>&#8722;1649.990354</td><td>+0.085 eV</td><td>the wavefunction</td></tr>
+  <tr><td>re-optimised on the corrected wavefunction</td><td><strong>&#8722;1649.993487</strong></td>
+      <td>0.000</td><td>the geometry</td></tr>
+  </tbody>
+  </table>
+</div>
+
+<p>Note that the recovery took two distinct steps. The stability analysis found a better
+<em>wavefunction</em> at a fixed geometry, worth 0.53 eV. Re-optimising then let the
+<em>structure</em> relax on that corrected wavefunction, worth a further 0.085 eV. Neither
+step alone reaches the answer, and this is the part of the procedure that is easiest to
+leave out.</p>
+
+<h2>6. Three diagnostics, and which one actually worked</h2>
+
+<h3>Stability analysis</h3>
+<p><code>stable=opt</code> returns a lower energy than the SCF it started from &#8212; ours
+by 0.53 eV. This is the designed test and it did fire. But it only helps if you compare the
+<em>energies</em>. The job also prints a reassuring message once it has repaired the
+wavefunction, and reading that message instead of the numbers is precisely how the problem
+survived our first pass. We recorded the state as &#8220;stable&#8221; when it was not.</p>
+
+<h3>Negative TD-DFT excitation energies</h3>
+<p>This is what actually caught it. A TD calculation on the unstable reference returned</p>
+
+<div class="math-block">
+$$\omega_1 = -0.3609\ \mathrm{eV}, \qquad \omega_2 = -0.3606\ \mathrm{eV}$$
+</div>
+
+<p>A negative excitation energy is not a small numerical error. It asserts the existence of a
+state <em>below</em> the reference, which is the definition of the reference not being a
+ground state. Run on the corrected wavefunction, the same calculation gives ten positive
+excitations, the lowest at $+0.4032$ eV.</p>
+
+<div class="concept-box">
+  <div class="box-title">The spectrum shows the degeneracy directly</div>
+  <p>On the symmetric solution the excitations came in degenerate pairs:
+  $-0.3609/-0.3606$, then $1.4907/1.4909$, then $1.7269/1.7269$. On the distorted solution
+  the lowest two are <strong>split</strong>: $0.4032$ and $0.7164$. The splitting of that
+  pair is the Jahn&#8211;Teller effect made visible in an observable.</p>
+</div>
+
+<h3>The geometry itself</h3>
+<p>Ten exactly equal Fe&#8211;C distances in a $^2E_{2g}$ ion is a symptom, not a result. If
+the theorem says a system must distort and your optimised structure has not, the optimiser
+found the cusp.</p>
+
+<h2>7. Detection is not repair</h2>
+
+<div class="key-box">
+  <div class="box-title">The step that is easy to omit</div>
+  <p>A stability analysis run <em>at</em> the optimised geometry tells you the wavefunction
+  was wrong. It does not fix the geometry &#8212; which was optimised on that wrong
+  wavefunction and belongs to it. You must re-optimise from the corrected wavefunction and
+  then re-check stability, because the repaired wavefunction can itself be unstable at the
+  new geometry.</p>
+  <p style="margin-top:0.6em">Our protocol contained the detection step and not the repair
+  step. Had we not run the TD, the geometry carried into every downstream property would have
+  been the symmetric one.</p>
+</div>
+
+<h2>8. What the distortion changed, and what it did not</h2>
+
+<table>
+<thead><tr><th>quantity</th><th>symmetric</th><th>distorted</th><th>changed?</th></tr></thead>
+<tbody>
+<tr><td>total energy</td><td>&#8722;1649.970786</td><td>&#8722;1649.993487</td><td>yes, 0.618 eV</td></tr>
+<tr><td>Fe&#8211;C spread</td><td>0.0001 &#197;</td><td>0.087 &#197;</td><td>yes</td></tr>
+<tr><td>frontier pair splitting</td><td>0.1 meV</td><td>17.9 meV</td><td>yes, &#215;179</td></tr>
+<tr><td>lowest excitations</td><td>$-0.361$, $-0.361$</td><td>$+0.403$, $+0.716$</td><td>yes, and split</td></tr>
+<tr><td>$\langle S^2\rangle$</td><td>0.781</td><td>0.787</td><td>no</td></tr>
+<tr><td>spin-state ordering</td><td>doublet lowest</td><td>doublet lowest</td><td>no</td></tr>
+<tr><td>near-degenerate coupling pairs</td><td>71%</td><td>67%</td><td>barely</td></tr>
+</tbody>
+</table>
+
+<p>The last row deserves comment because it was the reason we computed ferrocenium at all.
+Ferrocene's coupling matrix has an awkward property: 39 of its 55 carbon pairs &#8212; 71%
+&#8212; carry $|G_{rs}|$ below 5% of the leading pair, mutually near-degenerate. That wrecks
+any rank statistic computed over all pairs, since the ordering of those 39 carries no
+physical information while a Spearman coefficient weights it exactly as heavily as the
+ordering of the dominant pairs.</p>
+
+<p>A reasonable guess is that this is a symmetry artefact of the $D_{5d}$ sandwich. It is
+not. Ferrocenium is oxidised, open-shell, <em>and</em> symmetry-broken by the
+Jahn&#8211;Teller distortion, and still carries 67%. The near-degenerate pair set survives
+having its symmetry removed, so it belongs to the cyclopentadienyl ligand geometry &#8212; ten
+carbons on two rings at comparable distances &#8212; rather than to the point group.</p>
+
+<h2>9. Not every instability is Jahn&#8211;Teller</h2>
+
+<p>The iron porphyrins in the same benchmark also failed their stability checks, for an
+unrelated reason. Imposing a closed shell on four-coordinate Fe(II) porphyrin costs at least
+0.54 eV and yields a wavefunction unstable to <em>spin-symmetry breaking</em>: the repair is
+a different spin state, $S=1$, at essentially the same geometry. Ferrocenium's instability is
+orbital and its repair is structural.</p>
+
+<div class="concept-box">
+  <div class="box-title">Telling the two apart</div>
+  <p>Both announce themselves as a <code>stable=opt</code> energy drop. They differ in what
+  fixes them:</p>
+  <ul>
+    <li><strong>Spin instability</strong> &#8212; the corrected solution has a different
+    $\langle S^2 \rangle$. Repair by changing the spin state and re-optimising.</li>
+    <li><strong>Jahn&#8211;Teller</strong> &#8212; $\langle S^2 \rangle$ is unchanged
+    (ours: 0.781 &#8594; 0.787) and the corrected structure has lower symmetry. Repair by
+    letting the geometry distort at fixed spin.</li>
+  </ul>
+</div>
+
+<h2>10. Checklist</h2>
+
+<ol>
+<li>Before optimising an open-shell transition-metal complex, ask whether the ground term is
+orbitally degenerate in the symmetric point group. If it is, expect a distortion and do not
+trust a symmetric answer.</li>
+<li>Run <code>stable=opt</code> after every optimisation, and <strong>compare energies</strong>
+rather than reading the closing message.</li>
+<li>If the wavefunction was unstable, re-optimise from the corrected one and re-check.
+Detection and repair are separate steps.</li>
+<li>Run a TD calculation as an independent check. Negative excitation energies mean the
+reference is not a ground state, whatever the SCF reported.</li>
+<li>Look at the structure. Exactly equal bond lengths in a degenerate state are a symptom,
+not a result.</li>
+<li>When you do find a distortion, expect several equivalent minima related by symmetry. Which
+one you land in is arbitrary and carries no physical meaning.</li>
+</ol>
+
+<div class="nav-footer">
+<a href="08_grs_from_scratch.html">&#8592; Lesson 8: $G_{rs}$ from Scratch</a>
+<span></span>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 12: One Vector, Twice</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style>
+<style>
+  /* lesson 12 interactive residue table */
+  .widget { background: var(--surface); border: 1px solid var(--border);
+            border-radius: 6px; padding: 1.25rem; margin: 1.5rem 0; }
+  .wrow { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 700px) { .wrow { grid-template-columns: 1fr; } }
+  .edgelab { color: var(--text-muted); font-size: 0.74rem; font-weight: 600;
+             letter-spacing: 0.09em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.7rem; }
+  .btns button, .linkbtn { font-family: inherit; font-size: 0.8rem; font-weight: 600;
+            background: var(--bg); color: var(--text); border: 1px solid var(--border);
+            border-radius: 4px; padding: 0.3rem 0.55rem; cursor: pointer; }
+  .btns button:hover, .linkbtn:hover { border-color: var(--accent); }
+  .btns button[aria-pressed="true"] { background: var(--accent); color: var(--bg);
+            border-color: var(--accent); }
+  .linkbtn { padding: 0.4rem 0.8rem; }
+  .linkbtn[aria-pressed="false"] { border-color: var(--warn); color: var(--warn); }
+  .vmid { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .vmid svg { max-width: 160px; height: auto; }
+  .brak { border-left: 2px solid var(--text-muted); border-right: 2px solid var(--text-muted);
+          border-radius: 4px/16px; padding: 0.4rem 0.5rem; }
+  .vec { display: grid; grid-template-columns: auto auto; gap: 2px 0.65rem; align-items: center; }
+  .vec .lab { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.7rem;
+              color: var(--text-muted); text-align: right; }
+  .vec .num { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.88rem;
+              font-weight: 600; text-align: right; padding: 1px 4px; border-radius: 3px; }
+  .vec .num.on { background: #2d2a1a; }
+  .plus { color: var(--accent); } .minus { color: var(--red); }
+  .banner { font-size: 0.85rem; font-weight: 600; padding: 0.55rem 0.8rem;
+            border-radius: 4px; margin: 1rem 0 0.9rem; border: 1px solid var(--border); }
+  .banner.same { background: var(--bg); color: var(--text-muted); }
+  .banner.cross { background: #2d2a1a; color: var(--warn); border-color: var(--warn); }
+  .mxwrap { overflow-x: auto; }
+  .mx { display: grid; grid-template-columns: auto repeat(6, minmax(54px, 1fr));
+        gap: 2px; min-width: 430px; }
+  .corner { font-family: ui-monospace, monospace; font-size: 0.65rem; color: var(--text-muted);
+            display: flex; align-items: flex-end; justify-content: flex-end;
+            padding: 0 0.4rem 0.3rem 0; text-align: right; line-height: 1.15; }
+  .hd { font-family: ui-monospace, 'SF Mono', Menlo, monospace; display: flex;
+        flex-direction: column; align-items: center; justify-content: center;
+        gap: 1px; padding: 0.25rem 0.1rem; border-radius: 3px; }
+  .hd .site { font-size: 0.6rem; color: var(--text-muted); }
+  .hd .val { font-size: 0.78rem; font-weight: 700; }
+  .hd.on { background: #2d2a1a; }
+  .hdl { flex-direction: row; gap: 0.45rem; justify-content: flex-end; padding-right: 0.5rem; }
+  .cell { aspect-ratio: 1; border: 0; border-radius: 2px; cursor: pointer; padding: 0;
+          font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.7rem;
+          display: flex; align-items: center; justify-content: center;
+          color: var(--text); background: var(--bg); }
+  .cell.diag { box-shadow: inset 0 0 0 1.5px var(--text-muted); }
+  .cell[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--text); }
+  .readout { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.9rem;
+             margin-top: 0.9rem; padding: 0.6rem 0.75rem; background: var(--bg);
+             border-radius: 4px; line-height: 1.8; }
+  .stats { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+  .stat { flex: 1 1 210px; border: 1px solid var(--border); border-radius: 4px;
+          padding: 0.6rem 0.75rem; background: var(--bg); }
+  .stat .t { display: block; font-size: 0.68rem; letter-spacing: 0.09em; font-weight: 600;
+             text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.15rem; }
+  .stat .v { font-family: ui-monospace, monospace; font-size: 1.1rem; font-weight: 700; }
+  .stat .w { display: block; font-size: 0.8rem; color: var(--text-muted);
+             margin-top: 0.15rem; line-height: 1.5; }
+  table.poles { border-collapse: collapse; width: 100%; font-size: 0.85rem; margin-top: 0.5rem; }
+  table.poles th, table.poles td { text-align: right; padding: 0.35rem 0.5rem;
+             border-bottom: 1px solid var(--border);
+             font-family: ui-monospace, 'SF Mono', Menlo, monospace; white-space: nowrap; }
+  table.poles th { font-family: inherit; font-size: 0.72rem; text-transform: uppercase;
+             color: var(--text-muted); font-weight: 600; }
+  table.poles th:first-child, table.poles td:first-child { text-align: left; }
+  table.poles tr.tot td { border-bottom: 0; border-top: 2px solid var(--text); font-weight: 700; }
+  .bar { position: relative; height: 8px; background: var(--surface); border-radius: 2px;
+         min-width: 80px; }
+  .bar i { position: absolute; top: 0; bottom: 0; display: block; border-radius: 2px; }
+  .shapes { display: grid; gap: 0.6rem; margin: 1rem 0; }
+  .shape { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+           font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.86rem; }
+  .dim { border: 1px solid var(--border); border-radius: 3px; padding: 0.15rem 0.45rem;
+         background: var(--bg); color: var(--text); }
+  .dim.out { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .shape .what { font-family: inherit; color: var(--text-muted); font-size: 0.85rem; }
+  .istrip { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center;
+            font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.85rem;
+            margin-top: 0.5rem; }
+  .iterm { border: 1px solid var(--border); border-radius: 3px; padding: 0.2rem 0.4rem;
+           background: var(--bg); }
+  .iterm .site { color: var(--text-muted); font-size: 0.7rem; }
+  .isum { border: 1px solid var(--text); border-radius: 3px; padding: 0.2rem 0.5rem;
+          font-weight: 700; background: var(--surface); }
+  /* shape geometry diagrams */
+  .pviz { display: grid; gap: 1.1rem; margin: 1.1rem 0 0.4rem; }
+  .pv { border: 1px solid var(--border); border-radius: 5px; padding: 0.85rem 1rem;
+        background: var(--bg); }
+  .pvlab { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.8rem;
+           color: var(--accent); font-weight: 700; margin-bottom: 0.65rem; }
+  .pvrow { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .op { color: var(--text-muted); font-size: 1.1rem; font-family: ui-monospace, monospace; }
+  .strip { display: grid; gap: 2px; }
+  .strip.h { grid-auto-flow: column; grid-template-rows: 28px; }
+  .strip.v { grid-auto-flow: row; grid-template-columns: 28px; }
+  .sc { display: flex; align-items: center; justify-content: center; border-radius: 2px;
+        font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.6rem;
+        font-weight: 600; min-width: 28px; min-height: 28px; border: 1px solid var(--border); }
+  .res1 { display: flex; align-items: center; justify-content: center; min-width: 54px;
+          min-height: 28px; border: 2px solid var(--text); border-radius: 3px;
+          font-family: ui-monospace, monospace; font-size: 0.78rem; font-weight: 700;
+          background: var(--surface); }
+  .mini { display: grid; grid-template-columns: repeat(6, 15px); gap: 1px;
+          border: 2px solid var(--text); border-radius: 3px; padding: 2px; }
+  .mc { width: 15px; height: 15px; border-radius: 1px; }
+  .pvnote { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.6rem; line-height: 1.5; }
+  .dimtag { font-family: ui-monospace, monospace; font-size: 0.68rem; color: var(--text-muted);
+            display: block; margin-bottom: 0.2rem; }
+  ul { margin: 0.5rem 0 0.5rem 1.2rem; } li { margin-bottom: 0.4rem; }
+  .pcheck { display: grid; gap: 0.5rem; font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+            font-size: 0.88rem; }
+  .pline { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+  .pline .k { color: var(--text-muted); min-width: 9.5rem; }
+  .verdict { font-weight: 700; padding: 0.35rem 0.6rem; border-radius: 3px;
+             border: 1px solid var(--border); background: var(--surface); }
+  .verdict.idem { color: var(--accent); border-color: var(--accent); }
+  .verdict.nilp { color: var(--warn); border-color: var(--warn); }
+  /* spectrum + action diagram */
+  .spec { display: flex; gap: 0.35rem; align-items: flex-end; margin: 0.5rem 0 0.2rem;
+          flex-wrap: wrap; }
+  .sl { width: 46px; text-align: center; font-family: ui-monospace, monospace; font-size: 0.7rem; }
+  .sl .track { height: 64px; display: flex; align-items: flex-end; justify-content: center;
+               border-bottom: 1px solid var(--border); }
+  .sl .fill { width: 20px; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 2px; }
+  .sl .fill.z { background: var(--border); }
+  .sl .ev { display: block; margin-top: 0.2rem; font-weight: 700; }
+  .sl .nm { display: block; color: var(--text-muted); font-size: 0.62rem; }
+  .act { display: grid; grid-template-columns: auto auto auto auto; gap: 0.3rem 0.55rem;
+         align-items: center; font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+         font-size: 0.78rem; margin-top: 0.4rem; }
+  .act .lhs { color: var(--text); white-space: nowrap; }
+  .act .sc2 { text-align: right; min-width: 3.4rem; }
+  .act .arr { color: var(--text-muted); }
+  .ministrip { display: grid; grid-auto-flow: column; grid-template-rows: 18px; gap: 1px; }
+  .ministrip .c { width: 18px; border-radius: 1px; border: 1px solid var(--border); }
+  .zero { color: var(--text-muted); font-style: italic; }
+  .bar .ax { position: absolute; top: -3px; bottom: -3px; width: 1px;
+             background: var(--text-muted); left: 50%; }
+</style>
+</head>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Lesson 12</div>
+  <h1>One Vector, Twice</h1>
+  <div class="subtitle">Why the diagonal of a residue matrix cannot go negative, why the
+  off-diagonal elements that carry an atom-pair coupling can &#8212; and why benzene's meta
+  position is quiet</div>
+</div>
+
+<div class="key-box">
+<div class="box-title">The short version</div>
+<p>An orbital is a <em>list of numbers</em>, one coefficient per atom. At each pole of the
+propagator the residue is that list laid along both edges of a grid and multiplied: the
+$(r,s)$ entry is $C_{rk}C_{sk}$.</p>
+<p>On the diagonal the two factors are the <strong>same number</strong>, so the entry is a square
+and cannot be negative. That is the positivity of the spectral density. Off the diagonal the two
+factors are <strong>different numbers</strong>, so the product carries whichever sign they give
+it &#8212; and nothing constrains it.</p>
+<p>Every quantitative statement HERMES makes is built from those off-diagonal entries. The
+interference in benzene and the $\sigma$/$\pi$ cancellations exist because they are free to
+change sign.</p>
+<p><strong>One assumption throughout.</strong> All of this holds in an <em>orthonormal</em> basis,
+$\mathbf{S} = \mathbf{I}$. H&#252;ckel theory supplies one by fiat and HERMES earns one by
+building NAOs. Section 5 shows what each statement above degrades into when
+$\mathbf{S} \neq \mathbf{I}$.</p>
+</div>
+
+<h2>1. The subscripts are doing quiet work</h2>
+
+<p>The spectral sum HERMES evaluates is</p>
+
+<div class="math-block">
+$$G_{rs} = \sum_k \frac{C_{rk}\,C_{sk}}{E_\mathrm{F} - \varepsilon_k}$$
+</div>
+
+<p>and the numerator invites a specific misreading. $C_{rk}$ and $C_{sk}$ look like entries of
+two different things, because $r$ and $s$ are different letters. They are not. Both $r$ and $s$
+run over <em>atoms</em>, and they index into the same list; it is $k$ that chooses the list.
+$C_{rk}$ and $C_{sk}$ are the $r$-th and the $s$-th entry of orbital $k$.</p>
+
+<div class="concept-box">
+<div class="box-title">Read it this way</div>
+<p>Fix $k$. You now hold one orbital &#8212; six numbers, for benzene's six carbons. Write them
+down the left edge of a grid and write the <em>same six numbers</em> across the top. Fill each
+cell with the product of the number on its left and the number above it. That grid is the residue
+at pole $k$, and in matrix notation it is $\psi_k\psi_k^{\dagger}$.</p>
+</div>
+
+<h2>2. Build it</h2>
+
+<p>Below, the two edges start locked to the same orbital. Click a cell to see which two numbers
+made it. Then unlock the edges and put two <em>different</em> orbitals on them &#8212; which is
+the object most readers assume the numerator already is &#8212; and watch the diagonal.</p>
+
+<div class="widget">
+  <div class="wrow">
+    <div>
+      <div class="edgelab">down the left edge &#183; row index r</div>
+      <div class="btns" id="polesA"></div>
+      <div class="vmid">
+        <svg id="ringA" viewBox="0 0 180 180" role="img" aria-label="Left-edge orbital"></svg>
+        <div>
+          <div style="font-family:ui-monospace,monospace;color:var(--text-muted);margin-bottom:0.3rem" id="labA"></div>
+          <div class="brak"><div class="vec" id="vecA"></div></div>
+        </div>
+      </div>
+      <div class="btns" style="margin-top:0.6rem"><button id="flipA" type="button">Flip this list</button></div>
+    </div>
+    <div>
+      <div class="edgelab">across the top edge &#183; column index s</div>
+      <div class="btns" id="polesB"></div>
+      <div class="vmid">
+        <svg id="ringB" viewBox="0 0 180 180" role="img" aria-label="Top-edge orbital"></svg>
+        <div>
+          <div style="font-family:ui-monospace,monospace;color:var(--text-muted);margin-bottom:0.3rem" id="labB"></div>
+          <div class="brak"><div class="vec" id="vecB"></div></div>
+        </div>
+      </div>
+      <div class="btns" style="margin-top:0.6rem"><button id="flipB" type="button">Flip this list</button></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:center;margin-top:1rem">
+    <button class="linkbtn" id="linkbtn" type="button" aria-pressed="true"></button>
+  </div>
+
+  <div class="banner" id="banner"></div>
+  <div class="mxwrap"><div class="mx" id="mx"></div></div>
+  <div class="readout" id="readout"></div>
+  <div class="stats">
+    <div class="stat"><span class="t">Negative diagonal entries</span>
+      <span class="v" id="negdiag"></span><span class="w" id="negdiagw"></span></div>
+    <div class="stat"><span class="t">Trace &#183; sum down the diagonal</span>
+      <span class="v" id="trace"></span><span class="w" id="tracew"></span></div>
+  </div>
+</div>
+
+<div class="key-box">
+<div class="box-title">What the two statistics are telling you</div>
+<p><strong>Matched edges.</strong> No negative diagonal entry exists, whatever you do. Trace
+$= 1$: the orbital is normalised, $\sum_r C_{rk}^2 = 1$.</p>
+<p><strong>Mismatched edges.</strong> Negative diagonal entries appear immediately. Trace $= 0$:
+the two orbitals are orthogonal, $\sum_r C_{rk}C_{rk'} = \delta_{kk'}$. Orthonormality is
+visible on the diagonal of these grids &#8212; it is not an extra assumption.</p>
+<p>Both grids have rank one. So rank was never what gave you positivity. <em>The same vector
+twice</em> is what gave you positivity.</p>
+</div>
+
+<div class="warning-box">
+<div class="box-title">The mismatched grid is not a residue</div>
+<p>No cross term between two different orbitals appears anywhere in the spectral sum. The
+propagator is diagonal in its own eigenbasis, so each pole contributes $\psi_k\psi_k^{\dagger}$
+and nothing else. This is not a convention: if cross terms did appear, the diagonal spectral
+density could go negative, and a negative spectral density is a negative probability.</p>
+</div>
+
+<h2>3. $\psi_1 \times \psi_2$, worked</h2>
+
+<p>Take the two lowest benzene $\pi$ orbitals. $\psi_1$ is uniform &#8212; every carbon carries
+$+1/\sqrt{6}$ &#8212; so every row of the grid is $\psi_2$ scaled by the same number, and the
+result is six identical rows:</p>
+
+<div class="math-block">
+$$\psi_1\psi_2^{\dagger} =
+\begin{pmatrix}
++.236 & +.118 & -.118 & -.236 & -.118 & +.118 \\
++.236 & +.118 & -.118 & -.236 & -.118 & +.118 \\
++.236 & +.118 & -.118 & -.236 & -.118 & +.118 \\
++.236 & +.118 & -.118 & -.236 & -.118 & +.118 \\
++.236 & +.118 & -.118 & -.236 & -.118 & +.118 \\
++.236 & +.118 & -.118 & -.236 & -.118 & +.118
+\end{pmatrix}$$
+</div>
+
+<p>The diagonal reads $+.236,\ +.118,\ -.118,\ -.236,\ -.118,\ +.118$. Three of its six entries
+are negative, and it sums to exactly zero. Compare $\psi_1\psi_1^{\dagger}$ and
+$\psi_2\psi_2^{\dagger}$, which have no negative diagonal entry and a trace of $1$ apiece.</p>
+
+<h2>4. Inner and outer: two products, one pair of lists</h2>
+
+<p>The trace reading above is worth slowing down on, because two different products are easy to
+run together. Take the same two lists. There are two ways to multiply them, and they do not
+return the same kind of thing.</p>
+
+<div class="shapes">
+  <div class="shape">
+    <span>$\psi_a^{\dagger}\psi_b$</span>
+    <span class="dim">1 &#215; 6</span><span>&#183;</span><span class="dim">6 &#215; 1</span>
+    <span>=</span><span class="dim out">1 &#215; 1</span>
+    <span class="what">the <strong>inner</strong> product &#8212; one number</span>
+  </div>
+  <div class="shape">
+    <span>$\psi_a\psi_b^{\dagger}$</span>
+    <span class="dim">6 &#215; 1</span><span>&#183;</span><span class="dim">1 &#215; 6</span>
+    <span>=</span><span class="dim out">6 &#215; 6</span>
+    <span class="what">the <strong>outer</strong> product &#8212; a matrix</span>
+  </div>
+</div>
+
+<p>Only the order changed. A row times a column contracts the atom index away and leaves a
+scalar; a column times a row keeps it twice and leaves a grid. Drawn with the lists you have
+selected:</p>
+
+<div class="pviz">
+  <div class="pv">
+    <div class="pvlab">inner &#183; &#968;<sub>a</sub><sup>&#8224;</sup>&#968;<sub>b</sub></div>
+    <div class="pvrow">
+      <div><span class="dimtag">1 &#215; 6 &#183; a as a row</span>
+        <div class="strip h" id="innerRow"></div></div>
+      <span class="op">&#215;</span>
+      <div><span class="dimtag">6 &#215; 1 &#183; b as a column</span>
+        <div class="strip v" id="innerCol"></div></div>
+      <span class="op">=</span>
+      <div><span class="dimtag">1 &#215; 1</span>
+        <div class="res1" id="innerRes"></div></div>
+    </div>
+    <p class="pvnote">The six cells meet pairwise, their products are added, and the atom index
+    is gone. One number comes out &#8212; the overlap.</p>
+  </div>
+
+  <div class="pv">
+    <div class="pvlab">outer &#183; &#968;<sub>a</sub>&#968;<sub>b</sub><sup>&#8224;</sup></div>
+    <div class="pvrow">
+      <div><span class="dimtag">6 &#215; 1 &#183; a as a column</span>
+        <div class="strip v" id="outerCol"></div></div>
+      <span class="op">&#215;</span>
+      <div><span class="dimtag">1 &#215; 6 &#183; b as a row</span>
+        <div class="strip h" id="outerRow"></div></div>
+      <span class="op">=</span>
+      <div><span class="dimtag">6 &#215; 6</span>
+        <div class="mini" id="outerRes"></div></div>
+    </div>
+    <p class="pvnote">Every cell of the column meets every cell of the row, so nothing is added
+    and nothing is lost. Both atom indices survive &#8212; which is why a grid comes out, and why
+    only this product can carry a quantity indexed by a <em>pair</em> of atoms. Colour is the sign
+    of each product; the numbers themselves are the grid in section 2.</p>
+  </div>
+</div>
+
+<p>The diagonal of that grid is where the two pictures touch: those six cells are exactly the six
+pairwise products the inner product adds up.</p>
+
+<div class="widget">
+  <div class="edgelab">inner product of the two lists currently selected</div>
+  <div class="istrip" id="innerterms"></div>
+  <p id="innernote" style="margin-top:0.8rem;color:var(--text-muted);font-size:0.9rem"></p>
+</div>
+
+<div class="key-box">
+<div class="box-title">The six terms above are the diagonal of the grid</div>
+<p>Compare them against the ringed cells in section 2: they are the same six numbers. That is the
+whole relationship between the two products,</p>
+<div class="math-block">
+$$\langle\psi_a|\psi_b\rangle \;=\; \mathrm{tr}\,\bigl(\psi_a\psi_b^{\dagger}\bigr)
+\;=\; \sum_r C_{ra}C_{rb}$$
+</div>
+<p>The inner product is the trace of the outer product. So when two orbitals are orthogonal, what
+vanishes is the <em>sum down the diagonal</em> &#8212; not the entries, and not the matrix. The
+mismatched grid in section 3 has a Frobenius norm of exactly $1$ while its trace is exactly $0$:
+it is as large as a normalised outer product can be, and still traceless.</p>
+</div>
+
+<div class="concept-box">
+<div class="box-title">Which one does $G_{rs}$ need?</div>
+<p>The outer product, every time. $G_{rs}$ is indexed by two atoms, so it must keep the atom index
+twice; an inner product has already summed it away. This is why the propagator is built from
+$\psi_k\psi_k^{\dagger}$ matrices and not from overlaps between orbitals &#8212; and why a pair
+of atoms can have a coupling at all.</p>
+</div>
+
+<h2>5. What this lesson assumes: $\mathbf{S} = \mathbf{I}$</h2>
+
+<p>Every statement so far has leaned on something unstated. The overlap of two orbitals is, in
+general,</p>
+
+<div class="math-block">
+$$S_{ab} \;=\; \langle\psi_a|\psi_b\rangle \;=\; \sum_{rs} C_{ra}\,S_{rs}\,C_{sb}
+\;=\; \mathbf{C}_a^{\dagger}\,\mathbf{S}\,\mathbf{C}_b$$
+</div>
+
+<p>with the AO overlap matrix $\mathbf{S}$ sitting in the middle. Only when
+$\mathbf{S} = \mathbf{I}$ does that collapse to the single sum $\sum_r C_{ra}C_{rb}$ &#8212;
+the trace of section 4. H&#252;ckel theory assumes zero overlap between the $p_z$ orbitals, so
+this lesson has been working in an orthonormal basis from the start, and every clean statement in
+it is a consequence of that.</p>
+
+<div class="derivation-box">
+<div class="box-title">One identity covers both products</div>
+<p>The overlap is the trace of $\mathbf{S}$ times the outer product:</p>
+<div class="math-block">
+$$S_{ab} \;=\; \mathrm{tr}\bigl(\mathbf{S}\,\psi_b\psi_a^{\dagger}\bigr)$$
+</div>
+<p>So the outer product was never an alternative to the overlap. It is the object you contract
+with the metric in order to <em>get</em> the overlap. With $\mathbf{S} = \mathbf{I}$ the metric
+drops out and the contraction is the bare trace.</p>
+</div>
+
+<h3>What degrades</h3>
+
+<p>Switch on a nearest-neighbour AO overlap, $\mathbf{S} = \mathbf{I} + 0.25\,\mathbf{A}$,
+and ask each atom for its share of $S_{12}$. With $\mathbf{S} = \mathbf{I}$ that share is
+$C_{r1}C_{r2}$, a diagonal entry of the grid. In general it is
+$C_{r1}(\mathbf{S}\mathbf{C}_2)_r$, which reaches onto neighbours:</p>
+
+<table class="poles" style="max-width:520px">
+<tr><th>atom</th><th>share, $\mathbf{S}=\mathbf{I}$</th><th>share, $\mathbf{S}\neq\mathbf{I}$</th></tr>
+<tr><td>C1</td><td class="plus">+.236</td><td class="plus">+.295</td></tr>
+<tr><td>C2</td><td class="plus">+.118</td><td class="plus">+.147</td></tr>
+<tr><td>C3</td><td class="minus">&#8722;.118</td><td class="minus">&#8722;.147</td></tr>
+<tr><td>C4</td><td class="minus">&#8722;.236</td><td class="minus">&#8722;.295</td></tr>
+<tr><td>C5</td><td class="minus">&#8722;.118</td><td class="minus">&#8722;.147</td></tr>
+<tr><td>C6</td><td class="plus">+.118</td><td class="plus">+.147</td></tr>
+<tr class="tot"><td>sum</td><td>0</td><td>0</td></tr>
+</table>
+
+<p>Here the rescaling is uniform, a factor $1.25$ on every atom, and the total stays at zero.
+That is benzene's symmetry protecting it: the H&#252;ckel vectors are eigenvectors of the
+adjacency matrix $\mathbf{A}$ as well, so $\mathbf{S} = \mathbf{I} + s\mathbf{A}$ cannot mix
+them. In a molecule without that symmetry the shares are redistributed
+<em>non-uniformly</em> &#8212; which is the corruption the manuscript objects to, in its own
+words: overlap factors that <q>mix contributions from neighbouring atoms</q>.</p>
+
+<div class="warning-box">
+<div class="box-title">Three statements that need $\mathbf{S} = \mathbf{I}$</div>
+<p><strong>The diagonal is a square.</strong> Only if the diagonal entry is $C_{rk}^2$. With
+$\mathbf{S}\neq\mathbf{I}$ the per-atom weight is $C_{rk}(\mathbf{S}\mathbf{C}_k)_r$, and the
+one-line positivity argument is gone.</p>
+<p><strong>Trace $= 1$ and trace $= 0$.</strong> Orthonormality reads
+$\mathbf{C}^{\dagger}\mathbf{S}\mathbf{C} = \mathbf{I}$, not
+$\mathbf{C}^{\dagger}\mathbf{C} = \mathbf{I}$. The two trace readings in section 4 are
+properties of the orthonormal basis, not of the coefficients.</p>
+<p><strong>$C_{rk}C_{sk}$ belongs to the pair $(r,s)$.</strong> This is the one that matters for
+$G_{rs}$. With overlap present, weight that belongs to atom $r$ has leaked in from its
+neighbours, so attributing a coupling to a named pair of atoms stops meaning anything.</p>
+</div>
+
+<p>This is why HERMES does not evaluate $G_{rs}$ in the AO basis. It builds natural atomic
+orbitals first, which satisfy $\mathbf{S} = \mathbf{I}$ by construction, and only then forms the
+products. The overlap problem is set out in
+<a href="01_hydrogen_to_overlap.html">Lesson 1</a> and the orthogonalisation that solves it in
+<a href="02_owso.html">Lesson 2</a>.</p>
+
+<h2>6. Why the grid is a <em>projector</em></h2>
+
+<p>The manuscript calls $C_{rk}C_{sk}$ a <q>projector element</q>. Here is what entitles it to
+that, and it is the inner product doing the work once more.</p>
+
+<p><strong>Notation for this section.</strong> Write $\mathbf{M} = \psi_a\psi_b^{\dagger}$ for
+the grid, whichever lists are on its edges. When the two edges carry the <em>same</em> list we
+call it $\mathbf{P}$, because it turns out to be a projector; when they differ we call it
+$\mathbf{N}$. They are the same object under two conditions, not three different matrices.</p>
+
+<p>Now square it. The inner product falls out of the middle:</p>
+
+<div class="derivation-box">
+<div class="box-title">One line covers both cases</div>
+<div class="math-block">
+$$\mathbf{M}^2 = \bigl(\psi_a\psi_b^{\dagger}\bigr)^2
+= \psi_a\underbrace{\bigl(\psi_b^{\dagger}\psi_a\bigr)}_{\text{a number}}\psi_b^{\dagger}
+= \langle\psi_b|\psi_a\rangle\;\mathbf{M}$$
+</div>
+<p>Squaring $\mathbf{M}$ just multiplies it by the overlap. So the two cases of this lesson are the
+two values that number can take:</p>
+<ul>
+<li><strong>Matched.</strong> $\langle\psi_k|\psi_k\rangle = 1$, so $P^2 = P$. The grid is
+<em>idempotent</em> &#8212; applying it twice is the same as applying it once. That is the
+definition of a projector, and it is bought entirely by normalisation.</li>
+<li><strong>Mismatched.</strong> $\langle\psi_b|\psi_a\rangle = 0$, so $N^2 = 0$. The grid is
+<em>nilpotent</em>: apply it twice and nothing survives. Not a projector at all.</li>
+</ul>
+</div>
+
+<div class="widget">
+  <div class="edgelab">$\mathbf{M}^2$ for the two lists currently selected</div>
+  <div class="pcheck" id="projcheck"></div>
+</div>
+
+<h3>What it projects onto</h3>
+
+<p>Matched, $\mathbf{M} = \mathbf{P} = \psi_k\psi_k^{\dagger}$, it keeps the component of
+any vector $\mathbf{v}$ along $\psi_k$ and discards everything else:</p>
+
+<div class="math-block">
+$$P\,\mathbf{v} \;=\; \psi_k\bigl(\psi_k^{\dagger}\mathbf{v}\bigr)
+\;=\; \langle\psi_k|\mathbf{v}\rangle\,\psi_k$$
+</div>
+
+<p>Because $\mathbf{M}$ is rank one, its spectrum is short: the eigenvalues are
+$\langle\psi_b|\psi_a\rangle$ once and $0$ five times. One direction is kept and the other five
+are annihilated.</p>
+
+<div class="widget">
+  <div class="edgelab">eigenvalues &#183; one per dimension</div>
+  <div class="spec" id="spec"></div>
+  <p class="pvnote" id="specnote"></p>
+
+  <div class="edgelab" style="margin-top:1.1rem">what $\mathbf{M}$ does to each orbital &#183;
+    $\mathbf{M}\mathbf{v}$ with $\mathbf{v} = \psi_j$</div>
+  <div class="act" id="act"></div>
+  <p class="pvnote" id="actnote"></p>
+</div>
+
+<p>That short spectrum explains the trace. The trace is the sum of the eigenvalues, so here it is
+just the one nonzero eigenvalue. For a projector that eigenvalue is $1$, and the trace therefore
+equals the <strong>rank</strong> &#8212; the dimension of the subspace projected onto. A rank-one
+projector has trace exactly $1$. The <q>trace $= 1$</q> box in section 4 was reading off the
+projector property all along.</p>
+
+<div class="key-box">
+<div class="box-title">All the projectors together are the identity</div>
+<div class="math-block">
+$$\sum_k \psi_k\psi_k^{\dagger} \;=\; \mathbf{I}
+\qquad\Longleftrightarrow\qquad
+\sum_k C_{rk}C_{sk} \;=\; \delta_{rs}$$
+</div>
+<p>This is completeness &#8212; the resolution of the identity. Each pole projects onto its own
+line, and the lines tile the whole space, so the projectors add up to nothing more than
+<q>do nothing</q>.</p>
+<p>Read entry by entry it is the <strong>numerator sum rule</strong>, and it is why summing the
+full window of six orbitals collapses both $G_{13}$ and $G_{11}$ to zero. The sum rule is not a
+curiosity about benzene: it is the statement that the projectors are complete.</p>
+</div>
+
+<div class="warning-box">
+<div class="box-title">This too needs $\mathbf{S} = \mathbf{I}$, and here is what leaks</div>
+<p>$\mathbf{P}^2 = \mathbf{P}$ required $\psi^{\dagger}\psi = 1$. In a non-orthonormal basis
+normalisation reads $\psi^{\dagger}\mathbf{S}\psi = 1$ instead, so the bare grid
+$\mathbf{M} = \mathbf{c}_k\mathbf{c}_k^{\dagger}$ is no longer idempotent and no longer
+annihilates the other orbitals.</p>
+
+<p>A four-site chain with a heteroatom &#8212; chosen because nothing in it is
+symmetry-protected &#8212; with a nearest-neighbour overlap
+$\mathbf{S} = \mathbf{I} + 0.25\,\mathbf{A}$. The MOs are properly orthonormal in the metric,
+$\mathbf{C}^{\dagger}\mathbf{S}\mathbf{C} = \mathbf{I}$, but
+$\mathbf{C}^{\dagger}\mathbf{C}$ is not the identity, and the grid built from bare coefficient
+products inherits the damage:</p>
+
+<table class="poles" style="max-width:560px">
+<tr><th></th><th>bare grid $\mathbf{M}=\mathbf{c}_k\mathbf{c}_k^{\dagger}$</th>
+    <th>with the metric $\mathbf{P}=\mathbf{c}_k\mathbf{c}_k^{\dagger}\mathbf{S}$</th></tr>
+<tr><td>$\max|\mathbf{M}^2-\mathbf{M}|$</td><td class="minus">0.072</td><td class="plus">5.6&#215;10<sup>&#8722;17</sup></td></tr>
+<tr><td>$\mathbf{M}\,\mathbf{c}_2$</td><td class="minus">0.0300</td><td class="plus">0.0000</td></tr>
+<tr><td>$\mathbf{M}\,\mathbf{c}_3$</td><td class="minus">0.0294</td><td class="plus">0.0000</td></tr>
+<tr><td>$\mathbf{M}\,\mathbf{c}_4$</td><td class="minus">0.0209</td><td class="plus">0.0000</td></tr>
+<tr class="tot"><td>trace</td><td class="minus">0.722</td><td class="plus">1.000</td></tr>
+</table>
+
+<p>Three MOs that should vanish come back carrying a few per cent of themselves, and the trace is
+$0.722$ rather than $1$ &#8212; so it counts no dimension at all. Putting the metric inside,
+$\mathbf{P} = \psi\psi^{\dagger}\mathbf{S}$, repairs every one of these to machine
+precision.</p>
+
+<p><strong>But that repair costs the thing the paper needs.</strong>
+$\psi\psi^{\dagger}\mathbf{S}$ is a projector and is <em>not</em> a product of coefficients:
+its $(r,s)$ entry is $C_{rk}(\mathbf{S}\mathbf{C}_k)_s$, which reaches onto $s$'s neighbours. It
+is not even a symmetric matrix &#8212; only self-adjoint with respect to the
+$\mathbf{S}$ inner product. With $\mathbf{S}\neq\mathbf{I}$ you may have a projector, or you
+may have $C_{rk}C_{sk}$, but not both. In the NAO basis the metric is the identity, it drops out
+of the expression, and $C_{rk}C_{sk}$ is a projector element, an atom-pair quantity and a spectral
+weight at the same time. Outside that basis it is none of the three.</p>
+</div>
+
+<h2>7. The sign freedom is what makes interference possible</h2>
+
+<p>Each occupied orbital contributes its own matrix, divided by $E_\mathrm{F}-\varepsilon_k$.
+Select a pair in the grid above and the sum appears here, term by term.</p>
+
+<div class="widget">
+  <table class="poles" id="tbl"></table>
+  <p id="verdict" style="margin-top:0.9rem;color:var(--text-muted);font-size:0.9rem"></p>
+</div>
+
+<div class="example-box">
+<div class="box-title">Benzene's quiet meta position</div>
+<p>For the <strong>ortho</strong> pair C1&#8211;C2 both contributions are positive and they add:
+$+.083$ and $+.167$ give $G_{12} = +.250$.</p>
+<p>For the <strong>meta</strong> pair C1&#8211;C3 they oppose: $+.083$ and $-.167$ give
+$G_{13} = -.083$. Two thirds of the available weight disappears. That is meta suppression, and it
+is arithmetic on signs &#8212; nothing about the geometry had to be invoked.</p>
+<p>Now select a <strong>diagonal</strong> cell, C1 with itself. Every term is positive because
+every numerator is a square: $+.083$ and $+.333$ give $+.417$, with nothing cancelled. A diagonal
+element has no interference available to it.</p>
+</div>
+
+<h2>8. Where this lands in the paper</h2>
+
+<p>Three statements in the manuscript rest on what this grid shows.</p>
+
+<p>The introduction's reading of the K&#228;ll&#233;n&#8211;Lehmann representation notes that
+positivity constrains the diagonal alone and says nothing about the off-diagonal entries from
+which an atom-pair coupling is built. The $\sigma$/$\pi$ and benzene sections then depend on
+exactly that freedom: the interference results exist only because off-diagonal residues change
+sign.</p>
+
+<p>And the phase convention is free only in the matched case. Flip one list of a matched pair and
+every product is untouched, because both factors flip together &#8212; which is why fixing orbital
+signs by a deterministic rule carries no physical content. Flip one list of a mismatched pair and
+every entry inverts.</p>
+
+<div class="warning-box">
+<div class="box-title">Illustrative numbers</div>
+<p>Coefficients are H&#252;ckel benzene $\pi$ orbitals and energies are in units of $|\beta|$,
+with $E_\mathrm{F} = (\varepsilon_\mathrm{HOMO}+\varepsilon_\mathrm{LUMO})/2 = 0$. These are not
+HERMES output &#8212; they are chosen so that every product in this lesson can be checked by
+hand. Summing all six orbitals instead of the three occupied ones sends both $G_{13}$ and
+$G_{11}$ to zero, which is the numerator sum rule and the reason the summation window is a stated
+choice rather than a detail.</p>
+</div>
+
+<div class="nav-footer">
+<a href="11_psychopompos.html">&#8592; Lesson 11: Psychopompos</a>
+<a href="13_pole_strength.html">Lesson 13: Where the Weight Goes &#8594;</a>
+</div>
+
+<script>
+(function(){
+  var S6=Math.sqrt(6), S12=Math.sqrt(12);
+  var MO=[
+    {c:[1,1,1,1,1,1].map(function(x){return x/S6}),      e:-2, lbl:'ψ₁', occ:true},
+    {c:[2,1,-1,-2,-1,1].map(function(x){return x/S12}),  e:-1, lbl:'ψ₂', occ:true},
+    {c:[0,1,1,0,-1,-1].map(function(x){return x/2}),     e:-1, lbl:'ψ₃', occ:true},
+    {c:[2,-1,-1,2,-1,-1].map(function(x){return x/S12}), e: 1, lbl:'ψ₄', occ:false},
+    {c:[0,1,-1,0,1,-1].map(function(x){return x/2}),     e: 1, lbl:'ψ₅', occ:false},
+    {c:[1,-1,1,-1,1,-1].map(function(x){return x/S6}),   e: 2, lbl:'ψ₆', occ:false}
+  ];
+  var EF=0, ka=1, kb=1, fa=false, fb=false, linked=true, sel=[0,2];
+  var PAIR={'0,1':'ortho','0,2':'meta','0,3':'para','1,2':'ortho','1,3':'meta','2,3':'ortho',
+            '0,4':'meta','0,5':'ortho','1,4':'para','1,5':'meta','2,5':'para','3,4':'ortho',
+            '4,5':'ortho','2,4':'meta','3,5':'meta'};
+  var BLUE='#58a6ff', RED='#f85149';
+
+  function A(r){ return MO[ka].c[r]*(fa?-1:1); }
+  function B(s){ return MO[kb].c[s]*(fb?-1:1); }
+  function same(){ return ka===kb; }
+  function sg(v,d){ d=(d===undefined)?3:d;
+    if(Math.abs(v)<5e-4) return '0';
+    return (v<0?'−':'+')+Math.abs(v).toFixed(d).replace(/^0\./,'.'); }
+  function cls(v){ return v>0?'plus':(v<0?'minus':''); }
+  function pairLabel(a,b){
+    if(a===b) return 'C'+(a+1)+' with itself';
+    var key=Math.min(a,b)+','+Math.max(a,b);
+    return 'C'+(a+1)+'–C'+(b+1)+(PAIR[key]?' · '+PAIR[key]:'');
+  }
+  function mix(hex,pct){
+    var r=parseInt(hex.substr(1,2),16),g=parseInt(hex.substr(3,2),16),b=parseInt(hex.substr(5,2),16);
+    var br=13,bg=17,bb=23; var f=pct/100;
+    return 'rgb('+Math.round(br+(r-br)*f)+','+Math.round(bg+(g-bg)*f)+','+Math.round(bb+(b-bb)*f)+')';
+  }
+
+  function ring(id,getter){
+    var cx=90, cy=90, R=57, p=[];
+    for(var i=0;i<6;i++){ var t=(-90+i*60)*Math.PI/180; p.push([cx+R*Math.cos(t), cy+R*Math.sin(t)]); }
+    var o='';
+    for(var i=0;i<6;i++){ var j=(i+1)%6;
+      o+='<line x1="'+p[i][0].toFixed(1)+'" y1="'+p[i][1].toFixed(1)+'" x2="'+p[j][0].toFixed(1)+
+         '" y2="'+p[j][1].toFixed(1)+'" stroke="#30363d" stroke-width="1.4"/>'; }
+    for(var i=0;i<6;i++){
+      var v=getter(i), r=4.5+Math.sqrt(Math.abs(v))*27;
+      if(Math.abs(v)<1e-9){
+        o+='<circle cx="'+p[i][0].toFixed(1)+'" cy="'+p[i][1].toFixed(1)+
+           '" r="4.5" fill="none" stroke="#8b949e" stroke-width="1.2" stroke-dasharray="2 2"/>';
+      }else{
+        o+='<circle cx="'+p[i][0].toFixed(1)+'" cy="'+p[i][1].toFixed(1)+'" r="'+r.toFixed(1)+
+           '" fill="'+(v>=0?BLUE:RED)+'" fill-opacity="0.8"/>';
+      }
+      var lx=p[i][0]+(p[i][0]-cx)*0.5, ly=p[i][1]+(p[i][1]-cy)*0.5;
+      o+='<text x="'+lx.toFixed(1)+'" y="'+(ly+3.5).toFixed(1)+'" text-anchor="middle" '+
+         'font-family="ui-monospace, monospace" font-size="9.5" fill="#8b949e">C'+(i+1)+'</text>';
+    }
+    document.getElementById(id).innerHTML=o;
+  }
+  function col(id,getter){
+    var o='';
+    for(var i=0;i<6;i++){
+      var v=getter(i), on=(i===sel[0]||i===sel[1]);
+      o+='<div class="lab">C'+(i+1)+'</div><div class="num '+(on?'on ':'')+cls(v)+'">'+sg(v)+'</div>';
+    }
+    document.getElementById(id).innerHTML=o;
+  }
+  function poles(id,cur,set){
+    var o='';
+    for(var i=0;i<6;i++) o+='<button type="button" data-k="'+i+'" aria-pressed="'+(i===cur)+'">'+MO[i].lbl+'</button>';
+    document.getElementById(id).innerHTML=o;
+    Array.prototype.forEach.call(document.querySelectorAll('#'+id+' button'),function(b){
+      b.onclick=function(){ set(+b.dataset.k); render(); }; });
+  }
+
+  function matrix(){
+    var vals=[],max=0;
+    for(var r=0;r<6;r++){ vals[r]=[]; for(var s=0;s<6;s++){
+      var v=A(r)*B(s); vals[r][s]=v; if(Math.abs(v)>max)max=Math.abs(v); }}
+    var o='<div class="corner">left&nbsp;&#215;&nbsp;top</div>';
+    for(var s=0;s<6;s++){
+      var on=(s===sel[1]||s===sel[0]);
+      o+='<div class="hd'+(on?' on':'')+'"><span class="site">C'+(s+1)+'</span>'+
+         '<span class="val '+cls(B(s))+'">'+sg(B(s))+'</span></div>'; }
+    for(var r=0;r<6;r++){
+      var onr=(r===sel[0]||r===sel[1]);
+      o+='<div class="hd hdl'+(onr?' on':'')+'"><span class="site">C'+(r+1)+'</span>'+
+         '<span class="val '+cls(A(r))+'">'+sg(A(r))+'</span></div>';
+      for(var s=0;s<6;s++){
+        var v=vals[r][s], a=max>0?Math.abs(v)/max:0;
+        var bg=Math.abs(v)<5e-4?'var(--bg)':mix(v>=0?BLUE:RED, 14+54*a);
+        o+='<button class="cell'+(r===s?' diag':'')+'" style="background:'+bg+'" data-r="'+r+
+           '" data-s="'+s+'" aria-pressed="'+(sel[0]===r&&sel[1]===s)+'">'+sg(v,3)+'</button>'; }
+    }
+    document.getElementById('mx').innerHTML=o;
+    Array.prototype.forEach.call(document.querySelectorAll('.cell'),function(b){
+      b.onclick=function(){ sel=[+b.dataset.r,+b.dataset.s]; render(); }; });
+
+    var ban=document.getElementById('banner');
+    if(same()){
+      ban.className='banner same';
+      ban.innerHTML='Residue matrix — the same list on both edges ('+MO[ka].lbl+' × '+
+        MO[ka].lbl+'). This is what pole '+MO[ka].lbl+' contributes to the propagator.';
+    }else{
+      ban.className='banner cross';
+      ban.innerHTML='Not a residue matrix — two different orbitals ('+MO[ka].lbl+' × '+
+        MO[kb].lbl+'). No such cross term appears anywhere in the spectral sum.';
+    }
+
+    var r0=sel[0], s0=sel[1], a=A(r0), b=B(s0), prod=a*b;
+    document.getElementById('readout').innerHTML=
+      'cell (C'+(r0+1)+', C'+(s0+1)+') &nbsp;=&nbsp; <span class="'+cls(a)+'">'+sg(a)+
+      '</span> &#215; <span class="'+cls(b)+'">'+sg(b)+'</span> &nbsp;=&nbsp; <strong class="'+
+      cls(prod)+'">'+sg(prod)+'</strong>'+
+      (r0===s0 ? (same()?' &nbsp;— the same number twice, so a square'
+                       :' &nbsp;— on the diagonal, but two <em>different</em> orbitals: not a square')
+               : ' &nbsp;— two different numbers, so either sign');
+
+    var nd=0, tr=0;
+    for(var i=0;i<6;i++){ var d=A(i)*B(i); tr+=d; if(d<-5e-4) nd++; }
+    var ndEl=document.getElementById('negdiag');
+    ndEl.textContent=nd; ndEl.className='v '+(nd>0?'minus':'plus');
+    document.getElementById('negdiagw').innerHTML = same()
+      ? 'Each diagonal entry is a number times itself. A square is never negative — this is the positivity of the spectral density.'
+      : 'The diagonal now multiplies two <em>different</em> numbers, so positivity is gone.';
+    document.getElementById('trace').textContent=sg(tr,3);
+    document.getElementById('tracew').innerHTML = same()
+      ? 'Sums to 1: the orbital is normalised.' : 'Sums to 0: the two orbitals are orthogonal.';
+  }
+
+  function table(){
+    var r=sel[0], s=sel[1], rows=[], tot=0, maxc=0;
+    for(var i=0;i<6;i++){
+      if(!MO[i].occ) continue;
+      var num=MO[i].c[r]*MO[i].c[s], den=EF-MO[i].e, cont=num/den;
+      tot+=cont; if(Math.abs(cont)>maxc)maxc=Math.abs(cont);
+      rows.push({lbl:MO[i].lbl,e:MO[i].e,num:num,den:den,cont:cont}); }
+    var h='<tr><th>pole</th><th>&#949;<sub>k</sub></th><th>E<sub>F</sub>&#8722;&#949;<sub>k</sub></th>'+
+      '<th>product</th><th>term</th><th></th></tr>';
+    rows.forEach(function(x){
+      var w=maxc>0?Math.abs(x.cont)/maxc*50:0;
+      h+='<tr><td>'+x.lbl+'</td><td>'+x.e.toFixed(0)+'</td><td>'+sg(x.den,0)+'</td><td>'+sg(x.num)+
+         '</td><td class="'+(x.cont>=0?'plus':'minus')+'">'+sg(x.cont)+'</td><td style="width:40%">'+
+         '<div class="bar"><span class="ax"></span><i style="background:'+(x.cont>=0?BLUE:RED)+';'+
+         (x.cont>=0?'left:50%;width:'+w.toFixed(1)+'%':'right:50%;width:'+w.toFixed(1)+'%')+
+         '"></i></div></td></tr>'; });
+    h+='<tr class="tot"><td>G<sub>'+(r+1)+(s+1)+'</sub> &#183; '+pairLabel(r,s)+
+       '</td><td></td><td></td><td></td><td class="'+(tot>=0?'plus':'minus')+'">'+sg(tot)+
+       '</td><td></td></tr>';
+    document.getElementById('tbl').innerHTML=h;
+
+    var absum=0; rows.forEach(function(x){ absum+=Math.abs(x.cont); });
+    var keep=absum>0?Math.abs(tot)/absum:1, v;
+    if(r===s){
+      v='A diagonal element of $G$. Every product is a square and every occupied denominator has '+
+        'the same sign, so the terms all push one way: '+sg(absum)+' available, <strong>'+sg(tot)+
+        '</strong> surviving. Nothing can cancel.';
+    }else if(keep<0.5){
+      v='The terms oppose each other. '+sg(absum)+' of weight is available but only <strong>'+
+        sg(tot)+'</strong> survives — '+Math.round(keep*100)+'%. That cancellation is the '+
+        'interference, and it is possible only because off-diagonal products carry either sign.';
+    }else{
+      v='The terms mostly reinforce: '+sg(absum)+' available, <strong>'+sg(tot)+'</strong> surviving ('+
+        Math.round(keep*100)+'%). Try the meta pair C1–C3, where they fight.'; }
+    document.getElementById('verdict').innerHTML=v;
+  }
+
+  function shapes(){
+    function strip(id,getter,max){
+      var o='';
+      for(var i=0;i<6;i++){
+        var v=getter(i), a=max>0?Math.abs(v)/max:0;
+        o+='<div class="sc" style="background:'+(Math.abs(v)<5e-4?'var(--surface)':mix(v>=0?BLUE:RED,14+54*a))+
+           '" title="C'+(i+1)+' = '+sg(v)+'">'+sg(v,2)+'</div>';
+      }
+      document.getElementById(id).innerHTML=o;
+    }
+    var mA=0,mB=0;
+    for(var i=0;i<6;i++){ mA=Math.max(mA,Math.abs(A(i))); mB=Math.max(mB,Math.abs(B(i))); }
+    strip('innerRow',A,mA); strip('innerCol',B,mB);
+    strip('outerCol',A,mA); strip('outerRow',B,mB);
+
+    var tot=0; for(var i=0;i<6;i++) tot+=A(i)*B(i);
+    var res=document.getElementById('innerRes');
+    res.textContent=sg(tot); res.className='res1 '+cls(tot);
+
+    var o='', max=0;
+    for(var r=0;r<6;r++) for(var s2=0;s2<6;s2++) max=Math.max(max,Math.abs(A(r)*B(s2)));
+    for(var r=0;r<6;r++) for(var s2=0;s2<6;s2++){
+      var v=A(r)*B(s2), a=max>0?Math.abs(v)/max:0;
+      o+='<div class="mc" style="background:'+(Math.abs(v)<5e-4?'var(--surface)':mix(v>=0?BLUE:RED,14+60*a))+
+         (r===s2?';box-shadow:inset 0 0 0 1px var(--text)':'')+'" title="('+(r+1)+','+(s2+1)+') = '+sg(v)+'"></div>';
+    }
+    document.getElementById('outerRes').innerHTML=o;
+  }
+
+  function proj(){
+    var ab=0; for(var i=0;i<6;i++) ab+=A(i)*B(i);        // <a|b>
+    var M=[], max2=0, maxd=0;
+    for(var r=0;r<6;r++){ M[r]=[]; for(var c=0;c<6;c++) M[r][c]=A(r)*B(c); }
+    for(var r=0;r<6;r++) for(var c=0;c<6;c++){
+      var t=0; for(var q=0;q<6;q++) t+=M[r][q]*M[q][c];
+      max2=Math.max(max2,Math.abs(t)); maxd=Math.max(maxd,Math.abs(t-M[r][c]));
+    }
+    var idem=same();
+    var o='';
+    o+='<div class="pline"><span class="k">&#10216;b|a&#10217;</span><span class="'+cls(ab)+'">'+
+       sg(ab)+'</span><span style="color:var(--text-muted)">&#8212; the scalar that squaring multiplies by</span></div>';
+    o+='<div class="pline"><span class="k">max |M&#178; &#8722; M|</span><span>'+
+       (maxd<1e-12?'0':maxd.toExponential(1))+'</span></div>';
+    o+='<div class="pline"><span class="k">max |M&#178;|</span><span>'+
+       (max2<1e-12?'0':max2.toExponential(1))+'</span></div>';
+    o+='<div class="pline"><span class="verdict '+(idem?'idem':'nilp')+'">'+
+       (idem?'M&#178; = M &#183; idempotent &#183; a projector'
+            :'M&#178; = 0 &#183; nilpotent &#183; not a projector')+'</span></div>';
+    document.getElementById('projcheck').innerHTML=o;
+  }
+
+  function spectrum(){
+    var ab=0; for(var i=0;i<6;i++) ab+=A(i)*B(i);     // the one nonzero eigenvalue
+    var evs=[ab,0,0,0,0,0], max=Math.max(1e-9,Math.abs(ab)), o='';
+    for(var i=0;i<6;i++){
+      var h=Math.max(2, Math.abs(evs[i])/max*58), z=Math.abs(evs[i])<5e-4;
+      o+='<div class="sl"><div class="track"><div class="fill'+(z?' z':'')+'" style="height:'+
+         h.toFixed(0)+'px"></div></div><span class="ev">'+(z?'0':sg(evs[i],2))+
+         '</span><span class="nm">&#955;<sub>'+(i+1)+'</sub></span></div>';
+    }
+    document.getElementById('spec').innerHTML=o;
+    document.getElementById('specnote').innerHTML = same()
+      ? 'One eigenvalue of 1, five of 0. Trace = sum of eigenvalues = 1 = rank, the dimension of the line it projects onto.'
+      : 'Every eigenvalue is 0, yet the matrix is not zero — that is what nilpotent means. Trace = 0 as well, so trace no longer counts a dimension.';
+
+    // action on each orbital:  (a b^T) psi_j = <b|psi_j> a
+    var maxA=0; for(var i=0;i<6;i++) maxA=Math.max(maxA,Math.abs(A(i)));
+    var o2='';
+    for(var j=0;j<6;j++){
+      var sc=0; for(var r=0;r<6;r++) sc+=B(r)*MO[j].c[r];
+      var dead=Math.abs(sc)<5e-4;
+      o2+='<span class="lhs">M&#183;'+MO[j].lbl+'</span>';
+      o2+='<span class="sc2 '+(dead?'zero':cls(sc))+'">'+(dead?'0':sg(sc,2))+'</span>';
+      o2+='<span class="arr">&#215; '+MO[ka].lbl+(fa?'⁻':'')+' &#8594;</span>';
+      if(dead){ o2+='<span class="zero">annihilated</span>'; }
+      else {
+        var st='<span class="ministrip">';
+        for(var r=0;r<6;r++){
+          var v=sc*A(r), aa=maxA>0?Math.abs(v)/(Math.abs(sc)*maxA):0;
+          st+='<span class="c" style="background:'+(Math.abs(v)<5e-4?'var(--surface)':mix(v>=0?BLUE:RED,14+54*aa))+'"></span>';
+        }
+        o2+=st+'</span>';
+      }
+    }
+    document.getElementById('act').innerHTML=o2;
+    document.getElementById('actnote').innerHTML = same()
+      ? 'Five orbitals are annihilated and one comes back unchanged — the grid <em>keeps</em> a single direction. That is projection.'
+      : 'Five orbitals are annihilated and one is turned into a <em>different</em> orbital — the grid <em>moves</em> a direction rather than keeping it. Apply it twice and the output is no longer the input it needs, so everything dies: that is why N² = 0.';
+  }
+
+  function inner(){
+    var o='', tot=0;
+    for(var r=0;r<6;r++){
+      var t=A(r)*B(r); tot+=t;
+      o+='<span class="iterm"><span class="site">C'+(r+1)+'</span> <span class="'+cls(t)+'">'+
+         sg(t)+'</span></span>';
+      if(r<5) o+='<span style="color:var(--text-muted)">+</span>';
+    }
+    o+='<span style="color:var(--text-muted)">=</span><span class="isum '+cls(tot)+'">'+
+       sg(tot)+'</span>';
+    document.getElementById('innerterms').innerHTML=o;
+    document.getElementById('innernote').innerHTML = same()
+      ? '&#10216;'+MO[ka].lbl+'|'+MO[ka].lbl+'&#10217; = 1. Each term is a square, so the six '+
+        'push the same way and the sum is the normalisation of the orbital.'
+      : '&#10216;'+MO[ka].lbl+'|'+MO[kb].lbl+'&#10217; = 0. The six terms cancel in pairs. '+
+        'Not one of them is zero &#8212; only the sum is, and that is what orthogonality means.';
+  }
+
+  function render(){
+    ring('ringA',A); ring('ringB',B); col('vecA',A); col('vecB',B);
+    document.getElementById('labA').innerHTML=MO[ka].lbl+(fa?' <span class="minus">(flipped)</span>':'')+' =';
+    document.getElementById('labB').innerHTML=MO[kb].lbl+(fb?' <span class="minus">(flipped)</span>':'')+' =';
+    poles('polesA',ka,function(v){ ka=v; if(linked){kb=v; fb=fa;} });
+    poles('polesB',kb,function(v){ kb=v; if(linked){ka=v; fa=fb;} });
+    matrix(); shapes(); inner(); proj(); spectrum(); table();
+    document.getElementById('flipA').setAttribute('aria-pressed',String(fa));
+    document.getElementById('flipB').setAttribute('aria-pressed',String(fb));
+    var lb=document.getElementById('linkbtn');
+    lb.setAttribute('aria-pressed',String(linked));
+    lb.innerHTML = linked ? 'Edges locked together — click to unlock'
+                          : 'Edges unlocked — pick two different orbitals';
+  }
+  document.getElementById('flipA').onclick=function(){ fa=!fa; if(linked) fb=fa; render(); };
+  document.getElementById('flipB').onclick=function(){ fb=!fb; if(linked) fa=fb; render(); };
+  document.getElementById('linkbtn').onclick=function(){
+    linked=!linked; if(linked){ kb=ka; fb=fa; } render(); };
+  render();
+})();
+</script>
+
+</body>
+</html>

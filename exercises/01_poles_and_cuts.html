@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercise 01: Poles, Cuts, and Two Solvable Cases</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style><style>
+  dl.gloss { margin: 0.6rem 0 0; }
+  dl.gloss dt { font-weight: 700; color: var(--accent); margin-top: 0.85rem; font-size: 0.95rem; }
+  dl.gloss dt .alt { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  dl.gloss dd { margin: 0.15rem 0 0 0; color: var(--text); }
+  dl.gloss dd .trap { color: var(--warn); }
+  .gcol { columns: 2; column-gap: 2.2rem; }
+  @media (max-width: 760px) { .gcol { columns: 1; } }
+  .gcol dt { break-after: avoid; } .gcol dd { break-inside: avoid; margin-bottom: 0.2rem; }
+  table.num { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 0.9rem 0; }
+  table.num th, table.num td { padding: 0.38rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+  table.num th { font-size: 0.73rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  table.num td.n { font-family: ui-monospace, 'SF Mono', monospace; text-align: right; }
+  table.num tr.hi td { background: rgba(88,166,255,0.08); }
+  table.num tr.bad td { background: rgba(248,81,73,0.07); }
+  .runlabel { font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--text-muted);
+              text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+  .three { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.7rem; margin: 1.1rem 0; }
+  @media (max-width: 820px) { .three { grid-template-columns: 1fr; } }
+  .three > div { background: var(--surface); border: 1px solid var(--border);
+                 border-radius: 6px; padding: 0.85rem 0.95rem; border-left: 3px solid var(--accent); }
+  .three .tag { font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.74rem;
+                letter-spacing: 0.05em; color: var(--accent); }
+  .three p { font-size: 0.86rem; margin: 0.3rem 0 0; }
+</style>
+<style>
+  .task-box { background:#071a2b; border-left:4px solid var(--accent); border-radius:8px;
+              padding:1.1rem 1.3rem; margin:1.3rem 0; }
+  .task-box .box-title { color:var(--accent); font-weight:700; font-size:0.9rem;
+              text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.5rem; }
+  .soln { border-left:4px solid var(--accent2); background:#0d2818; border-radius:8px;
+          padding:1.1rem 1.3rem; margin:1.3rem 0 2rem; }
+  .soln .box-title { color:var(--accent2); font-weight:700; font-size:0.9rem;
+          text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.5rem; }
+  .ans { color:var(--accent3); font-weight:600; }
+</style>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Exercises &#183; 01</div>
+  <h1>Poles, Cuts, and Two Solvable Cases</h1>
+  <div class="subtitle">What the free particle and the hydrogen atom each teach about
+  $G(E)=(E-H)^{-1}$ &#8212; and why the 1s residue being 1 is three statements, not one.</div>
+</div>
+
+<div class="key-box">
+<div class="box-title">What you will establish</div>
+<ol>
+<li>The free particle has <em>no pole anywhere</em>. Its singularity is a branch point, and the
+reason is normalisability.</li>
+<li>Continuing that branch below threshold produces $e^{-\kappa r}/r$ with
+$\kappa=\sqrt{2m|E|}/\hbar$ &#8212; so $\beta$ is not an empirical fit constant.</li>
+<li>The hydrogen 1s residue is a rank-one <em>projector</em>, not a number. What equals 1 is its
+trace.</li>
+<li>That trace counts degeneracy: at $E_n$ it is $n^2$.</li>
+<li>$Z=1$ is the precise statement that a problem is genuinely one-body. Couple the level to
+anything and $Z$ falls below 1 immediately.</li>
+<li>Unit trace is an <em>orthonormality</em> condition &#8212; which is the whole NAO argument in
+one line.</li>
+</ol>
+</div>
+
+<p><strong>Companion numerics:</strong> <code>ex01_numerics.py</code> in this directory. Every
+number below is printed by it; runtime about 20 s, numpy only. Atomic units throughout
+($\hbar=m_e=e=1$, energies in hartree).</p>
+
+<p><strong>Sign convention.</strong> Here $G(E)=(E-H)^{-1}$. Writing $G=(H-E)^{-1}$ instead flips
+the overall sign of every residue and changes nothing else.</p>
+
+<p><strong>This exercise does not re-derive</strong> the outer-product structure of a residue
+(<a href="../lessons/12_residue_matrix.html">Lesson 12</a>), the quasiparticle weight
+(<a href="../lessons/13_pole_strength.html">Lesson 13</a>) or L&#246;wdin norm leakage
+(<a href="../lessons/14_lowdin_partitioning.html">Lesson 14</a>). It asks what the two
+<em>exactly solvable</em> cases add to them: the analytic structure.</p>
+
+<div class="concept-box">
+<div class="box-title">New to the complex plane?</div>
+<p><strong><a href="#appendix">Appendix A</a> builds the whole machinery from scratch</strong>
+&#8212; poles, residues, why $2\pi i$, branch points, cuts, Riemann sheets and the $i\eta$
+&#8212; with five figures and no assumed background beyond knowing what a complex number is. It
+sits at the end rather than the front so it does not gate the exercise, but if the words
+&#8220;branch cut&#8221; are new, read it first.</p>
+</div>
+
+<h2>0. Index of terms</h2>
+<div class="gcol">
+<dl class="gloss">
+<dt>Resolvent <span class="alt">$G(E)=(E-H)^{-1}$</span></dt>
+<dd>The propagator as a function of the energy you evaluate it at. $E$ is an argument you choose,
+not a property of the system.</dd>
+<dt>Pole</dt>
+<dd>A value of $E$ at which $G$ diverges. Occurs at a discrete eigenvalue, i.e. at a
+<em>normalisable</em> eigenstate.</dd>
+<dt>Branch point / cut</dt>
+<dd>A singularity that is not a pole, because the function is <em>multi-valued</em> around it.
+Write $E=\rho\,e^{i\theta}$; then $\sqrt{E}=\sqrt{\rho}\,e^{i\theta/2}$, so carrying
+$\theta$ from $0$ to $2\pi$ brings you back to the same $E$ but to $-\sqrt{E}$. One full
+circuit does not get you home &#8212; you need $4\pi$. The point you cannot encircle (here
+$E=0$) is the <strong>branch point</strong>; the two destinations are the two Riemann sheets. The
+<strong>cut</strong> is a line drawn outward from the branch point where you declare the jump to
+happen, so that each sheet is single-valued on its own; for $G$ it is laid along the continuous
+spectrum. Around a <em>pole</em>, by contrast, one circuit returns the same value and $\oint$
+picks up $2\pi i$ times the residue &#8212; which is why a residue exists for a pole and not for
+a branch point.
+<span class="trap">Intuition: a cut is what infinitely many poles packed infinitely close
+together look like. The discrete sum has become an integral, and the individual residues have
+become a density.</span></dd>
+<dt>Discontinuity across the cut</dt>
+<dd>The cut is not a defect &#8212; it carries the continuum's spectral weight. The jump in $G$
+on crossing it <em>is</em> the density of states,
+$\rho(E)=-\tfrac{1}{\pi}\,\mathrm{Im}\,G(E+i0^{+})$. So poles give discrete weight and the
+cut gives continuous weight, and &#167;5's completeness sum needs both.</dd>
+<dt>Residue</dt>
+<dd>$\frac{1}{2\pi i}\oint G\,dE$ around a pole. For a Hermitian $H$ it is a <em>projector</em>
+onto the eigenspace, not a scalar.</dd>
+<dt>Spectral weight</dt>
+<dd>The trace of a residue: how many states' worth of propagation sits at that energy.</dd>
+<dt>$Z$ <span class="alt">pole strength, quasiparticle weight</span></dt>
+<dd>The residue of the pole of a <em>partitioned</em> propagator. Equals 1 only if the state you
+solved for is an exact eigenstate of the whole problem.</dd>
+<dt>$\kappa$, $\beta$</dt>
+<dd>$\kappa=\sqrt{2m|E|}/\hbar$ is the decay constant of $G$ below threshold;
+$\beta=2\kappa$ is the decay constant of $|G|^2$, hence of the rate.
+<span class="trap">Trap: a factor of 2 separates them.</span></dd>
+<dt>Riemann sheet</dt>
+<dd>$\sqrt{E}$ is double-valued, so $G$ lives on two sheets. Bound states sit on the physical
+sheet; resonances sit on the second one.</dd>
+</dl>
+</div>
+
+<h2>1. The free particle: where are the singularities?</h2>
+
+<div class="task-box">
+<div class="box-title">Task A</div>
+<p>Take $H=p^2/2m$, with $\psi\sim e^{i\mathbf k\cdot\mathbf r}$. Write down
+$G_0(\mathbf r,\mathbf r';E)$ in three dimensions. Then answer: for which $E$ does it have a
+pole?</p>
+</div>
+
+<div class="soln">
+<div class="box-title">Worked solution</div>
+<div class="math-block">
+$$G_0(\mathbf r,\mathbf r';E) \;=\; -\frac{m}{2\pi\hbar^{2}}\,
+\frac{e^{ik|\mathbf r-\mathbf r'|}}{|\mathbf r-\mathbf r'|},
+\qquad k=\frac{\sqrt{2mE}}{\hbar}$$
+</div>
+<p><span class="ans">For no $E$ at all.</span> The singularity at $E=0$ is a <em>branch point</em>,
+not a pole: $\sqrt{E}$ is double-valued, so $G_0$ lives on two Riemann sheets joined along a cut
+running over $E>0$. You cannot draw a small circle around a branch point and extract a residue
+&#8212; going round once lands you on the other sheet.</p>
+<p>The physical reason is normalisability. A pole requires a discrete, normalisable eigenstate,
+because the residue must be a finite-trace projector $|n\rangle\langle n|$. But
+$e^{i\mathbf k\cdot\mathbf r}$ is not square-integrable: it is not in the Hilbert space. There is
+no projector to be the residue of.</p>
+<div class="runlabel">ex01_numerics.py &#183; Part A</div>
+<pre>lowest eigenvalue  = +1.370778e-03      every E &gt; 0
+highest eigenvalue = +8.0133e+02</pre>
+<p>Discretised in a box, every eigenvalue is positive &#8212; there is nothing below threshold to
+be a pole.</p>
+<p><strong>The rule this establishes:</strong>
+<span class="ans">pole $\Leftrightarrow$ normalisable $\Leftrightarrow$ bound.</span>
+Continuum $\Rightarrow$ cut.</p>
+</div>
+
+<h2>2. Below threshold: where $\beta$ comes from</h2>
+
+<div class="task-box">
+<div class="box-title">Task B</div>
+<p>Analytically continue $G_0$ to $E&lt;0$. What happens to $e^{ikr}$? Identify the decay constant,
+and relate it to the $\beta$ of protein electron transfer.</p>
+</div>
+
+<div class="soln">
+<div class="box-title">Worked solution</div>
+<p>For $E&lt;0$ the momentum becomes imaginary, $k=i\kappa$ with
+$\kappa=\sqrt{2m|E|}/\hbar$, and the outgoing wave turns into a decaying one:</p>
+<div class="math-block">
+$$\frac{e^{ikr}}{r}\;\longrightarrow\;\frac{e^{-\kappa r}}{r},
+\qquad \kappa=\frac{\sqrt{2m|E|}}{\hbar},\qquad \beta=2\kappa=\frac{\sqrt{8m|E|}}{\hbar}$$
+</div>
+<p>Fitting the decay of the computed $|G(r_0,r;E)|$ against $r$:</p>
+<div class="runlabel">ex01_numerics.py &#183; Part B</div>
+<table class="num">
+<tr><th>$E$ (Ha)</th><th>$\kappa=\sqrt{2|E|}$</th><th>$\kappa$ fitted</th><th>rel. err</th><th>$\beta=2\kappa$</th></tr>
+<tr><td class="n">&#8722;0.10</td><td class="n">0.447214</td><td class="n">0.447204</td><td class="n">0.00%</td><td class="n">0.894427</td></tr>
+<tr><td class="n">&#8722;0.50</td><td class="n">1.000000</td><td class="n">0.999896</td><td class="n">0.01%</td><td class="n">2.000000</td></tr>
+<tr><td class="n">&#8722;2.00</td><td class="n">2.000000</td><td class="n">1.999169</td><td class="n">0.04%</td><td class="n">4.000000</td></tr>
+<tr><td class="n">&#8722;5.00</td><td class="n">3.162278</td><td class="n">3.158998</td><td class="n">0.10%</td><td class="n">6.324555</td></tr>
+</table>
+<p><span class="ans">$\beta$ is not an empirical fit parameter.</span> It is what the free-particle
+propagator does when you evaluate it at an energy with no state there. Being below threshold is
+the continuum version of sitting far from every pole &#8212; so the exponential decay of
+superexchange and the $e^{-\kappa r}$ of a tunnelling barrier are the same analytic
+continuation, the discrete and continuous faces of one fact.</p>
+<div class="warning-box">
+<div class="box-title">Trap</div>
+<p>$\kappa$ decays the propagator; $\beta=2\kappa$ decays the <em>rate</em>, because the rate goes
+as $|T_{DA}|^2$. The same factor of two that turns a coupling ratio of 20 into a rate ratio of
+400.</p>
+</div>
+</div>
+
+<h2>3. Hydrogen 1s: a genuine pole</h2>
+
+<div class="task-box">
+<div class="box-title">Task C</div>
+<p>Now $H=-\tfrac{\hbar^2}{2m}\nabla^2-\frac{e^2}{r}$. Show that $G$ has a simple pole at
+$E_{1s}=-\tfrac12$ Ha, and work out what sits in the numerator. Then ask carefully: <em>what</em>
+is equal to 1?</p>
+</div>
+
+<div class="soln">
+<div class="box-title">Worked solution</div>
+<p>Insert the spectral resolution. Near $E_{1s}$ one term dominates:</p>
+<div class="math-block">
+$$G(\mathbf r,\mathbf r';E)\;\xrightarrow[\;E\to E_{1s}\;]{}\;
+\frac{\psi_{1s}(\mathbf r)\,\psi_{1s}^{*}(\mathbf r')}{E-E_{1s}}$$
+</div>
+<p>The residue is $|1s\rangle\langle 1s|$ &#8212; an <em>operator</em>, a rank-one projector. It is
+not a number, and asking "is the residue 1?" is already a category slip. What equals 1 is its
+trace, $\int|\psi_{1s}|^2\,d^3r$.</p>
+<div class="runlabel">ex01_numerics.py &#183; Part C &#8212; residue by contour integration, not by assuming the answer</div>
+<pre>E(1s) = -0.499801 Ha   (exact -0.500000, grid error 2.0e-04)
+trace(residue)        = 1.00000000
+||residue - u u^T||   = 3.26e-15    the residue IS the outer product
+||P@P - P||           = 1.97e-15    it is idempotent: a projector
+rank(residue)         = 1</pre>
+<p>Computed as $\frac{1}{2\pi i}\oint G\,dE$ on a circle of radius $0.02$ Ha &#8212; no assumption
+that the answer is an outer product. It comes out idempotent to $2\times10^{-15}$ and of rank
+exactly 1.</p>
+</div>
+
+<h2>4. Degeneracy: predict before you compute</h2>
+
+<div class="task-box">
+<div class="box-title">Task D</div>
+<p>Hydrogen's $n=2$ level holds 2s and three 2p states, all at $-\tfrac18$ Ha.
+<strong>Before running anything</strong>, predict the trace of the residue at that pole. Then
+state what "residue $=1$" for 1s was quietly telling you.</p>
+</div>
+
+<div class="soln">
+<div class="box-title">Worked solution</div>
+<p>For a $g$-fold degenerate level the residue is $\sum_{i=1}^{g}|i\rangle\langle i|$, a projector
+onto the whole eigenspace, so its trace is $g$. At $E_2$ that is <span class="ans">4</span>.</p>
+<div class="runlabel">ex01_numerics.py &#183; Part D</div>
+<pre>E(2s), l=0 = -0.124988 Ha
+E(2p), l=1 = -0.125004 Ha     split from 2s by 1.7e-05 (grid artefact)
+trace at the 2s pole        = 1.000000     1 state
+trace at the 2p pole        = 1.000000     1 state per m; m = -1, 0, +1
+total spectral weight at E2 = 4.000000     = n^2 = 4</pre>
+<p>In general the hydrogen residue at $E_n$ has trace $n^2$ &#8212; the accidental $SO(4)$
+degeneracy, read straight off the propagator.</p>
+<p><span class="ans">So "the 1s residue is 1" is two independent facts wearing one hat:</span> the
+state is normalised, <em>and</em> the level is non-degenerate. Only the first is about
+probability; the second is about symmetry.</p>
+</div>
+
+<h2>5. Completeness: do the residues add up?</h2>
+
+<div class="task-box">
+<div class="box-title">Task E</div>
+<p>Sum the residues over every pole. What should you get? Then: does summing hydrogen's
+<em>bound</em> states give the same answer?</p>
+</div>
+
+<div class="soln">
+<div class="box-title">Worked solution</div>
+<p>Enclose the entire spectrum and the resolvent integrates to the identity &#8212; the residues
+are a resolution of unity:</p>
+<div class="math-block">
+$$\frac{1}{2\pi i}\oint_{\Gamma} G(E)\,dE=\sum_n |n\rangle\langle n| = \mathbb{1}$$
+</div>
+<div class="runlabel">ex01_numerics.py &#183; Part E &#8212; 8&#215;8 with an engineered 3-fold level</div>
+<pre>E = -5.00:  trace = 1.000000   ||P^2-P|| = 2.2e-16
+E = -2.00:  trace = 3.000000   ||P^2-P|| = 1.4e-16
+E = +0.50:  trace = 1.000000   ||P^2-P|| = 1.1e-13
+E = +1.00:  trace = 1.000000   ||P^2-P|| = 1.9e-13
+E = +3.00:  trace = 1.000000   ||P^2-P|| = 1.7e-16
+E = +4.00:  trace = 1.000000   ||P^2-P|| = 1.7e-16
+|| sum of residues - I || = 1.95e-13</pre>
+<p>For hydrogen the answer to the second question is <span class="ans">no, and not even close</span>:</p>
+<pre>hydrogen: first three bound residues carry trace 3.0000 out of dim 1000</pre>
+<p>$\sum_{n\ell m}|n\ell m\rangle\langle n\ell m| \neq \mathbb{1}$. The continuum carries the rest,
+which is why you cannot expand a scattering state in bound states. The finite-basis case is
+kinder: summing over <em>all</em> MOs <em>is</em> complete within the basis &#8212; a convenience
+the real hydrogen atom does not enjoy, and worth remembering before trusting a completeness
+argument made in a finite basis.</p>
+</div>
+
+<h2>6. $Z$: is unit residue a one-particle phenomenon?</h2>
+
+<div class="task-box">
+<div class="box-title">Task F</div>
+<p>Take a single level, couple it to seven others, and ask what weight survives at its pole.
+Compute it two independent ways: from $[1-\partial\Sigma/\partial E]^{-1}$, and from
+$|\langle P|\psi^{*}\rangle|^2$. Should they agree?</p>
+</div>
+
+<div class="soln">
+<div class="box-title">Worked solution</div>
+<div class="runlabel">ex01_numerics.py &#183; Part F</div>
+<pre>level at E=0.000 coupled to 7 others, V = 0.45;  pole moves to E* = -0.354287
+Z = [1 - dSigma/dE]^-1  = 0.296946
+Z = |&lt;P|psi*&gt;|^2        = 0.296946
+they agree to            6.7e-13
+weight lost to the rest = 0.703054
+P-weight over ALL poles = 1.0000000000</pre>
+<p>Two unrelated computations &#8212; one from the energy-derivative of the self-energy, one from
+the overlap of the exact eigenvector with the original basis state &#8212; agree to
+$7\times10^{-13}$. That identity is the meaning of $Z$:</p>
+<div class="concept-box">
+<div class="box-title">What $Z$ is</div>
+<p>$Z$ is the fraction of the exact eigenstate that still lives in the thing you chose to call
+"the particle". <span class="ans">Residue 1 means nothing leaked</span> &#8212; the state you
+solved for <em>is</em> an exact eigenstate of the whole problem.</p>
+</div>
+<p><span class="ans">So yes: $Z=1$ is the one-particle statement.</span> Hydrogen 1s qualifies
+because there is nothing else in that Hamiltonian for it to mix with. But note what the run
+shows: this was a plain one-electron matrix with no many-body interaction at all. <strong>Mere
+partitioning is enough.</strong> The instant you declare part of the space "the system" and
+project the rest out, $Z&lt;1$ &#8212; here, 70% of the weight gone. That is
+<a href="../lessons/14_lowdin_partitioning.html">Lesson 14</a>'s norm leakage
+$\|c_P\|^2=[1-\partial\Sigma/\partial E]^{-1}$, which is the same formula arrived at from the
+other direction.</p>
+<p>The unit total is restored only by summing <em>every</em> pole: 1.0000000000.</p>
+</div>
+
+<h2>7. Unit trace is an orthonormality statement</h2>
+
+<div class="task-box">
+<div class="box-title">Task G</div>
+<p>Project the 1s residue onto two atomic sites. What object do you get? Then take its trace in a
+<em>non-orthogonal</em> basis and see whether it is still 1.</p>
+</div>
+
+<div class="soln">
+<div class="box-title">Worked solution</div>
+<p>Projecting the residue onto sites $r$ and $s$:</p>
+<div class="math-block">
+$$\langle r|1s\rangle\langle 1s|s\rangle=\psi_{1s}(r)\,\psi^{*}_{1s}(s)=C_{r,1s}\,C_{s,1s}$$
+</div>
+<p>which is <span class="ans">exactly the numerator of Eq. (3)</span>. And its trace is
+$\sum_r C_{rk}^2$ &#8212; which equals 1 <em>only if the basis is orthonormal</em>. Otherwise the
+correct statement is $\sum_{rs}C_{rk}S_{rs}C_{sk}=1$.</p>
+<div class="runlabel">ex01_numerics.py &#183; Part G</div>
+<pre>non-orthogonal basis, largest off-diagonal overlap |S_rs| = 0.296
+sum_r C_rk^2          = 1.253567   &lt;- the trace you get if you ignore S
+sum_rs C_rk S_rs C_sk = 1.000000   &lt;- the real one
+error in the residue trace = 25.4%</pre>
+<div class="key-box">
+<div class="box-title">The one-line version of the NAO argument</div>
+<p>&#8220;The residue has unit trace&#8221; and &#8220;$C_{rk}C_{sk}$ are honest spectral
+weights&#8221; are the same sentence. A residue whose trace is not 1 is not a projector, and the
+Priyadarshy corruption &#8212; 5&#8211;11$\times$ in coupling, 25&#8211;125$\times$ in rate
+&#8212; is exactly that failure.</p>
+</div>
+</div>
+
+<h2>8. A pole on the real axis means an eternal state</h2>
+
+<p>One more consequence, which needs no computation. 1s has infinite lifetime, and that is why its
+pole sits <em>exactly on the real axis</em> with a Hermitian projector as residue. Give a state
+finite lifetime and its pole leaves the physical sheet:</p>
+<div class="math-block">
+$$E \;\longrightarrow\; E_r - i\Gamma/2$$
+</div>
+<p>a resonance &#8212; no longer a bound state, no longer a normalisable projector. This is
+precisely the junction case: the $i\eta$ in the spectral representation is an infinitesimal for an
+isolated molecule, but coupling to leads promotes it to a real $\Gamma$, and the molecular level
+stops being a pole of the bound spectrum. <span class="ans">Hydrogen 1s and a level in a molecular
+junction are the same algebra with $\eta\to\Gamma$.</span></p>
+
+<h2>9. Where this lands in the paper</h2>
+
+<table>
+<tr><th>In this exercise</th><th>In the manuscript</th></tr>
+<tr><td>Pole $\Leftrightarrow$ normalisable; continuum $\Rightarrow$ cut</td>
+    <td>&#8220;the propagator is characterised entirely by <em>poles and residues</em>&#8221; &#8212; the
+    footnote defining both</td></tr>
+<tr><td>Residue is a projector; trace counts states</td>
+    <td>The K&#228;ll&#233;n&#8211;Lehmann residues $C_{rk}C_{sk}$ &#8220;projected onto atoms $r$ and
+    $s$&#8221;</td></tr>
+<tr><td>$\beta=2\kappa=\sqrt{8m|E|}/\hbar$ from continuing below threshold</td>
+    <td>The off-resonant limit, where junction transmission reduces to superexchange and recovers
+    the protein decay constant</td></tr>
+<tr><td>$Z&lt;1$ from partitioning alone</td>
+    <td>&#8220;In the interacting propagator each residue carries a weight below unity &#8230; the
+    single-determinant form assigns unit weight throughout&#8221;</td></tr>
+<tr><td>Unit trace requires $\mathbf S=\mathbf I$</td>
+    <td>The NAO section: why $C_{rk}C_{sk}$ in a non-orthogonal AO basis are not genuine spectral
+    weights</td></tr>
+<tr><td>$\eta\to\Gamma$ moves the pole off the real axis</td>
+    <td>Lead self-energies, the Caroli&#8211;Meir&#8211;Wingreen form, and why $\Gamma\to0$ is exact
+    for a protein</td></tr>
+</table>
+
+<div class="key-box">
+<div class="box-title">Six sentences to take away</div>
+<ol>
+<li>A pole requires a normalisable state; the free particle has none, so it has a branch cut and
+no residue anywhere.</li>
+<li>Continuing below threshold turns $e^{ikr}$ into $e^{-\kappa r}$, so $\beta=\sqrt{8m|E|}/\hbar$
+is derived, not fitted.</li>
+<li>A residue is a projector, not a number &#8212; verified idempotent to $2\times10^{-15}$ and of
+rank 1 for 1s.</li>
+<li>Its trace counts degeneracy, $n^2$ for hydrogen, so &#8220;residue $=1$&#8221; also asserts
+non-degeneracy.</li>
+<li>$Z=1$ means the state you solved for is an exact eigenstate; partitioning alone, with no
+many-body physics, already cost 70% of the weight in the worked case.</li>
+<li>Unit trace is orthonormality, which is why the NAO basis is a requirement rather than a
+preference.</li>
+</ol>
+</div>
+
+<h2 id="appendix">Appendix A &#183; The complex-plane machinery, from scratch</h2>
+
+<p>Nothing in the exercise above needs more complex analysis than this appendix contains. It
+assumes you know what a complex number is and nothing else.</p>
+
+<h3>A.1 &nbsp; What the picture is</h3>
+<p>$E$ is no longer a real number on a line; it is a <em>point in a plane</em>, with a real part
+across and an imaginary part up. $G(E)=(E-H)^{-1}$ assigns a complex number to every such point.
+Physics only ever asks for $G$ on the real axis &#8212; but the function is defined on the whole
+plane, and <em>everything useful is learned by looking at where it misbehaves</em>.</p>
+<p>Functions built from sums, products and quotients of $E$ are <strong>analytic</strong>
+(complex-differentiable) wherever the denominators don't vanish. Analytic functions are extremely
+rigid: knowing one on a tiny patch fixes it everywhere. So all the information sits in the places
+where analyticity <em>fails</em>. There are exactly two kinds that matter here.</p>
+
+<h3>A.2 &nbsp; What $\oint$ means, and why it is usually zero</h3>
+<p>The symbol is not an integral over an interval. It is a <strong>line integral along a path
+through the plane</strong>, and the circle on it says the path closes &#8212; it ends where it
+began.</p>
+<p>It becomes an ordinary integral the moment you parametrise the path. Describe it by
+$E(\tau)$ with $\tau$ running $0\to1$; then $dE = E'(\tau)\,d\tau$ and</p>
+<div class="math-block">
+$$\oint f(E)\,dE=\int_0^1 f\big(E(\tau)\big)\,E'(\tau)\,d\tau$$
+</div>
+<p>For a circle of radius $\rho$ about $E_0$ the natural parameter is the angle,
+$E=E_0+\rho e^{i\theta}$, giving $dE=i\rho e^{i\theta}d\theta$ &#8212; which is the only
+parametrisation used anywhere in this exercise. By convention the path is walked
+<em>counterclockwise</em>; reversing it flips the sign.</p>
+
+<div class="concept-box">
+<div class="box-title">Cauchy's theorem &#8212; the fact everything rests on</div>
+<p>If $f$ is analytic everywhere <em>on and inside</em> the loop, then
+<strong>$\oint f\,dE = 0$</strong>.</p>
+<p>The reason is one you already use in mechanics. An analytic $f$ has an antiderivative $F$ with
+$F'=f$, so $\int f\,dE = F(\text{end})-F(\text{start})$ &#8212; and on a closed path the end
+<em>is</em> the start, so it vanishes. It is the statement that a conservative field does no work
+round a loop, with analyticity playing the role of conservativeness.</p>
+</div>
+
+<p>Turn that round and it becomes a tool rather than a triviality:
+<span class="ans">a loop integral that is <em>not</em> zero is proof that something
+non-analytic is enclosed.</span> The contour integral is a detector, and what it detects is
+exactly the spectrum.</p>
+
+<img src="figures/fig06_contour_rules.svg" alt="Three rules for contour integrals: zero when analytic inside, free deformation, and additivity over poles">
+<div class="figure-caption">A.1 &#8212; (a) Nothing singular enclosed, so the integral vanishes.
+(b) The contour may be deformed at will provided it never crosses a singularity, so any loop can
+be shrunk onto a small circle. (c) A loop enclosing several poles equals the sum of small loops
+around each.</div>
+
+<p>Panel (b) is the one that does the work. Since the integral vanishes over any region where $f$
+is analytic, you may push the contour around freely &#8212; stretch it, dent it, shrink it
+&#8212; and the answer does not change, <em>as long as you never drag it across a
+singularity</em>. So a complicated loop is worth exactly what a tiny circle around the enclosed
+pole is worth, which is why the computation below is allowed to use a circle, and why its radius
+turns out not to matter. Panel (c) extends it: enclose several poles and the loop separates into
+one small circle per pole.</p>
+
+<h3>A.3 &nbsp; The one integral that is not zero</h3>
+<p>Near a simple pole the function looks like $G(E)\approx R/(E-E_0)$. Put
+$E=E_0+\rho e^{i\theta}$ and walk once round: $dE = i\rho e^{i\theta}d\theta$, so</p>
+<div class="math-block">
+$$\oint \frac{dE}{E-E_0}=\int_0^{2\pi}\frac{i\rho e^{i\theta}}{\rho e^{i\theta}}\,d\theta
+=\int_0^{2\pi} i\,d\theta = 2\pi i$$
+</div>
+<p>The radius $\rho$ cancels &#8212; the answer doesn't care how big your circle is. And only the
+power $-1$ survives: for any other integer power $n$,
+$\oint (E-E_0)^{-n}dE \propto \int_0^{2\pi} e^{i(1-n)\theta}d\theta = 0$. So the circuit acts as a
+sieve that extracts one coefficient and discards every other, which is why</p>
+<div class="math-block">
+$$R=\frac{1}{2\pi i}\oint G(E)\,dE$$
+</div>
+<p>is a <em>definition</em> you can evaluate numerically without knowing $R$ in advance. That is
+exactly what <code>residue()</code> in the companion script does, and why §3's run could confirm
+the residue is an outer product rather than assume it.</p>
+
+<div class="key-box">
+<div class="box-title">Why this function, and nothing else, escapes Cauchy's theorem</div>
+<p>A.2 said an analytic function has a single-valued antiderivative, so the loop returns to its
+starting value. Ask what the antiderivative of $1/(E-E_0)$ is:</p>
+<div class="math-block">$$\int \frac{dE}{E-E_0} = \log(E-E_0)$$</div>
+<p>and the logarithm is <strong>multi-valued</strong>. Since
+$\log(\rho e^{i\theta}) = \ln\rho + i\theta$, one circuit advances $\theta$ by $2\pi$ and
+the logarithm gains $2\pi i$ &#8212; it does <em>not</em> come home. The potential leaks, by
+exactly $2\pi i$ per lap.</p>
+<p><span class="ans">So the $2\pi i$ in the residue theorem is literally the branch jump of the
+logarithm</span>, and a pole and a branch point are the same phenomenon viewed one
+antiderivative apart: $1/(E-E_0)$ is single-valued with a multi-valued integral, while
+$\sqrt{E}$ is multi-valued outright. That is the bridge into A.4.</p>
+</div>
+
+<h3>A.4 &nbsp; Multivaluedness: the thing a pole does not do</h3>
+<p>Here is the whole difficulty, in one line. Write $E=\rho e^{i\theta}$. Then</p>
+<div class="math-block">
+$$\sqrt{E}=\sqrt{\rho}\;e^{i\theta/2}$$
+</div>
+<p>The exponent is halved. So when $\theta$ advances by $2\pi$ &#8212; a full lap, returning to
+<em>exactly the same point</em> $E$ &#8212; the square root advances by only $\pi$, which
+multiplies it by $e^{i\pi}=-1$. You are back where you started in $E$, holding a different value
+of $\sqrt E$. You need a second lap, $\theta$ to $4\pi$, to come home.</p>
+
+<img src="figures/fig01_sqrt_multivalued.svg" alt="Walking a circle twice in the E plane; the square root needs two laps to return">
+<div class="figure-caption">A.2 &#8212; Left: one circle in the $E$ plane, walked twice;
+$\theta=0$, $2\pi$ and $4\pi$ are the same point. Right: the value of $\sqrt E$. After one lap it
+sits at $-\sqrt\rho$, diametrically opposite where it began.</div>
+
+<p>Contrast the pole. $1/(E-E_0)$ around $E_0$ returns to <em>itself</em> after one lap &#8212; it
+is single-valued &#8212; and the lap yields $2\pi i R$. Around a branch point the lap yields a
+different function. <span class="ans">That is precisely why a residue exists for a pole and not
+for a branch point.</span></p>
+
+<h3>A.5 &nbsp; The cut, and the two sheets</h3>
+<p>Since one lap changes the value, the plane as drawn cannot hold the function: you need two
+copies, two <strong>Riemann sheets</strong>, glued so that walking off the edge of one puts you on
+the other. To work on a single sheet you draw a <strong>branch cut</strong> &#8212; a line
+outward from the branch point that you agree not to cross. The cut's <em>location</em> is a
+convention (any line from the branch point to infinity will do); the branch <em>point</em> is
+not, it is where the function actually misbehaves. For $G$ the cut is conventionally laid along
+the continuous spectrum, because that is where the physics puts the discontinuity anyway.</p>
+
+<img src="figures/fig02_pole_vs_branch.svg" alt="A contour around a pole closes; a contour around a branch point crosses the cut">
+<div class="figure-caption">A.3 &#8212; Left: encircling a pole, the contour closes and returns
+$2\pi i$ times the residue. Right: encircling a branch point, the contour must cross the cut
+(star) and emerges on the other sheet. There is no residue to collect.</div>
+
+<div class="concept-box">
+<div class="box-title">Why you care about the second sheet</div>
+<p>Bound states are poles on the <em>physical</em> sheet, on the real axis. <strong>Resonances are
+poles on the second sheet</strong>, at $E_r-i\Gamma/2$. A state with finite lifetime has not
+vanished from the theory &#8212; it has moved through the cut onto the other sheet, which is
+exactly what happens to a molecular level when you couple it to electrodes and $\eta$ becomes a
+real $\Gamma$ (&#167;8).</p>
+</div>
+
+<h3>A.6 &nbsp; Why a continuum produces a cut at all</h3>
+<p>A discrete spectrum gives a sum of poles; a continuous one gives an integral. Watch the
+crossover: put $N$ states evenly on $[0,1]$, give each a tiny width $\eta$, and plot
+$-\tfrac{1}{\pi}\mathrm{Im}\,G$.</p>
+
+<img src="figures/fig03_poles_to_cut.svg" alt="Six separate poles merge into a continuous band as the number of states increases">
+<div class="figure-caption">A.4 &#8212; Six resolvable poles; twenty-four beginning to merge; four
+hundred indistinguishable from a continuous band. The cut is the limit, not a different kind of
+object.</div>
+
+<p><span class="ans">A branch cut is what infinitely many poles, infinitely close together, look
+like.</span> The individual residues have become a density, and the relation is exact:</p>
+<div class="math-block">
+$$\rho(E)=-\frac{1}{\pi}\,\mathrm{Im}\,G(E+i0^{+})$$
+</div>
+<p>which also explains the $i\eta$ in the spectral representation. It is not a fudge &#8212; it
+says <em>which side of the cut you are standing on</em>. Approach from above and you get the
+retarded propagator and outgoing waves; from below, the advanced one. On the real axis between
+discrete poles, where there is no continuum, $\eta$ does nothing and can be set to zero, which is
+why a protein's $G$ can be taken real.</p>
+
+<h3>A.7 &nbsp; The two maps, side by side</h3>
+
+<img src="figures/fig04_analytic_structure.svg" alt="Analytic structure of the free particle and of hydrogen in the complex energy plane">
+<div class="figure-caption">A.5 &#8212; Left: the free particle. One branch point at the origin, a
+cut along $E>0$, and no poles anywhere. Right: hydrogen. The same cut, plus an infinite ladder of
+poles at $E_n=-\tfrac12/n^2$ accumulating at $E=0^-$.</div>
+
+<p>Read off the physics directly. The free particle has nowhere to be bound, so there is no pole.
+Hydrogen's Coulomb tail supports infinitely many bound states, which is why the poles accumulate
+rather than stopping &#8212; and above $E=0$ the electron is free, which is the same cut as the
+free particle's. <em>Hydrogen's propagator is the free particle's with a ladder of poles added to
+the left.</em></p>
+
+<h3>A.8 &nbsp; Standing on the axis, above and below threshold</h3>
+
+<img src="figures/fig05_oscillate_vs_decay.svg" alt="G oscillates above threshold and decays exponentially below it">
+<div class="figure-caption">A.6 &#8212; Left: for $E>0$ you are on the cut; $G$ oscillates and
+does not decay. Right: for $E<0$ you are on the clear real axis below the branch point;
+$|G|$ is a straight line on a log axis, slope $-\kappa$ with $\kappa=\sqrt{2|E|}$.</div>
+
+<p>This is &#167;2's result as a picture. Tunnelling is not a separate mechanism bolted onto the
+theory &#8212; it is the same propagator evaluated at an energy where the square root has gone
+imaginary.</p>
+
+<h3>A.9 &nbsp; Computing a residue numerically</h3>
+<p>Discretise the contour integral on a circle of radius $R$ around $E_0$ with $N$ equally spaced
+points:</p>
+<div class="math-block">
+$$\frac{1}{2\pi i}\oint G\,dE \;\approx\; \frac{1}{N}\sum_{j=0}^{N-1}
+G\!\left(E_0+Re^{i\theta_j}\right) Re^{i\theta_j},
+\qquad \theta_j=\frac{2\pi j}{N}$$
+</div>
+<p>The trapezoidal rule on a <em>periodic analytic</em> integrand converges geometrically rather
+than polynomially, so $N=64$ is already at machine precision &#8212; which is why §3's projector
+test came out idempotent to $2\times10^{-15}$. Choose $R$ smaller than the distance to the
+nearest other pole and larger than your eigenvalue error, and the result is insensitive to it.</p>
+<div class="warning-box">
+<div class="box-title">Trap</div>
+<p>This only works if the contour encloses the pole and <em>nothing else</em>. Enclose two poles
+and you get the sum of both residues with no warning &#8212; which, since the trace then reads
+2 instead of 1, is easy to mistake for a degeneracy. In §4 the 2s/2p near-degeneracy was handled
+by computing in separate $\ell$ blocks for exactly this reason.</p>
+</div>
+
+<h3>A.10 &nbsp; The six-line summary</h3>
+<table>
+<tr><th>Object</th><th>What it is</th><th>What it means physically</th></tr>
+<tr><td>Pole</td><td>$G\to\infty$, single-valued around it</td><td>a discrete, normalisable, infinitely long-lived state</td></tr>
+<tr><td>Residue</td><td>$\frac{1}{2\pi i}\oint G\,dE$, a projector</td><td>which states sit at that energy; its trace counts them</td></tr>
+<tr><td>Branch point</td><td>$G$ multi-valued around it</td><td>the threshold where a continuum opens</td></tr>
+<tr><td>Branch cut</td><td>a chosen line of discontinuity</td><td>the continuum itself; $\mathrm{Im}\,G$ on it is the density of states</td></tr>
+<tr><td>Second sheet</td><td>the other copy of the plane</td><td>where resonances live, at $E_r-i\Gamma/2$</td></tr>
+<tr><td>$i\eta$</td><td>an infinitesimal displacement</td><td>which side of the cut you stand on; retarded vs advanced</td></tr>
+</table>
+
+<div class="nav-footer">
+<a href="../lessons/14_lowdin_partitioning.html">&#8592; Lesson 14: L&#246;wdin Partitioning</a>
+<a href="README.md">Exercises index</a>
+</div>
+
+</body>
+</html>

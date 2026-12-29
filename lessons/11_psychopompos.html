@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 11: Psychopompos, the Guide of Souls</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style>
+</head>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Lesson 11</div>
+  <h1>Psychopompos, the Guide of Souls</h1>
+  <div class="subtitle">Six scoring functionals, three axes &#8212; score, router, graph filter &#8212; which of them can be optimised, which can only be evaluated, and
+  what changes in the answers when you switch</div>
+</div>
+
+<div class="key-box">
+<div class="box-title">The short version</div>
+<p>For a molecule with a dozen atoms you read $G_{rs}$ off the matrix. For cytochrome&nbsp;c
+with 1736 atoms there are over a million pairs, and the dominant route has to be
+<em>found</em>. Psychopompos offers two ways to find one:</p>
+<ul>
+<li>a <strong>greedy walk</strong> &#8212; from the donor, repeatedly take the strongest
+unvisited neighbour, never look back. Fast, general, and carries no optimality guarantee.</li>
+<li>an <strong>exact maximum-capacity search</strong> &#8212; a modified Dijkstra that
+returns the provably best route under one specific score, in $O(E\log V)$.</li>
+</ul>
+<p>The second exists because of a defect in the first that is worth stating plainly: the
+greedy walk maximises <em>the next hop</em>, while every score is a function of <em>the
+whole route</em>. The walk is not a poor optimiser of its score. It does not optimise it
+at all.</p>
+</div>
+
+<h2>1. Why a Router at All</h2>
+
+<p>The number of atom pairs grows quadratically. Eleven PAHs are inspectable by eye; a
+solvated metalloprotein is not:</p>
+
+<div class="math-block">
+$$N_\text{pairs} = \binom{N_\text{atoms}}{2} \;\approx\; 1.5\times10^{6}
+\quad\text{for cytochrome } c\ (N = 1736)$$
+</div>
+
+<p>Sorting that list by $|G_{rs}|$ does not answer the question either. The largest
+couplings in a metalloporphyrin are all <em>inside</em> the conjugated ring, and they have
+nothing to do with getting an electron from the surface to the iron. A pathway is a
+<em>connected sequence</em>, and connectivity is what a sorted list throws away.</p>
+
+<h2>2. The Graph</h2>
+
+<p>Each atom is a node. Each pair whose $|G_{rs}|$ exceeds a threshold becomes an edge of
+weight $|G_{rs}|$. The physics lives entirely in these weights; every router below reads
+the same graph and differs only in what it does with it.</p>
+
+<h3>2.1 Three kinds of graph, and only one is frame-independent</h3>
+
+<table>
+  <thead><tr><th>graph</th><th>edge weight</th><th>rotation-invariant?</th><th>used for</th></tr></thead>
+  <tbody>
+    <tr><td>per-plane (XY, XZ, YZ)</td><td>$|G^{(\text{plane})}_{rs}|$</td><td>no</td><td>the published routes</td></tr>
+    <tr><td>axis-projected</td><td>$|G^{(\text{axis})}_{rs}|$</td><td>yes</td><td>the frame-independent variant</td></tr>
+    <tr><td><code>SHELL_SUM</code></td><td>$L^1$ shell sum</td><td>no</td><td>validation checksum only</td></tr>
+  </tbody>
+</table>
+
+<p>Per-plane couplings depend on how the molecule sits in its input file. Gaussian
+reorients to Standard Orientation unless <code>nosymm</code> is given, so the same physical
+orbital can be assigned to a different plane in a different program. The axis-projected
+total is invariant by construction, which is why it is the graph used wherever a single
+route per system is reported.</p>
+
+<div class="warning-box">
+  <div class="box-title">There is deliberately no SUMMED graph</div>
+  <p>The obvious convenience &#8212; one graph combining XY, YZ and XZ &#8212; is not
+  built, and the omission is the point. A walker on such a graph could take its first hop
+  through an XY coupling and its second through YZ, constructing a path in which the
+  electron changes orbital angular momentum at every step. Those paths are chimeras: each
+  hop is real, the sequence is not.</p>
+<div class="concept-box">
+  <div class="box-title">Why <code>SHELL_SUM</code> is not rotationally invariant</div>
+  <p>Worth separating, because <code>SHELL_SUM</code> fixes one frame problem and not the
+  other.</p>
+  <p><strong>What it fixes.</strong> The three-plane sum
+  $G^{(\text{XY})}+G^{(\text{YZ})}+G^{(\text{XZ})}$ gives the five $d$ components
+  multiplicities $(2,2,2,2,1)$ &#8212; unequal weights, so the sum is not a trace and
+  rotation moves amplitude between the doubly and singly counted components. Measured on
+  the Fe$_4$S$_4$ cubane over 200 Haar-uniform rotations, the $s$+$p$+$d$ three-plane sum
+  moves by factors of $1.45$ to $2.90$, while the $s$+$p$ control is invariant to machine
+  precision. The shell sum removes exactly this defect by taking each angular function
+  <em>once</em>: $(2,2,2,2,1) \to (1,1,1,1,1)$.</p>
+  <p><strong>What it does not fix.</strong> The shell sum takes the magnitude
+  <em>per type</em> before summing,</p>
+  <div class="math-block">
+  $$G_{rs}^{\text{shell}} = \sum_{\tau\in\mathcal{F}}
+    \Bigl|\textstyle\sum_k \frac{c^{\tau}_{rk}c^{\tau}_{sk}}{E_\mathrm{F}-\varepsilon_k}\Bigr|$$
+  </div>
+  <p>and that is what forfeits invariance. The invariance argument is an argument for the
+  <em>trace</em> $\sum_\tau M_{\tau\tau}$ of the inter-atomic block. A rotation acts on
+  that block as $\mathbf{M}\to\mathbf{D}\mathbf{M}\mathbf{D}^{\!\top}$ with $\mathbf{D}$ the
+  Wigner matrix, which mixes the diagonal entries among themselves. Their <em>signed</em>
+  sum survives that mixing; the sum of their <em>magnitudes</em> does not. Over random
+  rotations of the siroheme Fe&#8211;Fe pairs the shell sum varies by $-28\%$ to $+23\%$,
+  while the trace is constant to $10^{-16}$.</p>
+  <p><strong>And the two cannot both be had.</strong> The magnitude is there for a reason:
+  it makes the value bit-identical under a sign flip of any single NAO, whereas a coherent
+  per-plane magnitude moves by tens of percent. But the trace <em>changes sign</em> with
+  any single NAO flip. Under a per-component phase convention, phase-robustness and
+  rotational invariance are incompatible, so <code>SHELL_SUM</code> is a deliberate trade
+  rather than an oversight: multiplicity-correct, phase-robust, reproducible within a fixed
+  frame &#8212; and not a molecular invariant.</p>
+  <p>Where a frame-independent number is wanted, the <strong>axis-projected total</strong>
+  supplies it: it <em>equals</em> the trace and is invariant by construction. That is why it
+  is the graph used for the frame-independent routing variant.</p>
+</div>
+
+  <p>The same reasoning excludes <code>SHELL_SUM</code> from routing by default
+  (<code>DEFAULT_EXCLUDED_PLANES</code>). It is a phase-robust validation checksum, an
+  $L^1$ norm rather than a trace, and not rotation-invariant. Routing on it means walking
+  a graph whose edge weights change when the molecule is re-oriented. It is still
+  reachable with an explicit <code>--planes SHELL_SUM</code>, and it warns when you do.</p>
+</div>
+
+<h2>3. The Walk</h2>
+
+<p>From the source atom, repeatedly: look at the unvisited neighbours, take the one with
+the largest $|G_{rs}|$, mark the old atom visited, continue until the target set is
+reached or nothing remains.</p>
+
+<h3>3.1 Two walk modes</h3>
+
+<ul>
+<li><strong><code>noreturn</code></strong> (default) &#8212; every visited atom, and the
+entire source group, stays blocked for the rest of the walk. Termination is guaranteed:
+the set of available nodes strictly shrinks.</li>
+<li><strong><code>free</code></strong> &#8212; only the immediately previous atom is
+blocked. The walker may revisit, which shows where density genuinely delocalises, but it
+can cycle. <code>--max-hops</code> is what stops it, so paths may be long for reasons that
+are algorithmic rather than physical.</li>
+</ul>
+
+<h3>3.2 Forcing a route through chosen atoms</h3>
+
+<ul>
+<li><code>--via '4 9 11'</code> &#8212; the path must pass through <em>at least one</em> of
+these; the best such path is returned.</li>
+<li><code>--via '4 35' --via-all</code> &#8212; the path must pass through 4 <em>then</em>
+35, in that order.</li>
+</ul>
+
+<p>Implemented as segment routing with blocked-node constraints between waypoints. This is
+how you test a mechanistic hypothesis rather than ask the walker for its opinion.</p>
+
+<h2>4. The Three Scores</h2>
+
+<p>Write $g_i = |G_{r_i s_i}|$ for the magnitude of the $i$-th hop. Three functionals are
+implemented.</p>
+
+<h3>4.1 Product &#8212; <code>--scoring product</code></h3>
+<div class="math-block">
+$$S^{\text{prod}} = \prod_{i=1}^{N_\text{hops}} g_i$$
+</div>
+<p>The natural superexchange-flavoured choice: couplings multiply along a chain. Its
+defect is that it has no notion of a weak link &#8212; one enormous hop can pay for
+several terrible ones.</p>
+
+<h3>4.2 Bottleneck &#8212; <code>--scoring bottleneck</code></h3>
+<p>The rule used for the published benchmarks. A hop is admitted into the product only
+when it is weaker than everything accumulated so far:</p>
+<div class="math-block">
+$$S^{\text{bneck}}_1 = g_1, \qquad
+S^{\text{bneck}}_i = \begin{cases}
+S^{\text{bneck}}_{i-1}\,g_i, & g_i < S^{\text{bneck}}_{i-1} \\[2pt]
+S^{\text{bneck}}_{i-1}, & \text{otherwise}
+\end{cases}$$
+</div>
+<p>A route is penalised only by links that are weak <em>relative to what it has already
+traversed</em>. Strong hops leave the score untouched. Note the structure: whether hop $i$
+counts depends on the entire prefix before it. Remember that; it decides §6.</p>
+
+<h3>4.3 Capacity &#8212; <code>--scoring widest</code></h3>
+<div class="math-block">
+$$C(\mathcal{P}) = \min_i g_i, \qquad
+C^{\star} = \max_{\mathcal{P}\,:\,D\to A} C(\mathcal{P})$$
+</div>
+<p>The weakest link of the route, and then the route whose weakest link is strongest. This
+is the only one of the three that is <em>optimised</em> rather than merely evaluated, and
+the only one that compares inverse energy with inverse energy.</p>
+
+<h3>4.4 Lexicographic bottleneck &#8212; <code>--scoring lex</code></h3>
+<div class="math-block">
+$$\text{maximise } C(\mathcal{P}) = \min_i g_i, \quad
+\text{then minimise } N_\text{hops} \text{ among the routes that tie}$$
+</div>
+<p>The capacity optimum is <strong>massively degenerate</strong>. Any detour through a
+region where every edge exceeds the bottleneck has <em>identical</em> capacity, so the
+number of routes attaining $C^\star$ is typically exponential, and which one gets reported
+is decided by heap order &#8212; that is, by dictionary iteration order. Two correct
+implementations disagree: on <code>miller_steroid_bridge</code>/YZ the router here returns
+a 5-hop route and the reference prototype a 6-hop one, both at $C^\star = 0.42263$.</p>
+<p>That matters because the $\sigma/\pi$ percentages are per-hop averages <em>along the
+route</em>. An arbitrary tie-break propagates into reported numbers.</p>
+<p>Two exact passes: widest-path Dijkstra for $C^\star$, then a BFS for the fewest hops on
+the subgraph of edges at or above $C^\star$. Measured on the benchmark: capacity never
+changes, routes never lengthen, and <strong>7 of 24</strong> shorten.</p>
+
+<h3>4.5 Series conductance &#8212; <code>--scoring series</code></h3>
+<div class="math-block">
+$$G_\text{series} = \Bigl(\sum_i \frac{1}{g_i}\Bigr)^{-1}$$
+</div>
+<p>Resistors in series. Exactly solvable by <em>plain</em> Dijkstra on weights $1/g_i$,
+which are strictly positive &#8212; so none of the product score's trouble with $g>1$
+arises. It is the only score that penalises <strong>both</strong> weak links and route
+length; the capacity is entirely length-blind, rating a 35-hop and a 3-hop route with the
+same weakest link as equal.</p>
+<div class="warning-box">
+  <div class="box-title">Why it stores the conductance and not the resistance</div>
+  <p>The router minimises $R = \sum_i 1/g_i$, but what it <em>stores</em> is $1/R$. The two
+  are equivalent as an optimisation, since $\arg\max(1/R) = \arg\min(R)$, but only one is
+  safe to record: ranking, truncation and &#8220;best score&#8221; labelling are hardcoded
+  to higher-is-better in some eighteen places, two of them in scripts outside the module
+  entirely. Storing $R$ would have ranked every one of them backwards, silently.</p>
+  <p>It also composes in the existing two-argument form,
+  $\text{acc}(r,g) = rg/(r+g)$, so every greedy route producer scores it correctly with no
+  change; and that product form yields $0$ rather than raising on the $g=0$ that manual
+  paths inject for a missing edge.</p>
+  <p>The cost of the choice: the number reported is not the quantity minimised. If you want
+  $\sum 1/|G|$, that is an extra column, not a change to the stored value.</p>
+</div>
+<div class="warning-box">
+  <div class="box-title">The name invites an inference the code does not support</div>
+  <p>Every mode here routes on $|G_{rs}|$ and discards the sign. A mode named after a
+  circuit model will be read as modelling destructive interference. It does not.</p>
+</div>
+
+<h3>4.6 Length-penalised product &#8212; <code>--scoring pprod --mu X</code></h3>
+<div class="math-block">
+$$S^{\text{pprod}} = \Bigl(\prod_i g_i\Bigr) e^{-\mu N_\text{hops}}$$
+</div>
+<p>The product with a fixed cost per hop. Maximising it is minimising
+$\sum_i(\mu - \log g_i)$, an ordinary shortest path &#8212; but only with non-negative
+weights, so only for $\mu \ge \log(\max g)$. Below that the weights go negative and every
+cycle of net-positive log-product is a negative cycle, exactly as for the plain product.</p>
+<p>That condition is punishing. With $\max g$ reaching $79$ it forces $\mu \ge 4.37$, while
+a typical hop contributes $-\log 0.5 = 0.69$: the penalty swamps the couplings and the
+optimum tends to the fewest-hop route. <strong>On an unrestricted graph the tractable
+regime is close to the uninteresting one.</strong> &#167;6.4 is what rescues it.</p>
+
+<h3>4.7 A worked example where the scores disagree</h3>
+
+<p>Two routes from donor to acceptor, two hops each:</p>
+
+<table>
+  <thead><tr><th>route</th><th>hops $g_i$ (Ha$^{-1}$)</th><th>$S^{\text{prod}}$</th><th>$S^{\text{bneck}}$</th><th>$C$</th></tr></thead>
+  <tbody>
+    <tr><td>P</td><td>4.0, &nbsp;0.5</td><td>2.00</td><td>2.00</td><td>0.50</td></tr>
+    <tr><td>Q</td><td>0.9, &nbsp;0.9</td><td>0.81</td><td>0.90</td><td><strong>0.90</strong></td></tr>
+    <tr><td colspan="2"><em>winner</em></td><td>P</td><td>P</td><td><strong>Q</strong></td></tr>
+  </tbody>
+</table>
+
+<p>Product and bottleneck both prefer P, because its 4.0 hop is large enough to carry the
+route despite a 0.5 bottleneck. Capacity prefers Q, which has no weak link at all. For an
+electron that must traverse <em>every</em> hop in series, Q is the better channel, and only
+the capacity score says so.</p>
+
+<p>Now rescale the identical graph &#8212; change nothing physical, only the unit &#8212;
+by a factor $0.1$:</p>
+
+<table>
+  <thead><tr><th>route</th><th>hops $g_i$ (rescaled)</th><th>$S^{\text{prod}}$</th><th>$S^{\text{bneck}}$</th><th>$C$</th></tr></thead>
+  <tbody>
+    <tr><td>P</td><td>0.40, &nbsp;0.05</td><td>0.0200</td><td>0.0200</td><td>0.050</td></tr>
+    <tr><td>Q</td><td>0.09, &nbsp;0.09</td><td>0.0081</td><td><strong>0.0900</strong></td><td><strong>0.090</strong></td></tr>
+    <tr><td colspan="2"><em>winner</em></td><td>P</td><td><strong>Q</strong></td><td>Q</td></tr>
+  </tbody>
+</table>
+
+<div class="warning-box">
+  <div class="box-title">The bottleneck ranking flipped, and nothing physical changed</div>
+  <p>P beat Q in Ha$^{-1}$; Q beats P after a pure change of unit. The reason is
+  dimensional. $g_i$ carries inverse energy, so $S^{\text{bneck}}_{i-1}$ after $k$ hops
+  carries (inverse energy)$^{k}$, and the admission test $g_i < S^{\text{bneck}}_{i-1}$
+  compares <em>inverse energy</em> against <em>inverse energy to the $k$-th power</em>.
+  Where the $g_i$ lie below unity the product only decreases and the rule behaves as a
+  genuine bottleneck; above unity successive hops keep multiplying in. Which regime you
+  are in is fixed by the unit.</p>
+  <p><strong>Every product and bottleneck score in this work is defined with $|G_{rs}|$ in
+  Ha$^{-1}$</strong>, and that is part of the definition of the score, not a formatting
+  choice.</p>
+  <p>The product is better behaved but not immune: it scales as $\lambda^{k}$ for $k$
+  hops, so it is invariant only among routes of <em>equal length</em>. Comparing a 3-hop
+  route with a 7-hop route by product is unit-dependent too.</p>
+  <p>The capacity is a minimum of quantities of like dimension. It scales as $\lambda^1$
+  for every route regardless of length, so the ranking never moves.</p>
+</div>
+
+<div class="key-box">
+  <div class="box-title">What the scores are for</div>
+  <p>Under the stated convention they are reproducible and they rank routes <em>within one
+  molecule</em>. They are <strong>not physical observables</strong>, are <strong>not
+  comparable between molecules</strong>, and &#8212; as §9.4 shows &#8212; not comparable
+  with each other. Quote the route; do not quote the number.</p>
+</div>
+
+<h2>5. The Objective Mismatch</h2>
+
+<p>The greedy walk chooses its next atom by maximising $g_{i+1}$ alone. Both the product
+and bottleneck scores are functions of the finished route. These are different objectives,
+and the walk has no access to the second while making its decisions.</p>
+
+<div class="concept-box">
+  <div class="box-title">Why this is a design fault and not a tuning problem</div>
+  <p>A greedy heuristic that approximately optimises its objective can be improved by
+  lookahead or restarts. This walk does not approximately optimise $S^{\text{bneck}}$ &#8212;
+  it never evaluates it until the route is finished. The remedy is therefore not a better
+  heuristic but making the walk and the score the same objective, and which objectives
+  permit that is decided entirely by the score.</p>
+</div>
+
+<h2>6. Which Scores Can Be Optimised Exactly</h2>
+
+<h3>6.1 Product: unbounded, then NP-hard</h3>
+
+<p>Maximising $\prod_i g_i$ is minimising $\sum_i -\log g_i$, an ordinary shortest-path
+problem. Two obstructions appear immediately:</p>
+
+<ul>
+<li>$g_i > 1$ is common here &#8212; intra-ring couplings in the metalloporphyrins reach
+$57$&#8211;$79$ &#8212; so $-\log g_i < 0$ and Dijkstra does not apply.</li>
+<li>Worse, any cycle whose product exceeds unity is a <strong>negative cycle</strong>. The
+optimum is then unbounded: go round the ring forever and the score diverges.</li>
+</ul>
+
+<p>The <code>noreturn</code> rule hides this by restricting to simple paths. But maximising
+a sum of negative weights over simple paths <em>is</em> the longest simple path problem,
+which is NP-hard. So the product score is either unbounded or intractable; there is no
+third option.</p>
+
+<h3>6.2 Bottleneck: optimal substructure fails</h3>
+
+<p>Every exact shortest-path algorithm needs the same property: the best route to a node
+must not depend on how the node was reached. For $S^{\text{bneck}}$ the admission test
+$g_i < S^{\text{bneck}}_{i-1}$ depends on the whole prefix. Two routes arriving at the same
+atom with the same score can have different <em>admission thresholds</em>, so the better
+continuation differs. Optimal substructure fails outright, and no dynamic-programming or
+Dijkstra-style method applies.</p>
+
+<h3>6.3 Capacity: exactly solvable</h3>
+
+<p>The minimum has exactly the property the bottleneck rule lacks:</p>
+
+<div class="math-block">
+$$\min(\text{prefix},\ \text{suffix}) = \min(\text{whole route})$$
+</div>
+
+<p>The best capacity to a node genuinely does not depend on the route that reached it, so
+the usual exchange argument goes through and a Dijkstra variant is exact. Two further
+properties fall out for free:</p>
+
+<ul>
+<li><strong>The optimum is always attained by a simple path.</strong> Inserting a cycle only
+adds more edges to the minimisation, and adding edges can never raise a minimum. The
+no-return restriction is therefore not an approximation here &#8212; it costs nothing.</li>
+<li><strong>No products are formed</strong>, so $g_i > 1$ presents no difficulty whatever.</li>
+</ul>
+
+<div class="concept-box">
+  <div class="box-title">Why the <em>minimum</em>, and not the maximum?</div>
+  <p>A natural question, and the answer has two halves.</p>
+  <p><strong>Physically:</strong> the hops of a route are in series. The electron must
+  traverse every one of them, so the route is only as good as its weakest link &#8212; the
+  narrowest section of pipe, the thinnest link of chain. A route containing a $10^{-6}$ hop
+  is a broken route no matter how strong its other hops are. That is a minimum.</p>
+  <p><strong>Formally:</strong> the maximum degenerates. $\max_{\mathcal{P}} \max_i g_i$ is
+  just the largest edge weight lying on any donor&#8211;acceptor path &#8212; a property of
+  the graph, not of any route, and the same number for almost every route. It would rank
+  nothing.</p>
+  <p>Note that the maximum <em>would</em> also admit an exact Dijkstra, since $\max$ has
+  optimal substructure too. So the choice of $\min$ is made on physical grounds, not
+  algorithmic convenience. The happy accident is that the physically right objective is
+  also the tractable one.</p>
+</div>
+
+<h3>6.4 Changing the graph instead of the score</h3>
+
+<p>Everything above asks which <em>scores</em> can be optimised on a given graph. The
+question can be turned round: the product is intractable because the graph has cycles, so
+restrict the graph until it does not.</p>
+
+<p>Under <code>--graph-filter monotone</code> every hop must strictly decrease the distance
+to the acceptor set. A cycle would have to return to the same distance, so the reachable
+graph is <strong>acyclic</strong> &#8212; and on a DAG the maximum-product route is exact in
+$O(V+E)$ by dynamic programming in topological order, whatever the edge weights. There is no
+cycle left to be a negative cycle and no longest-path hardness.</p>
+
+<div class="key-box">
+  <div class="box-title">The product's intractability is a property of the graph, not of the score</div>
+  <p>Which is worth saying, because the usual framing &#8212; &#8220;the product score is
+  NP-hard&#8221; &#8212; suggests the score is at fault. It is not. Buy acyclicity with a
+  physically statable restriction and the same score becomes linear-time exact.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Hop count is the wrong distance, and this was measured</div>
+  <p>The obvious criterion is graph distance &#8212; each hop moves one BFS layer closer.
+  On these graphs it is <em>useless</em>. An edge exists wherever $|G_{rs}|$ clears the
+  threshold, which at the default of zero is essentially every pair, so every donor atom
+  sits one hop from some acceptor and every monotone route collapses to a single hop: the
+  direct donor&#8211;acceptor element. All 24 benchmark pairs did exactly that.</p>
+  <p>Geometric distance &#8212; taken from the inter-atomic distances already stored beside
+  each $G_{rs}$ &#8212; restricts what is chemically meant, that each hop makes physical
+  progress toward the acceptor. Hop counts then run 1 to 12, mean 3.4.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">What the restriction costs</div>
+  <p>It forbids routes that double back, and superexchange through a side group is exactly
+  such a route. <strong>A monotone result is a lower bound on the unrestricted
+  optimum</strong>, and that belongs in the caption wherever the number appears. The
+  provenance block records the filter for this reason.</p>
+  <p>It also makes <code>pprod</code> usable: on a DAG <em>any</em> $\mu$ is exact, so the
+  $\mu \ge \log(\max g)$ condition disappears. Scanning $\mu$ is then a route-stability
+  measurement. On <code>miller_steroid_bridge</code>/YZ the four-hop bridge route holds for
+  $\mu \le 0.25$ and collapses to the direct hop at $\mu \ge 0.5$ &#8212; and that graph's
+  unrestricted $\mu_\text{min}$ already lies inside the collapsed region.</p>
+</div>
+
+<h2>7. The Algorithm</h2>
+
+<p>Dijkstra with two substitutions: the accumulated quantity is a <code>min</code> rather
+than a sum, and the queue returns the <em>largest</em> value first.</p>
+
+<pre>cap[d] = +inf         for every donor atom d
+push (+inf, d)        into a max-priority queue
+
+while queue not empty:
+    (c, u) = pop_largest()
+    if c &lt; cap[u]: continue              # stale entry
+    if u in acceptor_set: return c, path  # first acceptor popped carries C*
+    for (v, w) in neighbours(u):
+        if v in donor_set: continue       # never route through the donor group
+        new = min(c, w)                   # <-- min, not +
+        if new &gt; cap[v]:
+            cap[v] = new; prev[v] = u
+            push (new, v)</pre>
+
+<p>Cost $O(E\log V)$. The first acceptor atom popped carries $C^{\star}$, and the route is
+recovered from the predecessor map. Source-group blocking mirrors the walker's policy, so
+the two are compared on the same rules.</p>
+
+<div class="example-box">
+  <div class="box-title">Verification</div>
+  <p>Implemented as <code>--scoring widest</code> / <code>find_widest_path()</code>.
+  Checked against a separate reference implementation written independently for the
+  purpose, on sixteen (system, graph) pairs &#8212; eight systems on both the XZ plane and
+  the axis graph &#8212; agreeing to $10^{-9}$ throughout. The existing
+  <code>product</code> and <code>bottleneck</code> modes are untouched and reproduce
+  previously published values bit-for-bit.</p>
+</div>
+
+<h2>8. The Variants Are Two Choices, Not Three Walkers</h2>
+
+<p>It is tempting to speak of &#8220;three routing variants&#8221; as if they were three
+algorithms. They are not. They are two independent choices, and two of the three
+configurations share a scoring function while one of them does not walk at all.</p>
+
+<div class="example-box">
+  <div class="box-title">Since 2026-09-19 the split is in the CLI, not just in the prose</div>
+  <p><code>--scoring</code> picks the number; <code>--router greedy|exact</code> picks how
+  the route is found. Previously <code>--scoring widest</code> switched the router as a
+  <em>side effect</em>, and only at one call site &#8212; so <code>--scoring widest
+  --via ...</code> returned a greedy route carrying an exact-sounding score, silently.
+  That combination now raises, as does <code>--router exact</code> with
+  <code>product</code> or <code>bottleneck</code>. Defaults are unchanged: without
+  <code>--router</code>, <code>widest</code>/<code>lex</code>/<code>series</code> route
+  exactly and the rest route greedily, exactly as before.</p>
+</div>
+
+<table>
+  <thead><tr><th></th><th>Variant 1</th><th>Variant 2</th><th>Variant 3</th></tr></thead>
+  <tbody>
+    <tr><td>graph</td><td>per-plane</td><td>axis-projected</td><td>either</td></tr>
+    <tr><td>edge weight</td><td>$|G^{(\text{plane})}_{rs}|$</td><td>$|G^{(\text{axis})}_{rs}|$</td><td>as chosen</td></tr>
+    <tr><td>route from</td><td>greedy walk</td><td>greedy walk</td><td>exact widest path</td></tr>
+    <tr><td>score</td><td>$S^{\text{bneck}}$</td><td>$S^{\text{bneck}}$</td><td>$C$</td></tr>
+    <tr><td>score optimised?</td><td>no</td><td>no</td><td>yes</td></tr>
+    <tr><td>frame-independent?</td><td>no</td><td>yes</td><td>yes on axis</td></tr>
+    <tr><td>scale-invariant?</td><td>no</td><td>no</td><td>yes</td></tr>
+  </tbody>
+</table>
+
+<p>Variants 1 and 2 differ in <em>nothing but the edge weights</em>. Variant 3 differs in
+the objective, and its route is not walked and then scored &#8212; it is whichever route
+attains $C^{\star}$. There is no greedy step, no hop limit and no <code>noreturn</code>
+rule in it, because nothing is traversed.</p>
+
+<h2>9. What Actually Changes: Measured Comparisons</h2>
+
+<h3>9.1 The eight &#963;/&#960; benchmark systems</h3>
+
+<p>Greedy route capacity against the exact optimum, best plane per system, $C$ in
+Ha$^{-1}$:</p>
+
+<table>
+  <thead><tr><th>system</th><th>greedy $C$</th><th>$C^{\star}$</th><th>ratio</th><th>attains $C^{\star}$</th></tr></thead>
+  <tbody>
+    <tr><td>aviram_ratner_TTF_TCNQ</td><td>0.6855</td><td>0.6855</td><td>1.000</td><td>yes</td></tr>
+    <tr><td>davis_tetracene_OPV_PI</td><td>0.8910</td><td>0.8910</td><td>1.000</td><td>yes</td></tr>
+    <tr><td>porphyrin_dimer</td><td>0.6407</td><td>0.6407</td><td>1.000</td><td>yes</td></tr>
+    <tr><td>sikes_OPE_dithiol</td><td>1.3262</td><td>1.3262</td><td>1.000</td><td>yes</td></tr>
+    <tr><td>eng_oligofluorene</td><td>0.9855</td><td>1.0644</td><td>1.080</td><td>no</td></tr>
+    <tr><td>oevering_norbornyl</td><td>0.4078</td><td>0.5592</td><td>1.371</td><td>no</td></tr>
+    <tr><td>closs_miller_decalin</td><td>0.3600</td><td>0.4790</td><td>1.331</td><td>no</td></tr>
+    <tr><td>miller_steroid_bridge</td><td>0.2488</td><td>0.4226</td><td>1.698</td><td>no</td></tr>
+  </tbody>
+</table>
+
+<p>Four of eight attain the optimum. In the worst case (<code>miller_steroid_bridge</code>) the true optimum is $1.70\times$ the greedy value &#8212; the greedy route falls $41\%$ short of it.</p>
+
+<h3>9.2 Agreeing on the score is not agreeing on the route</h3>
+
+<p>Across all twenty-four (system, plane) pairs:</p>
+
+<table>
+  <thead><tr><th>quantity</th><th>count (of 24)</th></tr></thead>
+  <tbody>
+    <tr><td>greedy attains the optimal capacity $C^{\star}$</td><td>10</td></tr>
+    <tr><td>exact search raises the capacity</td><td>14</td></tr>
+    <tr><td>greedy route <em>is</em> the widest route</td><td><strong>3</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="warning-box">
+  <div class="box-title">The gap between 10 and 3 is the dangerous one</div>
+  <p>In ten cases the greedy walk reports the right <em>number</em>. In only three does it
+  report the right <em>sequence of atoms</em>. So in seven cases a correct score is reached
+  by a different route &#8212; and anything averaged along the route is then computed on the
+  wrong atoms while the headline number looks right. The $\sigma/\pi$ percentages are
+  exactly such a per-hop average.</p>
+</div>
+
+<h3>9.3 The no-return rule makes routes far longer than they need to be</h3>
+
+<table>
+  <thead><tr><th>system / plane</th><th>greedy hops</th><th>optimal hops</th></tr></thead>
+  <tbody>
+    <tr><td>miller_steroid_bridge / XY</td><td>35</td><td>3</td></tr>
+    <tr><td>miller_steroid_bridge / XZ</td><td>31</td><td>4</td></tr>
+    <tr><td>closs_miller_decalin / XY</td><td>26</td><td>3</td></tr>
+    <tr><td>eng_oligofluorene / YZ</td><td>19</td><td>9</td></tr>
+    <tr><td>porphyrin_dimer / YZ</td><td>13</td><td>5</td></tr>
+  </tbody>
+</table>
+
+<p>Once the walker commits to a direction, <code>noreturn</code> forces it to keep consuming
+atoms; it cannot step back and try the other branch. On the axis graph the exact search
+turns a thirteen-hop porphyrin excursion into three hops.</p>
+
+<h3>9.4 FlavoCytochrome $b_2$: the score chooses the plane, and the plane chooses the rate</h3>
+
+<p>The sharpest demonstration that these scores are not interchangeable. For the
+FMN$\to$heme transfer in the broken-symmetry $\beta$ channel, window
+HOMO$-$10:LUMO$+$10, each score is free to pick its best plane:</p>
+
+<table>
+  <thead><tr><th>system</th><th>plane</th><th>greedy-route $C$</th><th>exact $C^{\star}$</th></tr></thead>
+  <tbody>
+    <tr><td>WT</td><td>XY</td><td><strong>0.40377</strong></td><td>0.40377</td></tr>
+    <tr><td>WT</td><td>XZ</td><td>0.12046</td><td>0.12046</td></tr>
+    <tr><td>WT</td><td>YZ</td><td>0.38590</td><td><strong>0.52367</strong></td></tr>
+    <tr><td>Y143F</td><td>XY</td><td>0.02599</td><td>0.02978</td></tr>
+    <tr><td>Y143F</td><td>XZ</td><td><strong>0.07923</strong></td><td><strong>0.07923</strong></td></tr>
+    <tr><td>Y143F</td><td>YZ</td><td>0.01679</td><td>0.01679</td></tr>
+  </tbody>
+</table>
+
+<p>The bottleneck rule selects XY for the wild type; the capacity score selects YZ, where
+the greedy walk had missed the optimum by $36\%$. The mutation ratios that follow, and the
+rate ratios they imply through $k \propto |G|^2$:</p>
+
+<table>
+  <thead><tr><th>score</th><th>WT plane</th><th>WT/Y143F</th><th>implied $k_\text{WT}/k_\text{Y143F}$</th><th>measured</th></tr></thead>
+  <tbody>
+    <tr><td>bottleneck</td><td>XY</td><td>5.10</td><td>26.0</td><td rowspan="2">20</td></tr>
+    <tr><td>capacity</td><td>YZ</td><td>6.61</td><td>43.7</td></tr>
+  </tbody>
+</table>
+
+<div class="key-box">
+  <div class="box-title">Read this carefully</div>
+  <p>The same electronic structure, the same donor and acceptor sets, the same window. Only
+  the scoring functional changed &#8212; and the predicted rate ratio moved from $26$ to
+  $44$ against a measured $20$. The exact score is <em>not</em> the more accurate one here;
+  being exact makes a router optimal for its objective, which is a different claim from
+  being right about the chemistry.</p>
+  <p>This is why the score columns of the three variants must never be plotted on one axis.
+  They are different functionals, not three measurements of one quantity.</p>
+</div>
+
+<div class="example-box">
+  <div class="box-title">A reassurance to set against that</div>
+  <p>Although the two scores pick different <em>planes</em> for the wild type, the routes
+  they return pass through the same intervening residue and reach the same heme propionate.
+  The physical corridor is robust; the plane label attached to it is not. That is an
+  argument for the axis-projected graph, where the label problem does not arise.</p>
+</div>
+
+<h2>10. Four Ways It Goes Wrong</h2>
+
+<p>Each of these is documented, and each produced a plausible-looking answer.</p>
+
+<h3>10.1 Porphyrin trapping</h3>
+
+<p>The walker reaches the macrocycle and then circulates on the conjugated ring instead of
+stepping onto the metal. The reason is visible in the numbers: internal ring couplings run
+$|G| \approx 57$&#8211;$79$, while the coupling onto Fe is $\approx 0.07$. A greedy rule
+takes the largest neighbour, and the largest neighbour is always another ring carbon.</p>
+
+<p><strong>Fixes:</strong> make the whole cofactor the target rather than a single metal
+atom, so the walk terminates on arrival at the ring. The exact search removes the problem
+outright &#8212; a ring excursion cannot raise a minimum, so it is never optimal.</p>
+
+<h3>10.2 The short bridge that is not a bridge</h3>
+
+<p>For the Aviram&#8211;Ratner rectifier the top route is a <em>single direct hop</em> that
+bypasses the &#8211;CH$_2$CH$_2$&#8211; bridge entirely. That is not a bug in the walk: at
+5.97&nbsp;&#197; donor-to-acceptor the TTF and TCNQ $\pi$-systems are in near-contact, and
+the direct coupling really is the strongest edge. But a reader expecting a
+&#8220;pathway&#8221; through a bridge will read a bridge-free answer as a failure, and a
+$\sigma$-class system then reports 96.8%&nbsp;$\pi$.</p>
+
+<p><strong>What it means:</strong> the router answers <em>which sequence of atoms carries
+the largest coupling</em>. It does not answer <em>which bridge the chemist drew</em>. The
+same thing happens in FlavoCytochrome on the frontier-only window, where the best route is
+one long FMN$\to$propionate jump that ignores the bridging residue &#8212; there because
+the bridge-mediated corridor genuinely does not exist in a two-orbital graph.</p>
+
+<h3>10.3 It does not always route at all</h3>
+
+<p>In the sulfite reductase active site the greedy walk derails on the
+Fe(79)$\to$S$_\text{bridge}$ edge, and no usable routes come out. The paper's siroheme
+section therefore reports <strong>no Psychopompos result</strong> and draws no conclusion
+about direct versus bridged transfer. The flagship biological system is the one where the
+router is silent.</p>
+
+<h3>10.4 The bounded enumeration that had to be thrown away</h3>
+
+<p>Before the exact algorithm existed, the obvious way to ask &#8220;how good is the greedy
+route?&#8221; was to enumerate simple paths up to a hop cap and rank the greedy route among
+them. With a 4-hop cap against greedy routes reaching 35 hops, the greedy route
+<em>was not itself in the comparison set</em>, and the procedure duly reported a rank of
+$400004$ out of $400003$ &#8212; a number that is not merely wrong but arithmetically
+impossible, which is the only reason it was caught.</p>
+
+<div class="concept-box">
+  <div class="box-title">Why the enumeration could never have worked</div>
+  <p>At these densities the number of simple paths is not enumerable, so any capped
+  enumeration returns a lower bound dressed as a measurement. The exact $O(E\log V)$
+  algorithm supersedes it entirely: it does not enumerate paths, it computes the optimum
+  directly. An impossible rank was a lucky failure &#8212; a merely implausible one would
+  have been believed.</p>
+</div>
+
+<h2>11. Interference, and a Negative Result</h2>
+
+<p>Every router in this module scores on $|G_{rs}|$ and discards the sign. The sign is
+parsed and stored and, until 2026-09-19, was never used &#8212; so a single best route can
+never show cancellation, however real the cancellation is.</p>
+
+<p>The obvious diagnostic: keep the sign, take the product along each route, and compare
+the <em>coherent</em> sum against the <em>incoherent</em> one over a sampled ensemble of
+distinct routes.</p>
+
+<div class="math-block">
+$$\mathcal{R} = \frac{\bigl|\sum_p \prod_i G_i\bigr|}{\sum_p \bigl|\prod_i G_i\bigr|}
+\;\in\; [0,1]$$
+</div>
+
+<p>Routes are found by weighted random walk rather than enumeration, because at these
+densities simple paths are not enumerable &#8212; the capped enumeration of &#167;10.4 is
+what reported a rank of $400004$ out of $400003$.</p>
+
+<div class="warning-box">
+  <div class="box-title">The measurement, and why it does not say what it looks like</div>
+  <p>Across the eight benchmark systems $\mathcal{R}$ runs from $0.001$ to $0.11$. Read
+  naively that is near-total destructive interference everywhere.</p>
+  <p>It is not. The sign split is almost exactly $50/50$ in every system, which is what
+  <em>random</em> signs give. Shuffling the signs of the same magnitudes and recomputing
+  puts the observed value <strong>inside</strong> the null distribution in all eight cases
+  &#8212; $|z| &lt; 1.5$ everywhere, several below $0.5$, none above $3$.</p>
+  <p>A few thousand random-sign terms produce a small ratio by arithmetic alone. The
+  quantity mostly measures how many routes happened to be sampled.</p>
+</div>
+
+<div class="key-box">
+  <div class="box-title">Why a negative result was expected, in hindsight</div>
+  <p>A product of $G_{rs}$ elements along a route is <em>not</em> a term in a path
+  expansion of $G_{DA}$. The $G_{rs}$ are already propagator elements &#8212; sums over the
+  whole MO window &#8212; not bare couplings, so they do not compose that way. There is no
+  reason for the sign of such a product to carry physical structure, and it does not.</p>
+  <p>So <code>interference_metrics()</code> computes the shuffled null on <em>every</em>
+  call and returns it alongside the ratio. The ratio alone is not reportable. This is the
+  same discipline as the $s$+$p$ control row in the rotation test: the control is what
+  makes the number mean anything, so it is not optional.</p>
+  <p>The machinery is kept rather than deleted. If a system ever does show structure it
+  will appear as a $z$-score outside the null &#8212; and that would be worth chasing.</p>
+</div>
+
+<h2>12. What It Is Honest About</h2>
+
+<table>
+  <thead><tr><th>Question</th><th>Greedy walk</th><th>Exact widest path</th></tr></thead>
+  <tbody>
+    <tr><td>Is the route optimal?</td><td>No &#8212; no lookahead, no backtracking</td><td>Yes, for $C$</td></tr>
+    <tr><td>Are all routes considered?</td><td>No; the graph is never enumerated</td><td>Not enumerated, but the optimum is proved</td></tr>
+    <tr><td>Does the router optimise its own score?</td><td><strong>No</strong></td><td>Yes</td></tr>
+    <tr><td>Is the score an observable?</td><td>No</td><td>No</td></tr>
+    <tr><td>Comparable across molecules?</td><td>No</td><td>No</td></tr>
+    <tr><td>Comparable with the other score?</td><td colspan="2">No &#8212; different functionals (§9.4)</td></tr>
+    <tr><td>Scale-invariant?</td><td>No; Ha$^{-1}$ is part of the definition</td><td>Yes</td></tr>
+    <tr><td>Rotation-invariant?</td><td colspan="2">Only on the axis-projected graph</td></tr>
+    <tr><td>Cost</td><td>$O(V)$ per walk</td><td>$O(E\log V)$</td></tr>
+  </tbody>
+</table>
+
+<p>The greedy walk keeps its place. It is general, it needs no assumption about the
+objective, and for a 1736-atom protein the alternative was once no answer at all. What has
+changed is that its cost is now measured rather than asserted: on this benchmark it finds
+the optimal capacity in ten of twenty-four cases and the optimal <em>route</em> in three.</p>
+
+<h2>13. Summary</h2>
+
+<ol>
+<li><strong>The graph carries the physics; the router only reads it.</strong> Edge weights
+are $|G_{rs}|$, so the orthonormal basis, the plane or axis projection and the orbital
+family are all upstream of anything discussed here.</li>
+<li><strong>Per-plane graphs, never a summed one.</strong> Mixing planes builds paths in
+which the electron changes angular momentum between hops.</li>
+<li><strong>The walk and the score optimise different objectives.</strong> This is the root
+defect, not a tuning problem.</li>
+<li><strong>Of the three scores, only the capacity can be optimised exactly.</strong> The
+product is unbounded (or NP-hard once restricted to simple paths); the bottleneck rule has
+no optimal substructure because its admission test depends on the whole prefix.</li>
+<li><strong>The minimum is chosen on physical grounds.</strong> Hops are in series, so a
+route is worth its weakest link. The maximum would also be tractable and would rank
+nothing.</li>
+<li><strong>Exact is not the same as correct.</strong> On FlavoCytochrome the exact score
+moves the predicted rate ratio from $26$ to $44$ against a measured $20$. Optimality is
+relative to an objective that is itself a modelling choice.</li>
+<li><strong>Agreeing on the score is not agreeing on the route</strong> &#8212; 10 of 24
+versus 3 of 24 &#8212; and per-hop averages are computed on the route.</li>
+<li><strong>The failures are documented</strong> &#8212; ring trapping, bridge-free top
+routes, silence on siroheme, and an impossible path rank &#8212; because a router you
+cannot trust to fail loudly is a router you cannot trust when it succeeds.</li>
+</ol>
+
+<div class="nav-footer">
+<a href="10_shared_vs_perspin_basis.html">&#8592; Lesson 10: One Basis or Two</a>
+<a href="12_residue_matrix.html">Lesson 12: One Vector, Twice &#8594;</a>
+</div>
+
+</body>
+</html>

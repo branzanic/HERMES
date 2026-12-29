@@ -1,0 +1,132 @@
+REMARK   Materials Studio PDB file
+REMARK   Created:  Wed Jul 08 08:33:02 GTB Standard Time 2026
+ATOM      1  C1  UNL C   1      -4.154  -3.255  -7.558  1.00  0.00           C    
+ATOM      2  C2  UNL C   1      -3.189  -2.056  -7.484  1.00  0.00           C    
+ATOM      3  C3  UNL C   1      -2.294  -1.864  -6.246  1.00  0.00           C    
+ATOM      4  C4  UNL C   1      -2.356  -2.875  -5.088  1.00  0.00           C    
+ATOM      5  C5  UNL C   1      -1.461  -2.681  -3.851  1.00  0.00           C    
+ATOM      6  C6  UNL C   1      -1.507  -3.703  -2.701  1.00  0.00           C    
+ATOM      7  C7  UNL C   1      -0.622  -3.501  -1.456  1.00  0.00           C    
+ATOM      8  C8  UNL C   1       0.298  -2.270  -1.358  1.00  0.00           C    
+ATOM      9  C9  UNL C   1       0.364  -1.263  -2.521  1.00  0.00           C    
+ATOM     10  C10 UNL C   1      -0.520  -1.465  -3.766  1.00  0.00           C    
+ATOM     11  C11 UNL C   1       1.213  -2.086  -0.133  1.00  0.00           C    
+ATOM     12  C12 UNL C   1       2.549  -1.486  -0.610  1.00  0.00           C    
+ATOM     13  C13 UNL C   1       3.176  -0.623   0.503  1.00  0.00           C    
+ATOM     14  C14 UNL C   1       2.990  -1.338   1.844  1.00  0.00           C    
+ATOM     15  C15 UNL C   1       3.706  -0.551   2.948  1.00  0.00           C    
+ATOM     16  C16 UNL C   1       3.278   0.931   2.893  1.00  0.00           C    
+ATOM     17  C17 UNL C   1       1.757   1.064   2.687  1.00  0.00           C    
+ATOM     18  C18 UNL C   1       1.131  -0.232   3.217  1.00  0.00           C    
+ATOM     19  C19 UNL C   1       1.488  -1.339   2.202  1.00  0.00           C    
+ATOM     20  C20 UNL C   1       0.648  -1.127   0.923  1.00  0.00           C    
+ATOM     21  C21 UNL C   1       1.271   2.305   3.458  1.00  0.00           C    
+ATOM     22  C22 UNL C   1       1.182   2.262   4.995  1.00  0.00           C    
+ATOM     23  C23 UNL C   1       0.677   3.491   5.772  1.00  0.00           C    
+ATOM     24  C24 UNL C   1       0.248   4.759   5.012  1.00  0.00           C    
+ATOM     25  C25 UNL C   1      -0.257   5.988   5.790  1.00  0.00           C    
+ATOM     26  C26 UNL C   1      -0.690   7.256   5.030  1.00  0.00           C    
+ATOM     27  C27 UNL C   1      -0.619   7.293   3.492  1.00  0.00           C    
+ATOM     28  C28 UNL C   1      -0.112   6.064   2.714  1.00  0.00           C    
+ATOM     29  C29 UNL C   1       0.322   4.797   3.474  1.00  0.00           C    
+ATOM     30  C30 UNL C   1       0.829   3.568   2.696  1.00  0.00           C    
+ATOM     31  C31 UNL C   1      -3.315  -4.078  -5.164  1.00  0.00           C    
+ATOM     32  C32 UNL C   1      -4.213  -4.269  -6.400  1.00  0.00           C    
+ATOM     33  H1  UNL C   1      -4.822  -3.393  -8.471  1.00  0.00           H    
+ATOM     34  H2  UNL C   1      -3.140  -1.310  -8.345  1.00  0.00           H    
+ATOM     35  H3  UNL C   1      -1.584  -0.974  -6.188  1.00  0.00           H    
+ATOM     36  H4  UNL C   1      -2.195  -4.609  -2.771  1.00  0.00           H    
+ATOM     37  H5  UNL C   1      -0.650  -4.261  -0.607  1.00  0.00           H    
+ATOM     38  H6  UNL C   1       1.066  -0.367  -2.460  1.00  0.00           H    
+ATOM     39  H7  UNL C   1      -0.479  -0.715  -4.623  1.00  0.00           H    
+ATOM     40  H8  UNL C   1       1.372  -3.086   0.389  1.00  0.00           H    
+ATOM     41  H9  UNL C   1       2.384  -0.791  -1.498  1.00  0.00           H    
+ATOM     42  H10 UNL C   1       3.226  -2.347  -0.925  1.00  0.00           H    
+ATOM     43  H11 UNL C   1       2.621   0.370   0.586  1.00  0.00           H    
+ATOM     44  H12 UNL C   1       4.274  -0.430   0.261  1.00  0.00           H    
+ATOM     45  H13 UNL C   1       3.381  -2.406   1.760  1.00  0.00           H    
+ATOM     46  H14 UNL C   1       3.384  -1.008   3.941  1.00  0.00           H    
+ATOM     47  H15 UNL C   1       4.839  -0.614   2.847  1.00  0.00           H    
+ATOM     48  H16 UNL C   1       3.799   1.503   2.056  1.00  0.00           H    
+ATOM     49  H17 UNL C   1       3.577   1.379   3.898  1.00  0.00           H    
+ATOM     50  H18 UNL C   1       1.489   1.133   1.581  1.00  0.00           H    
+ATOM     51  H19 UNL C   1       1.570  -0.448   4.247  1.00  0.00           H    
+ATOM     52  H20 UNL C   1      -0.004  -0.152   3.284  1.00  0.00           H    
+ATOM     53  H21 UNL C   1       1.227  -2.345   2.671  1.00  0.00           H    
+ATOM     54  H22 UNL C   1       0.736  -0.059   0.534  1.00  0.00           H    
+ATOM     55  H23 UNL C   1      -0.439  -1.366   1.168  1.00  0.00           H    
+ATOM     56  H24 UNL C   1       1.495   1.321   5.556  1.00  0.00           H    
+ATOM     57  H25 UNL C   1       0.619   3.461   6.911  1.00  0.00           H    
+ATOM     58  H26 UNL C   1      -0.311   5.960   6.928  1.00  0.00           H    
+ATOM     59  H27 UNL C   1      -1.064   8.166   5.605  1.00  0.00           H    
+ATOM     60  H28 UNL C   1      -0.942   8.230   2.929  1.00  0.00           H    
+ATOM     61  H29 UNL C   1      -0.058   6.092   1.575  1.00  0.00           H    
+ATOM     62  H30 UNL C   1       0.881   3.596   1.558  1.00  0.00           H    
+ATOM     63  H31 UNL C   1      -3.359  -4.827  -4.305  1.00  0.00           H    
+ATOM     64  H32 UNL C   1      -4.922  -5.159  -6.458  1.00  0.00           H    
+TER      65 
+CONECT    1   33    2   32
+CONECT    2    3   34    1
+CONECT    3    2    4   35
+CONECT    4    3    5   31
+CONECT    5    4    6   10
+CONECT    6    5    7   36
+CONECT    7    6    8   37
+CONECT    8    7    9   11
+CONECT    9    8   10   38
+CONECT   10    5    9   39
+CONECT   11    8   12   20   40
+CONECT   12   11   13   41   42
+CONECT   13   12   14   43   44
+CONECT   14   13   15   19   45
+CONECT   15   14   16   46   47
+CONECT   16   15   17   48   49
+CONECT   17   16   18   21   50
+CONECT   18   17   19   51   52
+CONECT   19   14   18   20   53
+CONECT   20   11   19   54   55
+CONECT   21   17   22   30
+CONECT   22   21   23   56
+CONECT   23   22   24   57
+CONECT   24   23   25   29
+CONECT   25   24   26   58
+CONECT   26   25   27   59
+CONECT   27   26   28   60
+CONECT   28   27   29   61
+CONECT   29   24   28   30
+CONECT   30   21   29   62
+CONECT   31    4   32   63
+CONECT   32   31   64    1
+CONECT   33    1
+CONECT   34    2
+CONECT   35    3
+CONECT   36    6
+CONECT   37    7
+CONECT   38    9
+CONECT   39   10
+CONECT   40   11
+CONECT   41   12
+CONECT   42   12
+CONECT   43   13
+CONECT   44   13
+CONECT   45   14
+CONECT   46   15
+CONECT   47   15
+CONECT   48   16
+CONECT   49   16
+CONECT   50   17
+CONECT   51   18
+CONECT   52   18
+CONECT   53   19
+CONECT   54   20
+CONECT   55   20
+CONECT   56   22
+CONECT   57   23
+CONECT   58   25
+CONECT   59   26
+CONECT   60   27
+CONECT   61   28
+CONECT   62   30
+CONECT   63   31
+CONECT   64   32
+END

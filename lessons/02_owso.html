@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: Occupancy-Weighted Symmetric Orthogonalisation (OWSO)</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: {
+      ready: () => {
+        MathJax.startup.defaultReady();
+        document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3');
+      }
+    }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  /* Sections */
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  /* Boxes */
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box {
+    background: #161b22;
+    border-color: var(--accent);
+  }
+  .example-box {
+    background: #0d2818;
+    border-color: var(--accent2);
+  }
+  .warning-box {
+    background: #2a1f00;
+    border-color: var(--warn);
+  }
+  .key-box {
+    background: #1a0d2e;
+    border-color: var(--accent3);
+  }
+  .derivation-box {
+    background: #161b22;
+    border-color: var(--text-muted);
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  /* Math block styling */
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  /* Code */
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+  }
+
+  /* Tables */
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th {
+    background: var(--surface);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  /* Lists */
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  /* Figures */
+  .figure {
+    text-align: center;
+    margin: 1.5rem 0;
+  }
+  .figure img {
+    max-width: 100%;
+    border-radius: 6px;
+  }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  /* Navigation */
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  /* Collapsible */
+  details {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 0.8rem 0;
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--accent);
+    user-select: none;
+  }
+  details[open] summary { margin-bottom: 0.6rem; }
+
+  /* Highlight spans */
+  .hl-blue { color: var(--accent); font-weight: 600; }
+  .hl-green { color: var(--accent2); font-weight: 600; }
+  .hl-purple { color: var(--accent3); font-weight: 600; }
+  .hl-yellow { color: var(--warn); font-weight: 600; }
+  .hl-red { color: var(--red); font-weight: 600; }
+
+  /* Step indicators */
+  .step-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    margin-right: 0.3rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- HEADER -->
+<!-- ============================================================ -->
+<div class="lesson-header">
+  <div class="series">HERMES Lessons &mdash; Lesson 01</div>
+  <h1>Occupancy-Weighted Symmetric Orthogonalisation</h1>
+  <div class="subtitle">
+    How HERMES builds Natural Atomic Orbitals that respect both orthogonality and chemical occupation
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 1. WHY ORTHOGONALISATION MATTERS -->
+<!-- ============================================================ -->
+<h2>1. Why Orthogonalise at All?</h2>
+
+<p>
+  Quantum chemistry programs express the wavefunction in a basis of
+  <strong>atomic orbitals</strong> (AOs) centred on each nucleus.
+  These AOs overlap with each other&mdash;the overlap matrix
+  $\mathbf{S}$ is not the identity:
+</p>
+
+<div class="math-block">
+  $$S_{ij} = \langle \phi_i | \phi_j \rangle \neq \delta_{ij}$$
+</div>
+
+<p>
+  This overlap is a problem for analysis. If we want to assign
+  electrons to atoms, say "this electron belongs to oxygen", the
+  non-orthogonality means electrons are shared between basis
+  functions in a way that makes partitioning ambiguous.
+</p>
+
+<div class="concept-box">
+  <div class="box-title">The Goal</div>
+  Transform overlapping AOs into <strong>orthogonal atomic orbitals</strong>
+  that still look as atomic-like as possible. The result is a basis in which
+  every orbital belongs cleanly to one atom, carries a well-defined occupancy,
+  and can be used to compute atom-to-atom coupling ($G_{rs}$)
+  without double-counting.
+</div>
+
+<h3>1.1 The Problem with Mulliken</h3>
+
+<p>
+  The simplest approach is Mulliken population analysis: split each off-diagonal
+  density matrix element 50/50 between the two atoms. This is equivalent to
+  doing <em>no</em> orthogonalisation at all&mdash;and it fails spectacularly
+  when basis sets become diffuse, because a function centred on atom A can
+  extend deep into atom B's territory.
+</p>
+
+<h3>1.2 L&ouml;wdin Orthogonalisation: The Democratic Approach</h3>
+
+<p>
+  L&ouml;wdin (1950) showed that the transformation
+</p>
+
+<div class="math-block">
+  $$|\phi'\rangle = \mathbf{S}^{-1/2}\,|\phi\rangle$$
+</div>
+
+<p>
+  produces orthogonal orbitals that are <em>closest</em> (in a least-squares
+  sense) to the original AOs. This is the "minimum distortion" orthogonalisation.
+  It treats all orbitals democratically&mdash;every orbital is distorted equally.
+</p>
+
+<div class="warning-box">
+  <div class="box-title">The Problem</div>
+  Democracy is wrong here. A core 1<em>s</em> orbital on oxygen with occupancy
+  1.999 should be distorted <em>far less</em> than a diffuse Rydberg 4<em>f</em>
+  orbital with occupancy 0.0001. L&ouml;wdin ignores this completely.
+  High-occupancy orbitals get pulled out of shape to accommodate nearly-empty ones.
+</div>
+
+<h3>1.3 Schmidt (Gram&ndash;Schmidt) Orthogonalisation: The Hierarchical Approach</h3>
+
+<p>
+  The Gram&ndash;Schmidt procedure is the oldest orthogonalisation method in
+  linear algebra. Unlike L&ouml;wdin, it is <strong>sequential</strong>: you pick
+  an ordering, keep the first vector untouched, then project each subsequent vector
+  to remove its overlap with all previously orthogonalised vectors.
+</p>
+
+<h4>The Algorithm</h4>
+
+<p>
+  Given a set of non-orthogonal vectors
+  $\{|\phi_1\rangle, |\phi_2\rangle, \ldots, |\phi_n\rangle\}$ and their
+  overlap matrix $\mathbf{S}$:
+</p>
+
+<div class="derivation-box">
+  <div class="box-title">Gram&ndash;Schmidt Procedure</div>
+  <p><strong>Step 1.</strong> Keep the first vector (normalise it):</p>
+  <div class="math-block">
+    $$|\phi_1'\rangle = \frac{|\phi_1\rangle}{\sqrt{S_{11}}}$$
+  </div>
+
+  <p><strong>Step 2.</strong> For each subsequent vector $i = 2, 3, \ldots, n$:</p>
+  <div class="math-block">
+    $$|\phi_i'\rangle = |\phi_i\rangle
+    - \sum_{j=1}^{i-1}
+    \langle\phi_j'|\phi_i\rangle\,
+    |\phi_j'\rangle$$
+  </div>
+  <p>then normalise:</p>
+  <div class="math-block">
+    $$|\phi_i'\rangle \leftarrow \frac{|\phi_i'\rangle}{\sqrt{\langle\phi_i'|\phi_i'\rangle}}$$
+  </div>
+
+  <p>
+    In words: subtract from $|\phi_i\rangle$ its projections onto all
+    previously processed vectors. What remains is the component of
+    $|\phi_i\rangle$ that is orthogonal to the subspace already spanned.
+  </p>
+</div>
+
+<h4>Geometric Picture</h4>
+
+<div class="figure">
+  <img src="figures/fig1_gram_schmidt.png" alt="Gram-Schmidt projection in 2D">
+  <div class="figure-caption">
+    Figure 1a. Gram&ndash;Schmidt in 2D: $|\phi_1\rangle$ is kept intact.
+    $|\phi_2\rangle$ has its projection onto $|\phi_1'\rangle$ removed,
+    leaving only the perpendicular component.
+  </div>
+</div>
+
+<h4>Properties</h4>
+
+<table>
+  <tr>
+    <th>Property</th>
+    <th>Schmidt</th>
+    <th>L&ouml;wdin</th>
+  </tr>
+  <tr>
+    <td>Order-dependent?</td>
+    <td class="hl-red">Yes &mdash; first vector is privileged</td>
+    <td class="hl-green">No</td>
+  </tr>
+  <tr>
+    <td>Preserves first vector exactly?</td>
+    <td class="hl-green">Yes</td>
+    <td class="hl-red">No &mdash; all vectors distorted equally</td>
+  </tr>
+  <tr>
+    <td>Minimum total distortion?</td>
+    <td class="hl-red">No &mdash; later vectors heavily distorted</td>
+    <td class="hl-green">Yes (least-squares optimal)</td>
+  </tr>
+  <tr>
+    <td>Rotationally invariant?</td>
+    <td class="hl-red">No &mdash; depends on ordering</td>
+    <td class="hl-green">Yes</td>
+  </tr>
+</table>
+
+<div class="concept-box">
+  <div class="box-title">Where Schmidt Excels</div>
+  <p>
+    Schmidt is ideal when there is a <strong>natural hierarchy</strong>:
+    a clear set of vectors that <em>must</em> be preserved, and another set
+    that should be pushed out of the way.
+  </p>
+  <p>
+    In the NAO pipeline, this is exactly the situation between tiers:
+    core orbitals must be preserved; valence orbitals are projected to be
+    orthogonal to core; Rydbergs are projected to be orthogonal to
+    core + valence. <em>Within</em> a tier, Schmidt is wrong (because there is
+    no natural ordering among, say, the three 2<em>p</em> orbitals of oxygen),
+    so OWSO is used instead.
+  </p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">The Limitation</div>
+  Schmidt cannot be used <em>within</em> a tier. If you Schmidt-orthogonalise
+  the $2p_x$, $2p_y$, $2p_z$
+  orbitals of oxygen, whichever you put first is untouched while the others are
+  distorted. Rotate the molecule 45&deg; and you get different NAOs. This breaks
+  rotational invariance and is physically unacceptable. OWSO solves this by
+  treating all orbitals within a tier simultaneously with occupancy weights.
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 2. THE OWSO FORMULA -->
+<!-- ============================================================ -->
+<h2>2. The OWSO Formula</h2>
+
+<p>
+  Reed, Weinstock &amp; Weinhold (1985) solved this with a simple, elegant
+  modification: weight the orthogonalisation by occupancy.
+</p>
+
+<div class="key-box">
+  <div class="box-title">The Central Equation</div>
+  <div class="math-block">
+    $$\mathbf{O}_w = \mathbf{W}\,(\mathbf{W}\mathbf{S}\mathbf{W})^{-1/2}$$
+  </div>
+  <p>where:</p>
+  <ul>
+    <li>$\mathbf{S}$ = overlap matrix of the pre-NAOs being orthogonalised</li>
+    <li>$\mathbf{W}$ = diagonal matrix of occupancy weights (one per orbital)</li>
+    <li>$\mathbf{O}_w$ = the OWSO transformation matrix</li>
+  </ul>
+</div>
+
+<h3>2.1 How the Weights Work</h3>
+
+<p>
+  Each orbital $i$ gets a weight $w_i$ based on its occupancy $n_i$.
+  Higher occupancy &rarr; larger weight &rarr; less distortion.
+  The weight function is:
+</p>
+
+<div class="math-block">
+  $$w_i = \sqrt{n_i}$$
+</div>
+
+<p>
+  (The exact exponent can vary, but the square root is standard in NBO.)
+  This means:
+</p>
+
+<table>
+  <tr>
+    <th>Orbital type</th>
+    <th>Typical occupancy</th>
+    <th>Weight</th>
+    <th>Effect</th>
+  </tr>
+  <tr>
+    <td>Core 1<em>s</em></td>
+    <td>1.9999</td>
+    <td>1.414</td>
+    <td>Almost no distortion</td>
+  </tr>
+  <tr>
+    <td>Valence 2<em>p</em></td>
+    <td>0.85</td>
+    <td>0.922</td>
+    <td>Moderate distortion</td>
+  </tr>
+  <tr>
+    <td>Rydberg 3<em>d</em></td>
+    <td>0.005</td>
+    <td>0.071</td>
+    <td>Large distortion allowed</td>
+  </tr>
+  <tr>
+    <td>Empty Rydberg</td>
+    <td>0.0001</td>
+    <td>0.010</td>
+    <td>Freely deformed</td>
+  </tr>
+</table>
+
+<h3>2.2 Symmetry-Averaged Weights</h3>
+
+<p>
+  To preserve rotational invariance, occupancy weights are
+  <strong>averaged over the $(2l+1)$ magnetic quantum numbers</strong>
+  for each (atom, angular momentum, shell rank) group:
+</p>
+
+<div class="math-block">
+  $$\bar{w}(A,\,l,\,r) = \frac{1}{2l+1}
+  \sum_{m=-l}^{l} w_{A,l,m,r}$$
+</div>
+
+<p>
+  So for a <em>p</em>-shell ($l = 1$), the three $p_x$,
+  $p_y$, $p_z$ components all get the same weight,
+  even if one is more populated than the others. This ensures the NAOs transform
+  correctly under rotation.
+</p>
+
+<h3>2.3 Proof of Orthogonality</h3>
+
+<details>
+  <summary>Click to expand: why $\mathbf{O}_w^\top \mathbf{S}\, \mathbf{O}_w = \mathbf{I}$</summary>
+  <div class="derivation-box" style="margin-top: 0.6rem;">
+    <div class="box-title">Derivation</div>
+    <p>Let $\mathbf{M} = \mathbf{W}\mathbf{S}\mathbf{W}$. Then $\mathbf{O}_w = \mathbf{W}\,\mathbf{M}^{-1/2}$.</p>
+    <div class="math-block">
+      $$\mathbf{O}_w^\top \mathbf{S}\, \mathbf{O}_w
+      = (\mathbf{W}\,\mathbf{M}^{-1/2})^\top\, \mathbf{S}\, (\mathbf{W}\,\mathbf{M}^{-1/2})$$
+    </div>
+    <p>Since $\mathbf{W}$ and $\mathbf{M}^{-1/2}$ are both symmetric:</p>
+    <div class="math-block">
+      $$= \mathbf{M}^{-1/2}\, \mathbf{W}\mathbf{S}\mathbf{W}\, \mathbf{M}^{-1/2}
+      = \mathbf{M}^{-1/2}\, \mathbf{M}\, \mathbf{M}^{-1/2}
+      = \mathbf{I} \;\;\checkmark$$
+    </div>
+    <p>
+      The key insight: the $\mathbf{WSW}$ product appears both in the
+      transformation and in the orthogonality check, so it cancels perfectly.
+    </p>
+  </div>
+</details>
+
+<h3>2.4 Limiting Cases</h3>
+
+<div class="concept-box">
+  <div class="box-title">Two Extremes</div>
+  <ul>
+    <li>
+      <span class="hl-blue">$\mathbf{W} = \mathbf{I}$</span> (all weights equal):
+      $\mathbf{O}_w = \mathbf{S}^{-1/2}$ &mdash; recovers standard L&ouml;wdin
+    </li>
+    <li>
+      <span class="hl-blue">$w_i \gg w_j$</span>
+      (one orbital dominates):
+      orbital $i$ stays nearly unchanged, orbital $j$ is orthogonalised
+      <em>away from it</em> &mdash; approaches Schmidt orthogonalisation
+    </li>
+  </ul>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 3. WORKED EXAMPLE: H2 (MINIMAL) -->
+<!-- ============================================================ -->
+<h2>3. Worked Example: H$_2$ (Minimal Basis)</h2>
+
+<p>
+  The simplest possible case: two hydrogen atoms, each with one 1<em>s</em> orbital.
+  We use this to build intuition before scaling up.
+</p>
+
+<h3>3.1 Setup</h3>
+
+<p>
+  Two H atoms at the equilibrium bond length (0.74 &Aring;).
+  Each contributes one 1<em>s</em> function. The overlap is:
+</p>
+
+<div class="math-block">
+  $$\mathbf{S} = \begin{pmatrix} 1.000 & 0.753 \\ 0.753 & 1.000 \end{pmatrix}$$
+</div>
+
+<p>
+  After intra-atomic diagonalisation (trivial for 1 AO per atom),
+  both pre-NAOs have occupancy $n = 1.000$
+  (one electron per H in the neutral molecule).
+</p>
+
+<h3>3.2 L&ouml;wdin ($\mathbf{W} = \mathbf{I}$)</h3>
+
+<div class="derivation-box">
+  <div class="box-title">Calculation</div>
+  <p>Eigendecompose $\mathbf{S}$: eigenvalues $\lambda_1 = 1.753$, $\lambda_2 = 0.247$.</p>
+  <div class="math-block">
+    $$\mathbf{S}^{-1/2} = \begin{pmatrix} 1.055 & -0.694 \\ -0.694 & 1.055 \end{pmatrix}$$
+  </div>
+  <p>
+    Each orthogonalised orbital is $1.055 \times$ its own AO minus $0.694 \times$ the
+    neighbour's AO. Both distorted equally.
+  </p>
+</div>
+
+<h3>3.3 Schmidt</h3>
+
+<p>
+  With Schmidt, we must choose which H atom goes first. Let's pick H$_A$:
+</p>
+
+<div class="derivation-box">
+  <div class="box-title">Calculation</div>
+  <p><strong>Step 1.</strong> Keep $|\phi_A\rangle$ (already normalised since $S_{AA} = 1$):</p>
+  <div class="math-block">
+    $$|\phi_A'\rangle = |\phi_A\rangle$$
+  </div>
+
+  <p><strong>Step 2.</strong> Remove H$_B$'s overlap with H$_A$:</p>
+  <div class="math-block">
+    $$|\phi_B'\rangle = |\phi_B\rangle
+    - \langle\phi_A'|\phi_B\rangle\,|\phi_A'\rangle
+    = |\phi_B\rangle - 0.753\,|\phi_A\rangle$$
+  </div>
+
+  <p>Normalise: $\langle\phi_B'|\phi_B'\rangle = 1 + 0.753^2 - 2(0.753)(0.753) = 0.433$, so:</p>
+  <div class="math-block">
+    $$|\phi_B'\rangle = \frac{|\phi_B\rangle - 0.753\,|\phi_A\rangle}{0.658}$$
+  </div>
+
+  <p>In matrix form:</p>
+  <div class="math-block">
+    $$\mathbf{T}_\text{Schmidt} = \begin{pmatrix} 1.000 & -1.144 \\ 0.000 & 1.519 \end{pmatrix}$$
+  </div>
+  <p>
+    H$_A$'s orbital is <span class="hl-green">completely untouched</span>
+    (column 1 = pure $\phi_A$). H$_B$'s orbital is
+    <span class="hl-red">heavily distorted</span>&mdash;it's $1.519\times$ its own
+    AO minus $1.144\times$ H$_A$'s AO.
+  </p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">The Asymmetry Problem</div>
+  <p>
+    If we had chosen H$_B$ first instead, H$_B$ would be untouched
+    and H$_A$ would be distorted. For H$_2$, the two atoms are
+    equivalent&mdash;there is no physical reason to privilege one over the other.
+    Schmidt introduces a <strong>false asymmetry</strong> that depends on an
+    arbitrary choice.
+  </p>
+  <p>
+    Compare: L&ouml;wdin distorts both equally ($-0.694$ each). OWSO also
+    distorts both equally here (same weights). Schmidt distorts one not at all and
+    the other maximally. This is why Schmidt is only used <em>between</em> tiers
+    (where the hierarchy is physical, not arbitrary).
+  </p>
+</div>
+
+<h3>3.4 OWSO (Equal Weights)</h3>
+
+<p>
+  Since both H atoms have the same occupancy (1.000), the weights are
+  $w_1 = w_2 = 1.000$.
+  Therefore $\mathbf{W} = \mathbf{I}$, and OWSO reduces to L&ouml;wdin.
+  <em>The two methods are identical for equivalent atoms.</em>
+</p>
+
+<h3>3.5 Comparison: All Three Methods for H$_2$</h3>
+
+<table>
+  <tr>
+    <th>Method</th>
+    <th>H$_A$ distortion</th>
+    <th>H$_B$ distortion</th>
+    <th>Symmetric?</th>
+  </tr>
+  <tr>
+    <td>L&ouml;wdin</td>
+    <td>$-0.694 \times \phi_B$</td>
+    <td>$-0.694 \times \phi_A$</td>
+    <td class="hl-green">Yes</td>
+  </tr>
+  <tr>
+    <td>Schmidt (A first)</td>
+    <td>0 (untouched)</td>
+    <td>$-1.144 \times \phi_A$</td>
+    <td class="hl-red">No</td>
+  </tr>
+  <tr>
+    <td>Schmidt (B first)</td>
+    <td>$-1.144 \times \phi_B$</td>
+    <td>0 (untouched)</td>
+    <td class="hl-red">No</td>
+  </tr>
+  <tr>
+    <td>OWSO (equal weights)</td>
+    <td>$-0.694 \times \phi_B$</td>
+    <td>$-0.694 \times \phi_A$</td>
+    <td class="hl-green">Yes (= L&ouml;wdin)</td>
+  </tr>
+</table>
+
+<div class="concept-box">
+  <div class="box-title">Key Insight</div>
+  For H$_2$ with equal occupancies, L&ouml;wdin and OWSO are identical
+  and both treat the atoms fairly. Schmidt breaks this symmetry. The three methods
+  only converge in the trivial case of zero overlap.
+  OWSO differs from L&ouml;wdin when occupancies are <em>unequal</em>&mdash;the
+  next examples show this.
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 4. WORKED EXAMPLE: H2O -->
+<!-- ============================================================ -->
+<h2>4. Worked Example: H$_2$O</h2>
+
+<p>
+  Water has three atoms (O, H, H) and a mix of core and valence
+  character on oxygen. This is where OWSO begins to matter.
+</p>
+
+<h3>4.1 Pre-NAO Occupancies (B3PW91/cc-pVTZ)</h3>
+
+<table>
+  <tr>
+    <th>Atom</th>
+    <th>Orbital</th>
+    <th>$l$</th>
+    <th>Occupancy</th>
+    <th>Weight ($w = \sqrt{n}$)</th>
+    <th>Type</th>
+  </tr>
+  <tr>
+    <td>O</td><td>1<em>s</em></td><td>0</td>
+    <td>1.9993</td><td>1.414</td><td>Core</td>
+  </tr>
+  <tr>
+    <td>O</td><td>2<em>s</em></td><td>0</td>
+    <td>1.7364</td><td>1.318</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>O</td><td>$2p_x$</td><td>1</td>
+    <td>1.8320</td><td rowspan="3">1.291*</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>O</td><td>$2p_y$</td><td>1</td>
+    <td>1.4442</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>O</td><td>$2p_z$</td><td>1</td>
+    <td>1.7247</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>H$_1$</td><td>1<em>s</em></td><td>0</td>
+    <td>0.6317</td><td>0.795</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>H$_2$</td><td>1<em>s</em></td><td>0</td>
+    <td>0.6317</td><td>0.795</td><td>Valence</td>
+  </tr>
+</table>
+
+<p style="font-size:0.88rem; color:var(--text-muted);">
+  *Symmetry-averaged: $\bar{w} = (\sqrt{1.832} + \sqrt{1.444}
+  + \sqrt{1.725}) \,/\, 3 = 1.291$. All three 2<em>p</em> orbitals use the
+  same averaged weight.
+</p>
+
+<h3>4.2 Schmidt Projection: Core &rarr; Valence (Step 2)</h3>
+
+<p>
+  After Step 1 (OWSO of core), the O&nbsp;1<em>s</em> NAO is orthogonal and frozen.
+  But the valence pre-NAOs (O&nbsp;2<em>s</em>, O&nbsp;2<em>p</em>, H&nbsp;1<em>s</em>)
+  still overlap with it. Step 2 uses Schmidt projection to remove this overlap
+  <em>without touching the core</em>:
+</p>
+
+<div class="derivation-box">
+  <div class="box-title">Schmidt Projection of Valence out of Core</div>
+  <p>For each valence pre-NAO $|v_i\rangle$:</p>
+  <div class="math-block">
+    $$|v_i'\rangle = |v_i\rangle
+    - \sum_{c}
+    \langle c|v_i\rangle\,|c\rangle$$
+  </div>
+  <p>
+    where the sum runs over all core NAOs $|c\rangle$ (here, just O&nbsp;1<em>s</em>).
+  </p>
+  <p>
+    For H$_2$O, the O&nbsp;2<em>s</em> pre-NAO has significant overlap
+    with O&nbsp;1<em>s</em> (~0.2). Schmidt removes this: the projected
+    O&nbsp;2<em>s</em> becomes a "core-free" 2<em>s</em> with a node at the
+    nucleus. The H&nbsp;1<em>s</em> pre-NAOs have near-zero overlap with
+    O&nbsp;1<em>s</em> (they're on different atoms), so they pass through nearly
+    unchanged.
+  </p>
+</div>
+
+<div class="concept-box">
+  <div class="box-title">Why Schmidt is Correct Here</div>
+  <p>
+    The hierarchy is <em>physical</em>, not arbitrary. Core electrons ($n \approx 2.000$)
+    are more tightly bound and more localised than valence electrons ($n \approx 0.6$&ndash;$1.8$).
+    There is no ambiguity about which tier should be privileged: core goes first,
+    valence adjusts. This is exactly the situation where Schmidt excels.
+  </p>
+  <p>
+    The same logic applies at Step 4: Rydberg pre-NAOs are Schmidt-projected
+    orthogonal to the core+valence space. The Rydbergs ($n \approx 0.001$) absorb
+    all the distortion; core and valence are untouched.
+  </p>
+</div>
+
+<h3>4.3 The OWSO in Action (Valence Tier, Step 3)</h3>
+
+<p>
+  After Schmidt projection, the valence pre-NAOs are core-free but still
+  overlap <em>with each other</em>. Now OWSO orthogonalises them
+  within the valence tier. The relevant
+  orbitals are O&nbsp;2<em>s</em>, O&nbsp;2<em>p</em> &times; 3, H$_1$&nbsp;1<em>s</em>,
+  H$_2$&nbsp;1<em>s</em>: a $6\times 6$ problem.
+</p>
+
+<div class="concept-box">
+  <div class="box-title">What OWSO Does Here</div>
+  <ul>
+    <li>Oxygen's 2<em>s</em> ($w = 1.318$) and 2<em>p</em> ($w = 1.291$) are
+        <span class="hl-blue">strongly protected</span>&mdash;they keep
+        their atomic shape</li>
+    <li>Hydrogen 1<em>s</em> ($w = 0.795$) is
+        <span class="hl-yellow">moderately distorted</span>&mdash;pushed
+        away from O's orbitals to achieve orthogonality</li>
+    <li>Any Rydberg orbitals ($w \approx 0.01$&ndash;$0.07$) would be
+        <span class="hl-red">freely deformed</span></li>
+  </ul>
+  <p>
+    The result: O's valence NAOs look like textbook 2<em>s</em> and
+    2<em>p</em> orbitals. H's 1<em>s</em> NAOs are slightly contracted
+    and tilted away from O. <em>This is chemically correct</em>&mdash;the
+    bonding electrons are mostly "on" oxygen, and the NAOs reflect this.
+  </p>
+</div>
+
+<h3>4.4 Comparison: L&ouml;wdin vs OWSO for H$_2$O</h3>
+
+<div class="figure">
+  <img src="figures/fig2_lowdin_vs_owso.png" alt="Lowdin vs OWSO for H2O">
+  <div class="figure-caption">
+    Figure 1. L&ouml;wdin treats all orbitals equally (left). OWSO protects
+    heavily-occupied oxygen orbitals and lets hydrogen absorb the distortion (right).
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 5. WORKED EXAMPLE: O2 -->
+<!-- ============================================================ -->
+<h2>5. Worked Example: O$_2$ (Triplet)</h2>
+
+<p>
+  Molecular oxygen is a triplet with two unpaired electrons.
+  This makes it a spin-resolved OWSO example relevant to HERMES,
+  which computes separate $\alpha$ and $\beta$ NAOs.
+</p>
+
+<h3>5.1 Spin-Resolved Pre-NAO Occupancies</h3>
+
+<p>
+  O$_2$ has 16 electrons: $9\alpha + 7\beta$. Each oxygen contributes
+  8 electrons total. In the spin-resolved picture:
+</p>
+
+<table>
+  <tr>
+    <th>Orbital</th>
+    <th colspan="2">O$_A$</th>
+    <th colspan="2">O$_B$</th>
+  </tr>
+  <tr>
+    <th></th><th>$\alpha$</th><th>$\beta$</th><th>$\alpha$</th><th>$\beta$</th>
+  </tr>
+  <tr>
+    <td>1<em>s</em></td>
+    <td>1.000</td><td>1.000</td><td>1.000</td><td>1.000</td>
+  </tr>
+  <tr>
+    <td>2<em>s</em></td>
+    <td>0.960</td><td>0.946</td><td>0.960</td><td>0.946</td>
+  </tr>
+  <tr>
+    <td>$2p_z$ ($\sigma$)</td>
+    <td>0.830</td><td>0.730</td><td>0.830</td><td>0.730</td>
+  </tr>
+  <tr>
+    <td>$2p_x$ ($\pi$)</td>
+    <td>0.920</td><td>0.500</td><td>0.920</td><td>0.500</td>
+  </tr>
+  <tr>
+    <td>$2p_y$ ($\pi^*$)</td>
+    <td>0.920</td><td>0.500</td><td>0.920</td><td>0.500</td>
+  </tr>
+</table>
+<p style="font-size:0.88rem; color:var(--text-muted);">
+  Approximate UB3PW91/cc-pVTZ values. The $\beta$ $\pi^*$ orbitals are half-occupied
+  because the two unpaired electrons are $\alpha$.
+</p>
+
+<h3>5.2 Why Spin Resolution Matters for OWSO</h3>
+
+<div class="concept-box">
+  <div class="box-title">Spin-Dependent Weights</div>
+  <p>
+    In the $\alpha$ manifold, the 2<em>p</em> occupancies are all ~0.9,
+    giving uniform weights and near-L&ouml;wdin behaviour.
+  </p>
+  <p>
+    In the $\beta$ manifold, the $\pi/\pi^*$ occupancies (0.5) are
+    significantly lower. The OWSO weights are smaller, so these $\beta$
+    orbitals are more easily distorted during orthogonalisation.
+  </p>
+  <p>
+    <strong>This asymmetry propagates into $G_{rs}$</strong>: the
+    $\beta$-channel NAOs carry different inter-atomic character than the
+    $\alpha$-channel NAOs, even though both start from the same geometry.
+    This is why HERMES can resolve spin-dependent electron transfer pathways.
+  </p>
+</div>
+
+<h3>5.3 Symmetry Averaging in O$_2$</h3>
+
+<p>
+  For each oxygen atom's 2<em>p</em> shell, the three $m_l$
+  components have different occupancies (especially in $\beta$). But the
+  symmetry-averaged weight ensures rotational invariance:
+</p>
+
+<div class="math-block">
+  $$\bar{w}(\beta,\, \text{O}_A,\, l{=}1) = \frac{\sqrt{0.730} + \sqrt{0.500} + \sqrt{0.500}}{3}
+  = \frac{0.854 + 0.707 + 0.707}{3} = 0.756$$
+</div>
+
+<p>
+  All three $\beta$ 2<em>p</em> functions get weight 0.756, despite their
+  different occupancies. This is essential&mdash;otherwise the NAOs would
+  depend on the choice of coordinate axes.
+</p>
+
+
+<!-- ============================================================ -->
+<!-- 6. THE THREE-TIER PIPELINE -->
+<!-- ============================================================ -->
+<h2>6. OWSO in the NAO Pipeline</h2>
+
+<p>
+  OWSO is not applied once to the entire basis. It is applied
+  <strong>three times</strong> in a tiered procedure that respects the
+  natural hierarchy of atomic orbitals:
+</p>
+
+<div class="figure">
+  <img src="figures/fig3_nao_pipeline.png" alt="Three-tier NAO pipeline">
+  <div class="figure-caption">
+    Figure 2. The three-tier NAO pipeline. OWSO is applied separately within each
+    tier after Schmidt projection removes overlap with higher tiers.
+  </div>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Why Tiers Matter</div>
+  If OWSO were applied to the entire basis at once, core and valence orbitals
+  would compete. A core 1<em>s</em> with weight 1.41 and a valence 2<em>p</em>
+  with weight 1.29 would interfere, distorting both slightly. By orthogonalising
+  core first, then projecting it out, the valence OWSO operates in a subspace
+  that is already core-free. Each tier gets the cleanest possible treatment.
+</div>
+
+<h3>6.1 Step 5: Rydberg Rediagonalisation</h3>
+
+<p>
+  After the Schmidt projection in Step 4 removes core+valence overlap from Rydberg
+  functions, the projected Rydbergs are no longer in natural occupancy order. Step 5
+  rediagonalises the density matrix within each (atom, $l$, $m$) Rydberg
+  sub-block to restore occupancy ordering before the heavy/light split.
+</p>
+
+<div class="concept-box">
+  <div class="box-title">Why This Matters</div>
+  Without Step 5, the OWSO in Steps 6&ndash;8 would use wrong weights.
+  A Rydberg function that <em>should</em> be heavily occupied (and thus protected)
+  could be treated as a light orbital and freely deformed. The error propagates
+  back through the orthogonalisation chain.
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 7. FULL NUMERICAL EXAMPLE: NO -->
+<!-- ============================================================ -->
+<h2>7. Full Numerical Example: NO</h2>
+
+<p>
+  Nitric oxide (NO) is a doublet radical with 15 electrons and an asymmetric
+  N&ndash;O bond (1.154 &Aring;). Oxygen is more electronegative, so it carries
+  more electron density. This makes every matrix in the OWSO visibly asymmetric.
+  We walk through the entire calculation, matrix by matrix.
+</p>
+
+<h3>7.1 Pre-NAO Occupancies</h3>
+
+<p>
+  After intra-atomic diagonalisation of the density matrix (Step 0), each atomic
+  block yields pre-NAO occupancies. Here are the minimal-valence orbitals:
+</p>
+
+<table>
+  <tr>
+    <th>Atom</th><th>Orbital</th><th>$l$</th>
+    <th>Occupancy $n$</th><th>Weight $w = \sqrt{n}$</th><th>Tier</th>
+  </tr>
+  <tr>
+    <td>N</td><td>1<em>s</em></td><td>0</td>
+    <td>1.9994</td><td>1.4140</td><td>Core</td>
+  </tr>
+  <tr>
+    <td>O</td><td>1<em>s</em></td><td>0</td>
+    <td>1.9998</td><td>1.4141</td><td>Core</td>
+  </tr>
+  <tr>
+    <td>N</td><td>2<em>s</em></td><td>0</td>
+    <td>1.5482</td><td>1.2443</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>O</td><td>2<em>s</em></td><td>0</td>
+    <td>1.7261</td><td>1.3138</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>N</td><td>$2p_z$ ($\sigma$)</td><td>1</td>
+    <td>1.0534</td><td rowspan="3">0.9553*</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>N</td><td>$2p_x$ ($\pi$)</td><td>1</td>
+    <td>0.8461</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>N</td><td>$2p_y$ ($\pi$)</td><td>1</td>
+    <td>0.8461</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>O</td><td>$2p_z$ ($\sigma$)</td><td>1</td>
+    <td>1.4523</td><td rowspan="3">1.1019*</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>O</td><td>$2p_x$ ($\pi$)</td><td>1</td>
+    <td>1.1032</td><td>Valence</td>
+  </tr>
+  <tr>
+    <td>O</td><td>$2p_y$ ($\pi$)</td><td>1</td>
+    <td>1.1032</td><td>Valence</td>
+  </tr>
+</table>
+
+<p style="font-size:0.88rem; color:var(--text-muted);">
+  *Symmetry-averaged over $m_l$:
+  $\bar{w}_\text{N,2p} = (\sqrt{1.053} + \sqrt{0.846} + \sqrt{0.846})/3 = 0.9553$;&ensp;
+  $\bar{w}_\text{O,2p} = (\sqrt{1.452} + \sqrt{1.103} + \sqrt{1.103})/3 = 1.1019$.
+</p>
+
+<div class="concept-box">
+  <div class="box-title">Asymmetry</div>
+  Oxygen has higher occupancies on every orbital. Its OWSO weights are larger,
+  so its orbitals will be <em>protected</em> during orthogonalisation. Nitrogen's
+  orbitals will absorb more distortion. The weight ratio for the 2<em>p</em> shell is
+  $\bar{w}_\text{O}/\bar{w}_\text{N} = 1.1019/0.9553 = 1.153$.
+</div>
+
+
+<h3>7.2 Step 1: Core OWSO (N 1<em>s</em>, O 1<em>s</em>)</h3>
+
+<p>
+  The two core 1<em>s</em> pre-NAOs overlap slightly ($S_{12} = 0.062$) at 1.154 &Aring;.
+  Since both occupancies are $\approx 2.000$, the weights are nearly identical
+  ($w_\text{N} = 1.4140$, $w_\text{O} = 1.4141$) and OWSO reduces to near-L&ouml;wdin:
+</p>
+
+<div class="derivation-box">
+  <div class="box-title">Core OWSO (quick)</div>
+  <div class="math-block">
+    $$\mathbf{S}_\text{core} = \begin{pmatrix} 1.000 & 0.062 \\ 0.062 & 1.000 \end{pmatrix}
+    \quad
+    \mathbf{W}_\text{core} = \begin{pmatrix} 1.414 & 0 \\ 0 & 1.414 \end{pmatrix}$$
+  </div>
+  <div class="math-block">
+    $$\mathbf{O}_w^\text{core} = \begin{pmatrix} 1.0015 & -0.0311 \\ -0.0311 & 1.0015 \end{pmatrix}
+    \approx \mathbf{S}^{-1/2}_\text{core}$$
+  </div>
+  <p>
+    Both orbitals get $-0.031$ mixing from the neighbour&mdash;symmetric, tiny.
+    The core NAOs are essentially perfect atomic 1<em>s</em> orbitals.
+    <em>This step is boring by design.</em>
+  </p>
+</div>
+
+
+<h3>7.3 Step 2: Schmidt Projection of Valence out of Core</h3>
+
+<p>
+  The valence pre-NAOs (N 2<em>s</em>, O 2<em>s</em>, N 2<em>p</em>, O 2<em>p</em>)
+  are Schmidt-projected to remove their overlap with the frozen core NAOs. This mostly
+  affects the 2<em>s</em> orbitals (which overlap with 1<em>s</em> on the same atom).
+  After projection, valence orbitals are core-free.
+</p>
+
+
+<h3>7.4 Step 3: Valence OWSO &mdash; the $2p_z$ ($\sigma$) Block</h3>
+
+<p>
+  This is the interesting case. The N $2p_z$ and O $2p_z$ orbitals point along the
+  bond axis with substantial overlap ($S_{12} = 0.472$) and very different occupancies
+  ($n_\text{N} = 1.053$ vs $n_\text{O} = 1.452$). We walk through every matrix.
+</p>
+
+<h4>Step A: Assemble $\mathbf{W}$ and $\mathbf{S}$</h4>
+
+<div class="math-block">
+  $$\mathbf{W} = \begin{pmatrix} 0.9553 & 0 \\ 0 & 1.1019 \end{pmatrix}
+  \qquad
+  \mathbf{S} = \begin{pmatrix} 1.000 & 0.472 \\ 0.472 & 1.000 \end{pmatrix}$$
+</div>
+
+<p>
+  $\mathbf{W}$ uses the symmetry-averaged 2<em>p</em> weights (not the individual
+  $2p_z$ occupancies). Oxygen's weight is 15% larger than nitrogen's.
+</p>
+
+<h4>Step B: Form $\mathbf{WSW}$</h4>
+
+<div class="math-block">
+  $$\mathbf{WSW} = \mathbf{W}\,\mathbf{S}\,\mathbf{W} =
+  \begin{pmatrix} 0.9553 & 0 \\ 0 & 1.1019 \end{pmatrix}
+  \begin{pmatrix} 1.000 & 0.472 \\ 0.472 & 1.000 \end{pmatrix}
+  \begin{pmatrix} 0.9553 & 0 \\ 0 & 1.1019 \end{pmatrix}
+  = \begin{pmatrix} 0.913 & 0.497 \\ 0.497 & 1.214 \end{pmatrix}$$
+</div>
+
+<p>
+  Note: the diagonal is no longer $(1, 1)$. The (N,N) entry is
+  $w_\text{N}^2 = 0.913$, the (O,O) entry is $w_\text{O}^2 = 1.214$.
+  The asymmetry is already built in.
+</p>
+
+<h4>Step C: Eigendecompose and form $(\mathbf{WSW})^{-1/2}$</h4>
+
+<div class="math-block">
+  $$\text{Eigenvalues of } \mathbf{WSW}: \quad \lambda_1 = 0.544, \quad \lambda_2 = 1.583$$
+</div>
+
+<div class="math-block">
+  $$(\mathbf{WSW})^{-1/2} = \mathbf{U}\begin{pmatrix} 1/\sqrt{0.544} & 0 \\ 0 & 1/\sqrt{1.583} \end{pmatrix}\mathbf{U}^\top
+  = \begin{pmatrix} 1.157 & -0.268 \\ -0.268 & 0.994 \end{pmatrix}$$
+</div>
+
+<p>
+  The (N,N) entry (1.157) is larger than (O,O) (0.994): the inverse square root
+  amplifies the smaller eigenvalue direction, which corresponds to the nitrogen side.
+</p>
+
+<h4>Step D: Multiply to get $\mathbf{O}_w = \mathbf{W}\,(\mathbf{WSW})^{-1/2}$</h4>
+
+<div class="math-block">
+  $$\mathbf{O}_w = \begin{pmatrix} 0.9553 & 0 \\ 0 & 1.1019 \end{pmatrix}
+  \begin{pmatrix} 1.157 & -0.268 \\ -0.268 & 0.994 \end{pmatrix}
+  = \begin{pmatrix} 1.105 & -0.256 \\ -0.295 & 1.095 \end{pmatrix}$$
+</div>
+
+<div class="figure">
+  <img src="figures/fig5_no_matrices.png" alt="OWSO matrix chain for NO 2pz">
+  <div class="figure-caption">
+    Figure 3. The OWSO matrix chain for NO $2p_z$: $\mathbf{W} \to \mathbf{S} \to \mathbf{WSW} \to (\mathbf{WSW})^{-1/2} \to \mathbf{O}_w$.
+    Note the asymmetry building from left to right.
+  </div>
+</div>
+
+<h4>Step E: Verify orthogonality</h4>
+
+<div class="math-block">
+  $$\mathbf{O}_w^\top \mathbf{S}\, \mathbf{O}_w =
+  \begin{pmatrix} 1.000 & 0.000 \\ 0.000 & 1.000 \end{pmatrix} \;\;\checkmark$$
+</div>
+
+<h4>Step F: Read the result</h4>
+
+<p>
+  The columns of $\mathbf{O}_w$ tell us how each NAO is built from pre-NAOs:
+</p>
+
+<table>
+  <tr>
+    <th>NAO</th>
+    <th>Own pre-NAO coefficient</th>
+    <th>Neighbour mixing</th>
+    <th>Interpretation</th>
+  </tr>
+  <tr>
+    <td>N $2p_z$ NAO</td>
+    <td>$+1.105$</td>
+    <td>$-0.295$ from O</td>
+    <td class="hl-yellow">More distorted (lower $w$)</td>
+  </tr>
+  <tr>
+    <td>O $2p_z$ NAO</td>
+    <td>$+1.095$</td>
+    <td>$-0.256$ from N</td>
+    <td class="hl-green">Less distorted (higher $w$)</td>
+  </tr>
+</table>
+
+<div class="key-box">
+  <div class="box-title">The Numbers Tell the Story</div>
+  <p>
+    Nitrogen's NAO absorbs $|-0.295|$ mixing from oxygen.
+    Oxygen's NAO absorbs only $|-0.256|$ mixing from nitrogen.
+    The ratio $0.295 / 0.256 = 1.153$&mdash;exactly the weight ratio
+    $\bar{w}_\text{O}/\bar{w}_\text{N} = 1.153$.
+  </p>
+  <p>
+    <strong>This is the OWSO in one sentence:</strong> the distortion ratio
+    between two orbitals equals their inverse weight ratio. Higher occupancy
+    &rarr; higher weight &rarr; less distortion. Quantitatively. Exactly.
+  </p>
+</div>
+
+
+<h3>7.5 Comparison: All Three Methods on the Same Problem</h3>
+
+<table>
+  <tr>
+    <th>Method</th>
+    <th>$|\text{O mixing into N}|$</th>
+    <th>$|\text{N mixing into O}|$</th>
+    <th>Ratio</th>
+    <th>Character</th>
+  </tr>
+  <tr>
+    <td>L&ouml;wdin</td>
+    <td>0.276</td>
+    <td>0.276</td>
+    <td>1.000</td>
+    <td>Democratic (ignores occupancy)</td>
+  </tr>
+  <tr>
+    <td><strong>OWSO</strong></td>
+    <td><strong>0.295</strong></td>
+    <td><strong>0.256</strong></td>
+    <td><strong>1.153</strong></td>
+    <td><strong>O protected, N absorbs more</strong></td>
+  </tr>
+  <tr>
+    <td>Schmidt (N first)</td>
+    <td>0</td>
+    <td>0.535</td>
+    <td>$\infty$</td>
+    <td>N untouched, O heavily distorted</td>
+  </tr>
+  <tr>
+    <td>Schmidt (O first)</td>
+    <td>0.535</td>
+    <td>0</td>
+    <td>0</td>
+    <td>O untouched, N heavily distorted</td>
+  </tr>
+</table>
+
+<div class="figure">
+  <img src="figures/fig4_no_comparison.png" alt="NO 2pz distortion comparison">
+  <div class="figure-caption">
+    Figure 4. Off-diagonal mixing coefficients for NO $2p_z$ ($\sigma$) across all
+    four methods. OWSO (second pair) shows the characteristic asymmetry:
+    oxygen is protected (green bar shorter than blue).
+  </div>
+</div>
+
+<div class="concept-box">
+  <div class="box-title">Where OWSO Sits</div>
+  <p>
+    L&ouml;wdin is the democratic extreme (equal distortion).
+    Schmidt is the dictatorial extreme (one untouched, one maximally distorted).
+    OWSO sits between them, <em>continuously tuned by occupancy</em>.
+    When occupancies are equal, OWSO = L&ouml;wdin.
+    When one occupancy dominates, OWSO &rarr; Schmidt.
+    For NO, the 15% weight asymmetry produces a 15% distortion asymmetry.
+  </p>
+</div>
+
+
+<h3>7.6 The 2<em>s</em> Valence Block</h3>
+
+<p>
+  The 2<em>s</em> block has higher overlap ($S_{12} = 0.584$) and a smaller
+  occupancy gap ($n_\text{N} = 1.548$ vs $n_\text{O} = 1.726$, weight ratio 1.056):
+</p>
+
+<div class="math-block">
+  $$\mathbf{O}_w^{2s} =
+  \begin{pmatrix} 1.175 & -0.367 \\ -0.388 & 1.169 \end{pmatrix}
+  \qquad \text{vs. L\"owdin: }
+  \begin{pmatrix} 1.172 & -0.378 \\ -0.378 & 1.172 \end{pmatrix}$$
+</div>
+
+<p>
+  The 2<em>s</em> occupancies are closer together, so the OWSO asymmetry is smaller:
+  the off-diagonal ratio is $0.388/0.367 = 1.056$, matching the weight ratio exactly.
+  Even a 6% occupancy-driven weight difference produces a measurable tilt.
+</p>
+
+
+<!-- ============================================================ -->
+<!-- 8. OWSO AND HERMES G_rs -->
+<!-- ============================================================ -->
+<h2>8. Connection to HERMES</h2>
+
+<p>
+  The NAOs produced by this OWSO pipeline are the foundation of HERMES.
+  Here is exactly how they feed into the Green's function coupling
+  $G_{rs}$:
+</p>
+
+<ol>
+  <li>
+    <span class="step-badge">NAO</span>
+    The density matrix $\mathbf{P}$ (from the SCF calculation) is transformed
+    to the NAO basis using the OWSO pipeline. For open-shell systems,
+    $\mathbf{P}_\alpha + \mathbf{P}_\beta$ builds a common NAO basis; then
+    each spin channel is transformed separately.
+  </li>
+  <li>
+    <span class="step-badge">MO</span>
+    Molecular orbitals (eigenvectors of the Fock matrix) are re-expressed in
+    the NAO basis. Each MO $k$ has energy $\varepsilon_k$.
+  </li>
+  <li>
+    <span class="step-badge">$G_{rs}$</span>
+    The Green's function coupling between atoms $r$ and $s$ sums
+    over MOs:
+    <div class="math-block">
+      $$G_{rs} = \sum_{k}
+      \frac{C_{r,k}\, C_{s,k}}{\varepsilon_k - E_F}$$
+    </div>
+    where $C_{r,k}$ and $C_{s,k}$ are NAO coefficients of MO $k$
+    on atoms $r$ and $s$.
+  </li>
+</ol>
+
+<div class="concept-box">
+  <div class="box-title">Why NAO Quality Matters</div>
+  <p>
+    If the NAOs are poorly orthogonalised (e.g., L&ouml;wdin in a large basis),
+    the $C_{r,k}$ coefficients become unreliable&mdash;density that
+    belongs to atom $r$ leaks into atom $s$'s NAOs. This
+    corrupts $G_{rs}$.
+  </p>
+  <p>
+    OWSO produces NAOs where each orbital genuinely belongs to its atom.
+    The MO coefficients $C_{r,k}$ then faithfully represent how much
+    of MO $k$'s amplitude sits on atom $r$. This is what makes
+    HERMES's atom-to-atom coupling physically meaningful.
+  </p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 9. COMMON PITFALLS -->
+<!-- ============================================================ -->
+<h2>9. Common Pitfalls</h2>
+
+<div class="warning-box">
+  <div class="box-title">Pitfall 1: Wrong Formula</div>
+  <p>
+    The OWSO is $\mathbf{O}_w = \mathbf{W}(\mathbf{WSW})^{-1/2}$,
+    <strong>NOT</strong> $\mathbf{W}^{1/2}(\mathbf{W}^{1/2}\mathbf{S}\mathbf{W}^{1/2})^{-1/2}$.
+    The latter does not satisfy $\mathbf{O}_w^\top \mathbf{S}\,\mathbf{O}_w = \mathbf{I}$.
+    Several textbooks and papers get this wrong.
+  </p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Pitfall 2: Forgetting Symmetry Averaging</div>
+  <p>
+    If you assign different weights to $p_x$,
+    $p_y$, $p_z$ based on their individual
+    occupancies, the resulting NAOs will change when you rotate the molecule.
+    Always average over $m_l$ first.
+  </p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Pitfall 3: Skipping Step 5 (Rydberg Rediag)</div>
+  <p>
+    After Schmidt projection, Rydberg functions are no longer in occupancy
+    order. If you apply OWSO without rediagonalising first, the heavy/light
+    split uses wrong occupancies. This was a bug in early HERMES implementations
+    that produced ~2% errors in $G_{rs}$ for molecules with significant
+    Rydberg character (e.g., excited states).
+  </p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 10. SUMMARY -->
+<!-- ============================================================ -->
+<h2>10. Summary</h2>
+
+<table>
+  <tr>
+    <th>Method</th>
+    <th>Formula</th>
+    <th>Respects occupancy?</th>
+    <th>Rotationally invariant?</th>
+    <th>Used in</th>
+  </tr>
+  <tr>
+    <td>L&ouml;wdin</td>
+    <td>$\mathbf{S}^{-1/2}$</td>
+    <td class="hl-red">No</td>
+    <td class="hl-green">Yes</td>
+    <td>Low-occ Rydberg tier</td>
+  </tr>
+  <tr>
+    <td>Schmidt</td>
+    <td>$|v'\rangle = |v\rangle - \sum \langle c|v\rangle|c\rangle$</td>
+    <td class="hl-green">Yes (via tier ordering)</td>
+    <td class="hl-yellow">N/A (inter-tier only)</td>
+    <td>Steps 2, 4, 7: inter-tier projection</td>
+  </tr>
+  <tr>
+    <td>OWSO</td>
+    <td>$\mathbf{W}(\mathbf{WSW})^{-1/2}$</td>
+    <td class="hl-green">Yes</td>
+    <td class="hl-green">Yes (with sym-avg)</td>
+    <td>Core, valence, heavy Rydberg tiers</td>
+  </tr>
+</table>
+
+<div class="key-box">
+  <div class="box-title">The Take-Home Message</div>
+  <p>
+    OWSO is the engine that converts overlapping atomic basis functions into
+    physically meaningful, atom-centred, orthogonal orbitals. By weighting the
+    orthogonalisation by occupancy, it preserves the shape of chemically important
+    orbitals (core, bonding) and lets unimportant orbitals (Rydberg, empty) absorb
+    the distortion. This is what makes NAO-based analyses&mdash;NBO, HERMES,
+    $G_{rs}$&mdash;robust and physically meaningful.
+  </p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- REFERENCES -->
+<!-- ============================================================ -->
+<h2>References</h2>
+
+<ol>
+  <li>
+    Reed, A. E.; Weinstock, R. B.; Weinhold, F.
+    "Natural population analysis."
+    <em>J. Chem. Phys.</em> <strong>83</strong>, 735&ndash;746 (1985).
+    &mdash; The original OWSO paper. Appendix A has the full derivation.
+  </li>
+  <li>
+    L&ouml;wdin, P.-O.
+    "On the Non-Orthogonality Problem Connected with the Use of Atomic
+    Wave Functions in the Theory of Molecules and Crystals."
+    <em>J. Chem. Phys.</em> <strong>18</strong>, 365&ndash;375 (1950).
+  </li>
+  <li>
+    Weinhold, F.; Landis, C. R.
+    <em>Discovering Chemistry with Natural Bond Orbitals.</em>
+    Wiley, 2012. &mdash; Chapter 1 covers the NAO algorithm at a textbook level.
+  </li>
+  <li>
+    NBO 7.0 (Glendening, Badenhoop, Reed, Carpenter, Bohmann, Morales, Karafiloglou,
+    Landis, Weinhold), 2018.
+    &mdash; The 3-tier Rydberg update (Jan 2017) is documented in the REVISIONS file.
+  </li>
+</ol>
+
+
+<!-- ============================================================ -->
+<!-- FOOTER -->
+<!-- ============================================================ -->
+<div class="nav-footer">
+  <a href="01_hydrogen_to_overlap.html">&larr; Lesson 1: From the Hydrogen Atom to the Overlap Problem</a>
+  <span style="color:var(--text-muted);">Next: Lesson 3 &mdash; The Green's Function Coupling $G_{rs}$</span>
+</div>
+
+</body>
+</html>

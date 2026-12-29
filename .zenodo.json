@@ -1,0 +1,26 @@
+{
+  "title": "HERMES: Hamiltonian Electronic Route Mapping via Eigenstate Summation",
+  "description": "<p>HERMES computes the zeroth-order Green's function electronic coupling <em>G<sub>rs</sub></em> for electron transfer in the Natural Atomic Orbital basis, reading Gaussian, ORCA, Turbomole and Molcas output through a common internal representation.</p><p>It adds <em>s</em> and <em>d</em> orbital families, an orientation-invariant &sigma;/&pi;/&delta; decomposition via the Wigner D<sup>(2)</sup> matrix, spin-resolved &alpha;/&beta; channels, TD-DFT and GW/Bethe-Salpeter energy substitution, multiconfigurational input through RASSI Dyson orbitals and CASPT2 poles, and a graph-based pathway router.</p>",
+  "upload_type": "software",
+  "license": "MIT",
+  "access_right": "open",
+  "version": "1.0.0",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Brânzanic, Adrian M. V.",
+      "orcid": "0000-0002-4166-0131",
+      "affiliation": "\"Raluca Ripan\" Institute for Research in Chemistry, Babeș-Bolyai University, Cluj-Napoca, Romania"
+    },
+    {
+      "name": "Ryde, Ulf",
+      "orcid": "0000-0001-7653-8489",
+      "affiliation": "Division of Computational Chemistry, Department of Chemistry, Lund University, Lund, Sweden"
+    }
+  ],
+  "keywords": [
+    "electron transfer", "electronic coupling", "Green's function",
+    "natural atomic orbitals", "superexchange", "transition-metal cofactors",
+    "Dyson orbitals", "computational chemistry"
+  ]
+}

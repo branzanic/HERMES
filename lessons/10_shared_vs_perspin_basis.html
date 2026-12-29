@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10: One Basis or Two</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style>
+</head>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Lesson 10</div>
+  <h1>One Basis or Two</h1>
+  <div class="subtitle">Why an $\alpha$/$\beta$ comparison can be a comparison of rulers rather than
+  lengths &#8212; and how a single orbital sitting 0.002&nbsp;e below a threshold reversed a
+  conclusion in the sulfite reductase section</div>
+</div>
+
+<div class="key-box">
+<div class="box-title">The short version</div>
+<p>$G_{rs}$ is computed <em>in the NAO basis</em>. The NAO basis is built by diagonalising a
+density matrix. In an open-shell system there are two densities, so there is a choice: build one
+basis from $\mathbf{P}^\alpha + \mathbf{P}^\beta$, or build two, one from each. Two of our three
+readers take the first road and one takes the second.</p>
+<p>If you build two bases and then subtract $G^\alpha$ from $G^\beta$, part of what you measure is
+the difference between the two bases. On siroheme this left the headline spin-polarisation result
+untouched and <strong>reversed</strong> a different one.</p>
+</div>
+
+<h2>1. Where the basis comes from</h2>
+
+<p>Natural atomic orbitals are not handed down. They are the eigenvectors you get by taking the
+density matrix, splitting it into atomic blocks, and diagonalising each block. The occupancies are
+the eigenvalues. So the sentence &#8220;the coupling on the Fe&#8211;Fe pair&#8221; is short for
+<em>the coupling expressed in the natural atomic orbitals of this molecule</em>, and the phrase
+&#8220;of this molecule&#8221; is doing real work: change the density you diagonalise and you change
+the functions the coupling is expressed in.</p>
+
+<p>For a closed-shell molecule there is nothing to decide. For an open-shell one there are two
+densities and therefore a fork in the road.</p>
+
+<div class="concept-box">
+<div class="box-title">The fork</div>
+<p><strong>Route A &#8212; one basis.</strong> Form $\mathbf{P}^{\text{tot}} = \mathbf{P}^\alpha +
+\mathbf{P}^\beta$, diagonalise once, express both spin channels in the resulting functions. This is
+what the Gaussian and ORCA readers do.</p>
+<p><strong>Route B &#8212; two bases.</strong> Run the whole construction twice, once on
+$\mathbf{P}^\alpha$ and once on $\mathbf{P}^\beta$. Each channel gets functions tailored to its own
+density. This is what the Turbomole reader does.</p>
+</div>
+
+<p>Neither is wrong as a construction. Route B arguably describes each channel better <em>on its
+own terms</em>. The problem is what happens when you put the two numbers side by side.</p>
+
+<h2>2. Why comparing across two bases is not a comparison</h2>
+
+<p>Take a length. Measure it with a ruler, get 30&nbsp;cm. Measure a second length with a second
+ruler whose graduations you defined from that second object, get 32&nbsp;&#8220;cm&#8221;. The
+difference of 2 is not a difference in length. It is a difference in length <em>plus</em> a
+difference in rulers, and nothing in the two numbers tells you how the total divides.</p>
+
+<p>That is exactly the situation in Route B. $G^\alpha$ is a sum of products $C^\alpha_{rk}
+C^\alpha_{sk}$ over the $\alpha$ NAOs; $G^\beta$ is the same sum over a <em>different</em> set of
+functions. The theory section of the paper already says so in as many words &#8212; that a common
+basis &#8220;is what makes $G^\alpha$ and $G^\beta$ directly comparable, which is the entire purpose
+of resolving them.&#8221;</p>
+
+<div class="warning-box">
+<div class="box-title">How we walked into it</div>
+<p>The same paragraph then asserts that the case never arises: <em>&#8220;Every open-shell result in
+this work is taken from the Gaussian reader, so no reported comparison crosses the two
+conventions.&#8221;</em></p>
+<p>That sentence is false, and the one surviving application is the counterexample. The siroheme
+QM/MM checkpoint is generated from <strong>Turbomole</strong> output.</p>
+</div>
+
+<h2>3. Detecting it in a checkpoint, in one line</h2>
+
+<p>You do not need the source that produced a checkpoint to know which route it took. Load the
+occupancies and add them up.</p>
+
+<pre>&gt;&gt;&gt; npz["nao_occ_alpha"].sum(), npz["nao_occ_beta"].sum()
+(484.0000, 479.0000)        # two bases: each sums to its own N_sigma
+</pre>
+
+<p>A shared basis has one set of occupancies, used for both channels, summing to the total electron
+count:</p>
+
+<pre>&gt;&gt;&gt; npz["nao_occ_alpha"].sum(), npz["nao_occ_beta"].sum()
+(963.0000, 963.0000)        # one basis: N_alpha + N_beta, and the two arrays are identical
+</pre>
+
+<p>If the two numbers differ, and they differ by exactly $N^\alpha - N^\beta$, you are looking at
+two bases. On this system $484 - 479 = 5$, which is $2M_S$ for the high-spin ferric siroheme
+&#8212; the checkpoint is telling you its own convention.</p>
+
+<h2>4. What it did to siroheme</h2>
+
+<p>We rebuilt the checkpoint on Route A, changing nothing else. Same parsing, same AO basis, same
+overlap recovery, same window, same $E_\mathrm{F}$, same radial-selection convention on both sides
+&#8212; so the basis is the only variable.</p>
+
+<table>
+<tr><th rowspan="2">pair</th><th colspan="3">two bases (as published)</th><th colspan="3">one basis</th></tr>
+<tr><th>$\alpha$</th><th>$\beta$</th><th>$\beta/\alpha$</th><th>$\alpha$</th><th>$\beta$</th><th>$\beta/\alpha$</th></tr>
+<tr><td>Fe$_1$(79)&#8211;S$_{\rm br}$(75)</td><td>1.2022</td><td>1.4188</td><td>1.18</td><td>1.2583</td><td>1.4047</td><td>1.12</td></tr>
+<tr><td>S$_{\rm br}$(75)&#8211;Fe$_{\rm siro}$(84)</td><td>0.1005</td><td>0.2853</td><td>2.84</td><td><strong>0.4077</strong></td><td><strong>1.3880</strong></td><td>3.40</td></tr>
+<tr><td>Fe$_1$(79)&#8211;Fe$_{\rm siro}$(84)</td><td>0.7228</td><td>1.0008</td><td>1.38</td><td>0.7804</td><td>0.8827</td><td>1.13</td></tr>
+<tr><td>Fe(76)&#8211;Fe(79)</td><td>14.4278</td><td>1.0261</td><td><strong>0.07</strong></td><td>14.2242</td><td>1.0665</td><td><strong>0.07</strong></td></tr>
+<tr><td>Fe(77)&#8211;Fe(78)</td><td>0.9405</td><td>10.8202</td><td><strong>11.50</strong></td><td>0.9765</td><td>10.6452</td><td><strong>10.90</strong></td></tr>
+</table>
+<div class="figure-caption">$|G_{rs}|$ in Ha$^{-1}$, $p{+}d$ family, published window
+($\alpha$ 0:LUMO+11, $\beta$ 0:LUMO+16).</div>
+
+<div class="example-box">
+<div class="box-title">What survived</div>
+<p>The spin-polarisation result, which is what the section leads with. The two intra-cubane pairs
+are polarised by an order of magnitude <em>in opposite senses</em> under both conventions:
+$\beta/\alpha = 0.07$ in both for Fe(76)&#8211;Fe(79), and $11.50$ against $10.90$ for
+Fe(77)&#8211;Fe(78). Those two pairs shift by 4% and 2%. This was the result most at risk and it is
+robust.</p>
+</div>
+
+<div class="warning-box">
+<div class="box-title">What did not</div>
+<p>&#8220;The direct element exceeds the bridged bottleneck in both spin channels.&#8221; The
+S$_{\rm br}\!\to$Fe$_{\rm siro}$ step rises by a factor of <strong>4.9</strong> in $\beta$ and
+overtakes the direct element:</p>
+<pre>alpha:  direct 0.7804   bottleneck 0.4077   -> direct exceeds, 1.9x
+beta :  direct 0.8827   bottleneck 1.3880   -> direct is SMALLER, 0.64x
+</pre>
+<p>Not a window artefact. Across offsets LUMO+10 to LUMO+22 the $\beta$ bottleneck sits at
+1.375&#8211;1.389 and the direct element at 0.851&#8211;0.888. Both are flat long before the
+published cut.</p>
+</div>
+
+<h2>5. Why <em>that</em> pair, and not the others?</h2>
+
+<p>This is the part worth the lesson. The obvious guess is that pairs move when their two atoms are
+unequally spin-polarised. We tested it against the NAO spin populations and it fails &#8212; Spearman
+$\rho = +0.40$ over five pairs, and the clearest counterexample is Fe$_1$(79)&#8211;S$_{\rm br}$(75),
+which has a spin mismatch of 3.67 and moves by 1%.</p>
+
+<p>Decomposing the moving pair by orbital type gives the answer immediately.</p>
+
+<table>
+<tr><th>S$_{\rm br}$(75)&#8211;Fe$_{\rm siro}$(84), $\beta$</th><th>two bases</th><th>one basis</th></tr>
+<tr><td>$s$</td><td>$+0.2553$</td><td>$+0.2639$</td></tr>
+<tr><td>$p_x$</td><td>$+0.0183$</td><td>$-0.8866$</td></tr>
+<tr><td>$p_y$</td><td>$+0.0007$</td><td>$-0.0719$</td></tr>
+<tr><td>$p_z$</td><td>$+0.0111$</td><td>$-0.6934$</td></tr>
+<tr><td><strong>total</strong></td><td><strong>$+0.2853$</strong></td><td><strong>$-1.3880$</strong></td></tr>
+</table>
+
+<p>The $s$ channel is unchanged &#8212; it moves by 3%. The entire effect is in $p$, which goes from
+essentially nothing to $-1.65$. So the question narrows: why does the $p$ channel of this one pair
+switch on?</p>
+
+<div class="derivation-box">
+<div class="box-title">The answer: an orbital crossing a threshold</div>
+<p>The $G_{rs}$ step admits an NAO if its occupancy exceeds a fixed cut, $0.1$&nbsp;e. Iron carries
+three shells of $p$ functions. Here are Fe$_{\rm siro}$(84)'s, in the $\beta$ channel:</p>
+<pre>label   beta (two bases)         beta (one basis)
+  px          1.00000  YES              1.99999  YES     2p core
+  py          1.00000  YES              1.99999  YES
+  pz          1.00000  YES              1.99999  YES
+  px          0.99999  YES              1.99991  YES     3p core
+  py          0.99999  YES              1.99991  YES
+  pz          0.99999  YES              1.99991  YES
+  px          0.09951  -- NO            0.19961  YES     4p valence
+  py          0.09469  -- NO            0.19348  YES
+  pz          0.09831  -- NO            0.19742  YES
+</pre>
+<p>The three $4p$ functions sit at $0.095$&#8211;$0.100$&nbsp;e per-spin &#8212; all three just
+<em>below</em> the cut, the closest within $0.0005$&nbsp;e of it. In the shared basis the same
+functions carry twice the occupancy, $0.193$&#8211;$0.200$&nbsp;e, and all three are
+<em>admitted</em>.</p>
+</div>
+
+<p>And the $4p$ is the one that matters. The $2p$ and $3p$ are core: compact, buried, with no
+amplitude out at a neighbouring atom. The $4p$ is the diffuse valence function that actually reaches
+across a bond. Excluding it leaves a $p$-channel coupling of $+0.03$; including it gives $-1.65$.
+One orbital, sitting two thousandths of an electron below an arbitrary line, carries the whole
+reversal.</p>
+
+<div class="key-box">
+<div class="box-title">The threshold is absolute; the occupancies are not</div>
+<p>This is the flaw in one sentence. A $0.1$&nbsp;e cut applied to a <em>spin-resolved</em>
+occupancy is, for a roughly spin-paired orbital, a $0.2$&nbsp;e cut on the physical orbital. The
+same function is admitted or rejected depending on which convention built the basis &#8212; not
+because the chemistry changed, but because the number it is compared against did not halve when the
+density did.</p>
+<p>Any orbital near the line is a coin flip. Fe$_{\rm siro}$(84)'s $4p$ landed on the wrong side of
+it in three components at once, because a high-spin ferric centre has a nearly empty $\beta$ valence
+shell &#8212; exactly where occupancies pile up just under a tenth of an electron.</p>
+</div>
+
+<h2>6. The third sighting of the same defect</h2>
+
+<p>This is not a new bug. It is the same one, seen from a third angle:</p>
+
+<ol>
+<li><strong>Ferrocenium.</strong> The iron pairs in the metal benchmark turned out to be 100%
+$p_z$ and 0% $d$, with 94.3% of the largest coming from a $4p$-like NAO whose occupancy was
+$0.2248$&nbsp;e against NBO7's $0.00288$ &#8212; a factor of 78. The bare occupancy cut had admitted
+Fe $2p$ and $3p$ cores into an interatomic coupling that the documented three-tier scheme exists to
+exclude.</li>
+<li><strong>The radial-selection defect.</strong> The shell sum fixes the <em>angular</em>
+multiplicity and says nothing about which <em>radial</em> function to use when an atom carries
+several of a type above the cut. Summing them and taking one per $(\ell, m)$ give different answers,
+and neither reproduces the published table.</li>
+<li><strong>This.</strong> The cut is absolute while the occupancies scale with the density, so the
+same orbital changes status when the convention changes.</li>
+</ol>
+
+<p>All three are the same root cause: <strong>valence selection in the $G_{rs}$ step is done by
+thresholding a raw occupancy, instead of by the core/valence/Rydberg classification that the NAO
+construction already computed one step earlier.</strong> The tiering knows that Fe $2p$ is core and
+Fe $4p$ is valence. The occupancy cut does not, and cannot &#8212; it sees only a number.</p>
+
+<h2>7. What to take away</h2>
+
+<ol>
+<li><strong>Check the convention before you compare spin channels.</strong> Sum the occupancies. If
+$\sum n^\alpha \neq \sum n^\beta$, the two channels are in different bases and their ratio is not
+purely physical.</li>
+<li><strong>A robust result and a fragile one can sit in the same table.</strong> The intra-cubane
+polarisation moved by 2&#8211;4%; the bottleneck moved by 390% and changed the conclusion. Testing
+one does not test the other.</li>
+<li><strong>Suspect any quantity gated by a threshold, and go and look at the distribution.</strong>
+The useful question is never &#8220;is the cut reasonable?&#8221; but &#8220;what is sitting within a
+few percent of it?&#8221; Here it was three orbitals, all on the same atom, all on the wrong
+side.</li>
+<li><strong>A sentence asserting that a problem cannot arise is worth checking against the
+data.</strong> The theory section ruled this out in a subordinate clause. It took one
+<code>.sum()</code> to show otherwise.</li>
+</ol>
+
+<div class="nav-footer">
+<a href="09_jahn_teller.html">&#8592; Lesson 9: The Jahn&#8211;Teller Trap</a>
+<a href="11_psychopompos.html">Lesson 11: Psychopompos &#8594;</a>
+</div>
+
+</body>
+</html>

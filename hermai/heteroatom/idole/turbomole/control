@@ -1,0 +1,37 @@
+$symmetry c1
+$coord    file=coord
+$atoms
+h  1,11-16                                                                     \
+   basis =h def2-SVP
+n  2                                                                           \
+   basis =n def2-SVP
+c  3-10                                                                        \
+   basis =c def2-SVP
+$basis    file=basis
+$scfmo    file=mos
+$scfiterlimit      500
+$thize     0.10000000E-04
+$thime        5
+$maxcor    500 MiB  per_core
+$scforbitalshift  automatic=.1
+$scfdiis
+$dft
+    functional   libxc 401
+    gridsize   m4
+$scfdamp   start=0.700  step=0.050  min=0.050
+$closed shells
+ a       1-31                                   ( 2 )
+$scfconv        7
+$denconv     0.10000000E-06
+$energy    file=energy
+$actual step      force
+$xctype hybrid-GGA X= 0.20000 (not to be modified here)
+$orbital_max_rnorm 0.80478477385738E-06
+$last SCF energy change = -363.42992
+$charge from dscf
+         -0.000 (not to be modified here)
+$dipole from dscf
+  x     0.62506981294546    y    -0.64491188368667    z     0.00001654805921    a.u.
+   | dipole | =    2.2828163583  debye
+$restart  off
+$end

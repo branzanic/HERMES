@@ -1,0 +1,27 @@
+! B3PW91 def2-SVP TightSCF NoRI NBO
+
+%maxcore 2000
+
+%pal
+  nprocs 24
+end
+
+%scf
+  MaxIter 500
+  convergence tight
+end
+
+%basis
+  Cartesian true
+end
+
+%output
+  print[P_Basis] 2
+  print[P_MOs] 1
+end
+
+%nbo
+nbokeylist = "$nbo naomo $end"
+end
+
+* xyzfile 0 1 ArgH_opt.xyz

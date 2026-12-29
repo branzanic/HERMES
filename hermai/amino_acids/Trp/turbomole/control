@@ -1,0 +1,75 @@
+$title
+$symmetry c1
+$user-defined bonds    file=coord
+$coord    file=coord
+$optimize
+ internal   off
+ redundant  off
+ cartesian  on
+ global     off
+ basis      off
+$atoms
+n  1,6                                                                         \
+   basis =n def2-SVP
+c  2-5,7-13                                                                    \
+   basis =c def2-SVP
+o  14-15                                                                       \
+   basis =o def2-SVP
+h  16-27                                                                       \
+   basis =h def2-SVP
+$basis    file=basis
+$scfmo    file=mos
+$closed shells
+ a       1-54                                   ( 2 )
+$scfiterlimit      500
+$thize     0.10000000E-04
+$thime        5
+$scfdamp   start=0.300  step=0.050  min=0.100
+$scfintunit
+ unit=30       size=0        file=twoint
+$scfdiis
+$maxcor    500 MiB  per_core
+$scforbitalshift  automatic=.1
+$drvopt
+   cartesian  on
+   basis      off
+   global     off
+   hessian    on
+   dipole     on
+   nuclear polarizability
+$interconversion  off
+   qconv=1.d-7
+   maxiter=25
+$coordinateupdate
+   dqmax=0.3
+   interpolate  on
+   statistics    5
+$forceupdate
+   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
+   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
+$forceinit on
+   diag=default
+$energy    file=energy
+$grad    file=gradient
+$forceapprox    file=forceapprox
+$dft
+    functional   libxc 401
+    gridsize   m4
+$scfconv        7
+$rundimensions
+   natoms=27
+   nbf(CAO)=285
+   nbf(AO)=270
+$actual step      force
+$xctype hybrid-GGA X= 0.20000 (not to be modified here)
+$last SCF energy change = -.70521082E-07
+$charge from dscf
+         -0.000 (not to be modified here)
+$dipole from dscf
+  x     0.25351578167829    y    -2.47245090163955    z    -1.31401706679128    a.u.
+   | dipole | =    7.1458995118  debye
+$optinfo       file=optinfo
+$hessapprox   file=hessapprox
+$orbital_max_rnorm 0.41357178472114E-04
+$restart force
+$end

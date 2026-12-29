@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: From the Hydrogen Atom to the Overlap Problem</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: {
+      ready: () => {
+        MathJax.startup.defaultReady();
+        document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3');
+      }
+    }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  pre code { background: none; border: none; padding: 0; color: inherit; }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure img { max-width: 100%; border-radius: 6px; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- HEADER -->
+<!-- ============================================================ -->
+<div class="lesson-header">
+  <div class="series">HERMES Lesson Series</div>
+  <h1>Lesson 1: From the Hydrogen Atom to the Overlap Problem</h1>
+  <div class="subtitle">Why molecular orbitals are not orthogonal &mdash; and why that matters for HERMES</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 1. THE HYDROGEN ATOM -->
+<!-- ============================================================ -->
+<h2>1. The Hydrogen Atom: Where It All Begins</h2>
+
+<p>The hydrogen atom is the only atom for which the Schr&ouml;dinger equation can be solved <em>exactly</em>.
+One proton, one electron, and a Coulomb potential &mdash; nothing else:</p>
+
+<div class="math-block">
+$$\hat{H}\psi = E\psi, \qquad \hat{H} = -\frac{1}{2}\nabla^2 - \frac{1}{r}$$
+</div>
+
+<p>(in atomic units: $\hbar = m_e = e = 4\pi\varepsilon_0 = 1$).</p>
+
+<p>The solutions separate into a radial part and an angular part:</p>
+
+<div class="math-block">
+$$\psi_{nlm}(r,\theta,\varphi) = R_{nl}(r) \cdot Y_l^m(\theta,\varphi)$$
+</div>
+
+<p>where $n = 1,2,3,\ldots$ is the principal quantum number, $l = 0,1,\ldots,n-1$ is the angular momentum, and $m = -l,\ldots,+l$ is the magnetic quantum number. The energy depends only on $n$:</p>
+
+<div class="math-block">
+$$E_n = -\frac{13.6 \text{ eV}}{n^2}$$
+</div>
+
+<h3>1.1 The Radial Part</h3>
+
+<p>The radial wavefunctions $R_{nl}(r)$ determine how far from the nucleus the electron is likely to be found. They depend on both $n$ and $l$. The general formula is:</p>
+
+<div class="math-block">
+$$R_{nl}(r) = -\sqrt{\left(\frac{2}{na_0}\right)^3 \frac{(n-l-1)!}{2n\,[(n+l)!]^3}}\; e^{-r/na_0}\left(\frac{2r}{na_0}\right)^l L_{n-l-1}^{2l+1}\!\left(\frac{2r}{na_0}\right)$$
+</div>
+
+<p>where $a_0$ is the Bohr radius and $L_{n-l-1}^{2l+1}$ are the associated Laguerre polynomials. The explicit forms for the orbitals shown in Figure 1 are:</p>
+
+<div class="table-wrapper" style="overflow-x: auto;">
+<table style="width:100%; border-collapse: collapse; margin: 1.5em 0;">
+  <thead>
+    <tr style="border-bottom: 2px solid var(--muted);">
+      <th style="padding: 8px; text-align: center;">$n$</th>
+      <th style="padding: 8px; text-align: center;">$\ell$</th>
+      <th style="padding: 8px; text-align: center;">Orbital</th>
+      <th style="padding: 8px; text-align: left;">$R_{nl}(r)$ &ensp; (with $\rho = r/a_0$)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">1</td>
+      <td style="padding: 6px; text-align: center;">0</td>
+      <td style="padding: 6px; text-align: center;">1s</td>
+      <td style="padding: 6px;">$\displaystyle 2\, e^{-\rho}$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">2</td>
+      <td style="padding: 6px; text-align: center;">0</td>
+      <td style="padding: 6px; text-align: center;">2s</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{2\sqrt{2}}\left(2 - \rho\right) e^{-\rho/2}$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">2</td>
+      <td style="padding: 6px; text-align: center;">1</td>
+      <td style="padding: 6px; text-align: center;">2p</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{2\sqrt{6}}\,\rho\, e^{-\rho/2}$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">3</td>
+      <td style="padding: 6px; text-align: center;">0</td>
+      <td style="padding: 6px; text-align: center;">3s</td>
+      <td style="padding: 6px;">$\displaystyle \frac{2}{81\sqrt{3}}\left(27 - 18\rho + 2\rho^2\right) e^{-\rho/3}$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">3</td>
+      <td style="padding: 6px; text-align: center;">1</td>
+      <td style="padding: 6px; text-align: center;">3p</td>
+      <td style="padding: 6px;">$\displaystyle \frac{4}{81\sqrt{6}}\left(6 - \rho\right)\rho\, e^{-\rho/3}$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">3</td>
+      <td style="padding: 6px; text-align: center;">2</td>
+      <td style="padding: 6px; text-align: center;">3d</td>
+      <td style="padding: 6px;">$\displaystyle \frac{4}{81\sqrt{30}}\,\rho^2\, e^{-\rho/3}$</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="concept-box">
+  <div class="box-title">Reading the Radial Functions</div>
+  <p>Each $R_{nl}$ has $n - l - 1$ radial <strong>nodes</strong> (zeros). The 1s has none, the 2s has one (at $\rho = 2$), and the 3s has two (at $\rho = 3 \pm \sqrt{3} \cdot 3/\sqrt{2}$). The factor $\rho^l$ ensures that orbitals with $l > 0$ vanish at the origin &mdash; only s orbitals have a non-zero value (the <em>cusp</em>) at the nucleus. All radial functions are normalised so that $\int_0^\infty |R_{nl}|^2 r^2\, dr = 1$.</p>
+</div>
+
+<div class="figure">
+  <img src="figures/fig_hydrogen_orbitals.png" alt="Hydrogen radial wavefunctions">
+  <div class="figure-caption">Figure 1: Radial wavefunctions $R_{nl}(r)$ and radial probability densities $r^2|R_{nl}|^2$ for the hydrogen atom. Note the nodes in 2s and 3s, and how higher $n$ orbitals extend further from the nucleus.</div>
+</div>
+
+<h3>1.2 The Angular Part: Spherical Harmonics</h3>
+
+<p>The angular wavefunctions $Y_l^m(\theta,\varphi)$ determine the <em>shape</em> of the orbital &mdash; its directional
+dependence. They are the spherical harmonics, and depend only on $l$ and $m$. In chemistry we usually work with the
+<strong>real</strong> combinations (which are equivalent linear combinations of the complex $Y_l^m$ and $Y_l^{-m}$),
+giving the familiar s, p, and d orbital shapes:</p>
+
+<div class="table-wrapper" style="overflow-x: auto;">
+<table style="width:100%; border-collapse: collapse; margin: 1.5em 0;">
+  <thead>
+    <tr style="border-bottom: 2px solid var(--muted);">
+      <th style="padding: 8px; text-align: center;">$\ell$</th>
+      <th style="padding: 8px; text-align: center;">$m$</th>
+      <th style="padding: 8px; text-align: center;">Label</th>
+      <th style="padding: 8px; text-align: left;">$Y_l^m(\theta,\varphi)$ (real form)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">0</td>
+      <td style="padding: 6px; text-align: center;">0</td>
+      <td style="padding: 6px; text-align: center;">s</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{2\sqrt{\pi}}$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td rowspan="3" style="padding: 6px; text-align: center; vertical-align: middle;">1</td>
+      <td style="padding: 6px; text-align: center;">$-1$</td>
+      <td style="padding: 6px; text-align: center;">$p_y$</td>
+      <td style="padding: 6px;">$\displaystyle \sqrt{\frac{3}{4\pi}}\,\sin\theta\,\sin\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">0</td>
+      <td style="padding: 6px; text-align: center;">$p_z$</td>
+      <td style="padding: 6px;">$\displaystyle \sqrt{\frac{3}{4\pi}}\,\cos\theta$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">$+1$</td>
+      <td style="padding: 6px; text-align: center;">$p_x$</td>
+      <td style="padding: 6px;">$\displaystyle \sqrt{\frac{3}{4\pi}}\,\sin\theta\,\cos\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td rowspan="5" style="padding: 6px; text-align: center; vertical-align: middle;">2</td>
+      <td style="padding: 6px; text-align: center;">$-2$</td>
+      <td style="padding: 6px; text-align: center;">$d_{xy}$</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{2}\sqrt{\frac{15}{\pi}}\,\sin^2\!\theta\,\sin 2\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">$-1$</td>
+      <td style="padding: 6px; text-align: center;">$d_{yz}$</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{2}\sqrt{\frac{15}{\pi}}\,\sin 2\theta\,\sin\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">0</td>
+      <td style="padding: 6px; text-align: center;">$d_{z^2}$</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{4}\sqrt{\frac{5}{\pi}}\,(3\cos^2\!\theta - 1)$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">$+1$</td>
+      <td style="padding: 6px; text-align: center;">$d_{xz}$</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{2}\sqrt{\frac{15}{\pi}}\,\sin 2\theta\,\cos\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center;">$+2$</td>
+      <td style="padding: 6px; text-align: center;">$d_{x^2\!-\!y^2}$</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{2}\sqrt{\frac{15}{\pi}}\,\sin^2\!\theta\,\cos 2\varphi$</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="concept-box">
+  <div class="box-title">Reading the Table</div>
+  <p>The angular functions above are <strong>normalised</strong> over the unit sphere: $\int |Y_l^m|^2 \sin\theta\, d\theta\, d\varphi = 1$.
+  The s orbital is spherically symmetric (no angular dependence). The p orbitals point along the $x$, $y$, $z$ axes.
+  The d orbitals have four lobes (except $d_{z^2}$, which has a distinctive dumbbell-plus-torus shape).
+  In Cartesian coordinates: $\sin\theta\cos\varphi = x/r$, $\sin\theta\sin\varphi = y/r$, $\cos\theta = z/r$.</p>
+</div>
+
+<div class="figure">
+  <img src="figures/fig_spherical_harmonics.png" alt="Real spherical harmonics for s, p, d orbitals">
+  <div class="figure-caption">Figure 2: Real spherical harmonics $Y_l^m(\theta,\varphi)$ for $\ell = 0$ (s), $\ell = 1$ (p), and $\ell = 2$ (d). The surface distance from the origin represents $|Y_l^m|$ in that direction; blue = positive lobe, red = negative lobe.</div>
+</div>
+
+<h3>1.3 The Complete Orbitals: Radial &times; Angular</h3>
+
+<p>Each hydrogen orbital is the product $\psi_{nlm}(r,\theta,\varphi) = R_{nl}(r) \times Y_l^m(\theta,\varphi)$.
+The radial part controls <em>how far</em> from the nucleus the electron can be found (and produces radial nodes),
+while the angular part controls the <em>directional shape</em> (and produces angular nodal planes).
+The table below collects both parts and their product for every orbital up to $n=3$:</p>
+
+<div class="table-wrapper" style="overflow-x: auto;">
+<table style="width:100%; border-collapse: collapse; margin: 1.5em 0;">
+  <thead>
+    <tr style="border-bottom: 2px solid var(--muted);">
+      <th style="padding: 8px; text-align: center;">Orbital</th>
+      <th style="padding: 8px; text-align: center;">$R_{nl}(r)$</th>
+      <th style="padding: 8px; text-align: center;">&times;</th>
+      <th style="padding: 8px; text-align: center;">$Y_l^m(\theta,\varphi)$</th>
+      <th style="padding: 8px; text-align: center;">=</th>
+      <th style="padding: 8px; text-align: left;">$\psi_{nlm}(r,\theta,\varphi)$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- n = 1 -->
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">1s</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle 2\, e^{-\rho}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{2\sqrt{\pi}}$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{\sqrt{\pi}}\, e^{-\rho}$</td>
+    </tr>
+    <!-- n = 2 -->
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">2s</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{2\sqrt{2}}(2-\rho)\, e^{-\rho/2}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{2\sqrt{\pi}}$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{4\sqrt{2\pi}}(2-\rho)\, e^{-\rho/2}$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$2p_z$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{2\sqrt{6}}\,\rho\, e^{-\rho/2}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \sqrt{\frac{3}{4\pi}}\cos\theta$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{4\sqrt{2\pi}}\,\rho\, e^{-\rho/2}\cos\theta$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$2p_x$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{2\sqrt{6}}\,\rho\, e^{-\rho/2}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \sqrt{\frac{3}{4\pi}}\sin\theta\cos\varphi$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{4\sqrt{2\pi}}\,\rho\, e^{-\rho/2}\sin\theta\cos\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$2p_y$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{2\sqrt{6}}\,\rho\, e^{-\rho/2}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \sqrt{\frac{3}{4\pi}}\sin\theta\sin\varphi$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{4\sqrt{2\pi}}\,\rho\, e^{-\rho/2}\sin\theta\sin\varphi$</td>
+    </tr>
+    <!-- n = 3, l = 0, 1 -->
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">3s</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{2}{81\sqrt{3}}(27-18\rho+2\rho^2)\, e^{-\rho/3}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{2\sqrt{\pi}}$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{81\sqrt{3\pi}}(27-18\rho+2\rho^2)\, e^{-\rho/3}$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$3p_z$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{4}{81\sqrt{6}}(6-\rho)\rho\, e^{-\rho/3}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \sqrt{\frac{3}{4\pi}}\cos\theta$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{2\sqrt{2}}{81\sqrt{\pi}}(6-\rho)\rho\, e^{-\rho/3}\cos\theta$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$3p_x$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{4}{81\sqrt{6}}(6-\rho)\rho\, e^{-\rho/3}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \sqrt{\frac{3}{4\pi}}\sin\theta\cos\varphi$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{2\sqrt{2}}{81\sqrt{\pi}}(6-\rho)\rho\, e^{-\rho/3}\sin\theta\cos\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$3p_y$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{4}{81\sqrt{6}}(6-\rho)\rho\, e^{-\rho/3}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \sqrt{\frac{3}{4\pi}}\sin\theta\sin\varphi$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{2\sqrt{2}}{81\sqrt{\pi}}(6-\rho)\rho\, e^{-\rho/3}\sin\theta\sin\varphi$</td>
+    </tr>
+    <!-- n = 3, l = 2 -->
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$3d_{z^2}$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{4}{81\sqrt{30}}\,\rho^2\, e^{-\rho/3}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{4}\sqrt{\frac{5}{\pi}}(3\cos^2\!\theta-1)$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{81\sqrt{6\pi}}\,\rho^2\, e^{-\rho/3}(3\cos^2\!\theta-1)$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$3d_{xz}$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{4}{81\sqrt{30}}\,\rho^2\, e^{-\rho/3}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{2}\sqrt{\frac{15}{\pi}}\sin\theta\cos\theta\cos\varphi$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{2}{81\sqrt{2\pi}}\,\rho^2\, e^{-\rho/3}\sin\theta\cos\theta\cos\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$3d_{yz}$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{4}{81\sqrt{30}}\,\rho^2\, e^{-\rho/3}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{2}\sqrt{\frac{15}{\pi}}\sin\theta\cos\theta\sin\varphi$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{2}{81\sqrt{2\pi}}\,\rho^2\, e^{-\rho/3}\sin\theta\cos\theta\sin\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$3d_{x^2\!-\!y^2}$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{4}{81\sqrt{30}}\,\rho^2\, e^{-\rho/3}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{4}\sqrt{\frac{15}{\pi}}\sin^2\!\theta\cos 2\varphi$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{81\sqrt{2\pi}}\,\rho^2\, e^{-\rho/3}\sin^2\!\theta\cos 2\varphi$</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border);">
+      <td style="padding: 6px; text-align: center; font-weight: bold;">$3d_{xy}$</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{4}{81\sqrt{30}}\,\rho^2\, e^{-\rho/3}$</td>
+      <td style="padding: 6px; text-align: center;">&times;</td>
+      <td style="padding: 6px; text-align: center;">$\displaystyle \frac{1}{4}\sqrt{\frac{15}{\pi}}\sin^2\!\theta\sin 2\varphi$</td>
+      <td style="padding: 6px; text-align: center;">=</td>
+      <td style="padding: 6px;">$\displaystyle \frac{1}{81\sqrt{2\pi}}\,\rho^2\, e^{-\rho/3}\sin^2\!\theta\sin 2\varphi$</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>where $\rho = r/a_0$ throughout. Figure 3 shows cross-sections of all these orbitals:</p>
+
+<div class="figure">
+  <img src="figures/fig_hydrogen_full_orbitals.png" alt="Hydrogen atom wavefunctions from 1s to 3d" style="width:100%;">
+  <div class="figure-caption">Figure 3: All hydrogen atom wavefunctions $\psi_{nlm} = R_{nl}(r) \times Y_l^m(\theta,\varphi)$ from 1s to 3d, shown as 2D cross-sections through the appropriate plane. Blue = positive wavefunction, red = negative. Note the increasing spatial extent with $n$, the radial nodes in 2s, 3s, and 3p (dark rings), and the angular nodal planes in p and d orbitals.</div>
+</div>
+
+<div class="concept-box">
+  <div class="box-title">Counting Nodes</div>
+  <p>Every hydrogen orbital $\psi_{nlm}$ has exactly $n - 1$ <strong>total nodes</strong>:</p>
+  <ul>
+    <li>$n - l - 1$ <strong>radial nodes</strong> (spherical shells where $R_{nl} = 0$)</li>
+    <li>$l$ <strong>angular nodes</strong> (planes or cones where $Y_l^m = 0$)</li>
+  </ul>
+  <p>For example: 3d has $3-1=2$ total nodes &mdash; 0 radial ($3-2-1=0$) and 2 angular ($l=2$).
+  The 3p has 1 radial node and 1 angular node. More nodes = higher energy.</p>
+</div>
+
+<div class="key-box">
+  <div class="box-title">Key Point</div>
+  <p>Hydrogen orbitals are <strong>exactly orthogonal</strong> by construction:</p>
+  <div class="math-block">
+  $$\langle \psi_i | \psi_j \rangle = \int \psi_i^*(\mathbf{r})\, \psi_j(\mathbf{r})\, d^3r = \delta_{ij}$$
+  </div>
+  <p>This is guaranteed by the Hermitian nature of $\hat{H}$ &mdash; eigenfunctions of a Hermitian operator with different eigenvalues are orthogonal. This is the <em>ideal</em> situation. As we will see, it does not survive the transition to many-electron atoms and molecules.</p>
+</div>
+
+<div class="example-box">
+  <div class="box-title">Worked Example: Orthogonality of Hydrogen Orbitals</div>
+
+  <p>Because $\psi_{nlm} = R_{nl}(r) \cdot Y_l^m(\theta,\varphi)$, the overlap integral factorises into a radial part and an angular part:</p>
+  <div class="math-block">
+  $$\langle \psi_{nlm} | \psi_{n'l'm'} \rangle
+    = \underbrace{\int_0^\infty R_{nl}\, R_{n'l'}\, r^2\, dr}_{\text{radial}}
+    \;\times\;
+    \underbrace{\int Y_l^{m*}\, Y_{l'}^{m'}\, d\Omega}_{\text{angular}}$$
+  </div>
+  <p>For the overlap to vanish, it is sufficient that <em>either</em> factor is zero. Let us see both mechanisms at work.</p>
+
+  <hr style="border-color: var(--border); margin: 1.2em 0;">
+
+  <p><strong>Example 1: $\langle 2s \mid 2p_z \rangle = 0$ &mdash; killed by the angular integral</strong></p>
+
+  <p>The 2s and 2p$_z$ orbitals share the same $n=2$, so their radial functions overlap in space. But they have different $l$: the 2s angular part is $Y_0^0 = 1/(2\sqrt\pi)$ and the 2p$_z$ angular part is $Y_1^0 = \sqrt{3/(4\pi)}\cos\theta$. The angular integral is:</p>
+
+  <div class="math-block">
+  $$\int Y_0^{0*}\, Y_1^0\, d\Omega
+    = \frac{1}{2\sqrt\pi}\sqrt{\frac{3}{4\pi}}
+      \underbrace{\int_0^{2\pi} d\varphi}_{= \,2\pi}\;
+      \int_0^{\pi} \cos\theta\,\sin\theta\, d\theta$$
+  </div>
+
+  <p>The $\theta$ integral evaluates to:</p>
+  <div class="math-block">
+  $$\int_0^{\pi} \cos\theta\,\sin\theta\, d\theta
+    = \left[\frac{\sin^2\!\theta}{2}\right]_0^{\pi} = \frac{0 - 0}{2} = 0$$
+  </div>
+
+  <p>The angular integral is zero, so $\langle 2s | 2p_z \rangle = 0$ regardless of the radial part. This generalises: <em>any two orbitals with different $l$ or different $m$ are orthogonal by their angular parts alone.</em></p>
+
+  <hr style="border-color: var(--border); margin: 1.2em 0;">
+
+  <p><strong>Example 2: $\langle 1s \mid 2s \rangle = 0$ &mdash; killed by the radial integral</strong></p>
+
+  <p>Both 1s and 2s are s-orbitals ($l=0, m=0$), so they share the <em>same</em> angular function $Y_0^0$. The angular integral gives $\int |Y_0^0|^2 d\Omega = 1$ (normalised). The overlap therefore depends entirely on the radial integral:</p>
+
+  <div class="math-block">
+  $$\langle 1s | 2s \rangle = \int_0^\infty R_{10}(r)\, R_{20}(r)\, r^2\, dr
+    = \int_0^\infty 2 e^{-\rho} \cdot \frac{1}{2\sqrt{2}}(2 - \rho)\, e^{-\rho/2}\; \rho^2\, d\rho$$
+  </div>
+
+  <p>where $\rho = r/a_0$. Simplifying the prefactor:</p>
+  <div class="math-block">
+  $$= \frac{1}{\sqrt{2}} \int_0^\infty (2 - \rho)\, \rho^2\, e^{-3\rho/2}\, d\rho
+    = \frac{1}{\sqrt{2}} \left[ 2\!\int_0^\infty \rho^2\, e^{-3\rho/2}\, d\rho
+      \;-\; \int_0^\infty \rho^3\, e^{-3\rho/2}\, d\rho \right]$$
+  </div>
+
+  <p>Using the standard result $\int_0^\infty \rho^n e^{-\alpha\rho}\, d\rho = n!/\alpha^{n+1}$ with $\alpha = 3/2$:</p>
+  <div class="math-block">
+  $$\int_0^\infty \rho^2\, e^{-3\rho/2}\, d\rho = \frac{2!}{(3/2)^3} = \frac{2}{27/8} = \frac{16}{27},
+    \qquad
+    \int_0^\infty \rho^3\, e^{-3\rho/2}\, d\rho = \frac{3!}{(3/2)^4} = \frac{6}{81/16} = \frac{32}{27}$$
+  </div>
+
+  <p>Substituting back:</p>
+  <div class="math-block">
+  $$\langle 1s | 2s \rangle = \frac{1}{\sqrt{2}} \left[ 2 \cdot \frac{16}{27} - \frac{32}{27} \right]
+    = \frac{1}{\sqrt{2}} \left[ \frac{32}{27} - \frac{32}{27} \right] = \boxed{0}$$
+  </div>
+
+  <p>Exact cancellation! The 2s radial node (at $\rho = 2$) is precisely positioned so that the positive and negative contributions to the integral cancel perfectly. This is not a coincidence &mdash; it is <em>guaranteed</em> by the orthogonality of the associated Laguerre polynomials $L_{n-l-1}^{2l+1}$.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 2. MANY-ELECTRON ATOMS -->
+<!-- ============================================================ -->
+<h2>2. Many-Electron Atoms and the Need for Approximation</h2>
+
+<p>Add just one more electron &mdash; helium, $Z=2$ &mdash; and the Schr&ouml;dinger equation becomes unsolvable in closed form. The culprit is the electron-electron repulsion term $1/r_{12}$ that couples the two electrons:</p>
+
+<div class="math-block">
+$$\hat{H}_{\text{He}} = -\frac{1}{2}\nabla_1^2 - \frac{1}{2}\nabla_2^2 - \frac{2}{r_1} - \frac{2}{r_2} + \frac{1}{r_{12}}$$
+</div>
+
+<p>The $1/r_{12}$ term means we cannot separate the variables. For atoms with $N > 1$ electrons, we need approximations.</p>
+
+<h3>2.1 The Hartree-Fock Idea</h3>
+
+<p>The Hartree-Fock (HF) method replaces the intractable $N$-electron problem with $N$ one-electron problems. Each electron moves in the <strong>average field</strong> of all the others:</p>
+
+<ol>
+  <li>Write the $N$-electron wavefunction as a <strong>Slater determinant</strong> of one-electron orbitals &mdash; this automatically satisfies the Pauli exclusion principle (antisymmetry)</li>
+  <li>Minimise the total energy by varying the orbitals &mdash; this gives the <strong>Fock equations</strong></li>
+  <li>The Fock equations are one-electron eigenvalue problems, but the Fock operator <em>depends on all the orbitals</em> &mdash; so we iterate until self-consistent</li>
+</ol>
+
+<p>But to solve these equations computationally, we need a way to <em>represent</em> the orbitals. This is where basis functions come in.</p>
+
+
+<!-- ============================================================ -->
+<!-- 3. BASIS FUNCTIONS -->
+<!-- ============================================================ -->
+<h2>3. Basis Functions: Mimicking Nature with Gaussians</h2>
+
+<p>The hydrogen solutions $R_{nl}(r) \cdot Y_l^m$ have two key features:</p>
+<ul>
+  <li>A <strong>cusp</strong> at the nucleus ($r = 0$): the wavefunction has a discontinuous derivative</li>
+  <li><strong>Exponential decay</strong> at large $r$: $\sim e^{-\zeta r}$</li>
+</ul>
+
+<p>These features are captured exactly by <strong>Slater-Type Orbitals</strong> (STOs):</p>
+
+<div class="math-block">
+$$\chi^{\text{STO}}(r,\theta,\varphi) = N \, r^{n-1} \, e^{-\zeta r} \, Y_l^m(\theta,\varphi)$$
+</div>
+
+<p>STOs are physically correct, but computationally expensive &mdash; the integral $\langle \chi_A^{\text{STO}} | \frac{1}{r_C} | \chi_B^{\text{STO}} \rangle$ between STOs on different centres has no closed-form solution.</p>
+
+<h3>3.1 Gaussian-Type Orbitals</h3>
+
+<p>In 1950, S.F. Boys showed that if we replace $e^{-\zeta r}$ with $e^{-\alpha r^2}$, all molecular integrals become analytically tractable. This is because the product of two Gaussians centred at different points is itself a Gaussian centred at a third point (the <strong>Gaussian product theorem</strong>):</p>
+
+<div class="math-block">
+$$e^{-\alpha |\mathbf{r} - \mathbf{A}|^2} \cdot e^{-\beta |\mathbf{r} - \mathbf{B}|^2} = K \cdot e^{-\gamma |\mathbf{r} - \mathbf{P}|^2}$$
+</div>
+
+<p>A <strong>Gaussian-Type Orbital</strong> (GTO) has the form:</p>
+
+<div class="math-block">
+$$\chi^{\text{GTO}}(\mathbf{r}) = N \, x^l \, y^m \, z^n \, e^{-\alpha |\mathbf{r} - \mathbf{A}|^2}$$
+</div>
+
+<p>where $l + m + n = L$ determines the angular momentum ($L=0$ for s, $L=1$ for p, $L=2$ for d).</p>
+
+<div class="warning-box">
+  <div class="box-title">The GTO Compromise</div>
+  <p>GTOs get the physics <em>wrong</em> in two ways:</p>
+  <ol>
+    <li><strong>No cusp</strong> at $r = 0$: the Gaussian has zero slope at the origin, while the exact wavefunction has a discontinuous derivative</li>
+    <li><strong>Too-fast decay</strong>: $e^{-\alpha r^2}$ falls off much faster than the correct $e^{-\zeta r}$</li>
+  </ol>
+  <p>The trade-off is worth it: GTOs make integrals tractable, and we can compensate for the shape error by using <em>more</em> Gaussians.</p>
+</div>
+
+<h3>3.2 Contracted Gaussians</h3>
+
+<p>A single GTO is a poor approximation to an STO. The solution: combine several GTOs (<strong>primitives</strong>) with fixed coefficients to form a <strong>contracted GTO</strong>:</p>
+
+<div class="math-block">
+$$\chi^{\text{CGTO}}(\mathbf{r}) = \sum_{k=1}^{K} d_k \, g_k(\alpha_k, \mathbf{r})$$
+</div>
+
+<p>The exponents $\alpha_k$ and contraction coefficients $d_k$ are optimised once-and-for-all to best fit the corresponding STO. This is the basis of modern basis sets.</p>
+
+<div class="figure">
+  <img src="figures/fig_sto_vs_gto.png" alt="STO vs GTO comparison">
+  <div class="figure-caption">Figure 4: Comparison of a Slater-type orbital ($e^{-r}$, blue), a single Gaussian ($e^{-0.27r^2}$, red dashed), and STO-3G (green dash-dot) for the hydrogen 1s orbital. Three Gaussians already recover most of the STO shape, though the cusp at $r=0$ remains absent.</div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 4. STO-3G -->
+<!-- ============================================================ -->
+<h2>4. STO-3G: The Simplest Real Basis Set</h2>
+
+<p>STO-3G means "Slater-Type Orbital approximated by 3 Gaussians." It is the simplest useful basis set: each atomic orbital is represented by exactly one contracted function built from 3 primitive Gaussians.</p>
+
+<h3>4.1 How STO-3G Works</h3>
+
+<p>For each atom, the basis set provides:</p>
+<ul>
+  <li>An <strong>S shell</strong> for the 1s core orbital: 3 primitives with s-type angular momentum</li>
+  <li>An <strong>SP shell</strong> for the valence: the <em>same 3 exponents</em> are shared between the 2s and 2p orbitals, but with <em>different</em> contraction coefficients for the s and p components</li>
+</ul>
+
+<h3>4.2 Nitrogen in STO-3G</h3>
+
+<div class="example-box">
+  <div class="box-title">STO-3G Basis Data: Nitrogen</div>
+
+<table>
+<tr><th colspan="4">S shell (1s core)</th></tr>
+<tr><th>Primitive</th><th>Exponent $\alpha$</th><th>Coefficient $d_s$</th><th></th></tr>
+<tr><td>1</td><td>99.1062</td><td>0.1543</td><td></td></tr>
+<tr><td>2</td><td>18.0523</td><td>0.5353</td><td></td></tr>
+<tr><td>3</td><td>4.8857</td><td>0.4446</td><td></td></tr>
+<tr><th colspan="4">SP shell (valence: 2s + 2p share exponents)</th></tr>
+<tr><th>Primitive</th><th>Exponent $\alpha$</th><th>$d_s$ (2s)</th><th>$d_p$ (2p)</th></tr>
+<tr><td>1</td><td>3.7805</td><td>&minus;0.0999</td><td>0.1559</td></tr>
+<tr><td>2</td><td>0.8785</td><td>0.3995</td><td>0.6077</td></tr>
+<tr><td>3</td><td>0.2857</td><td>0.7001</td><td>0.3920</td></tr>
+</table>
+
+<p>This gives nitrogen <strong>5 basis functions</strong>: 1s, 2s, 2p$_x$, 2p$_y$, 2p$_z$.
+The three 2p functions share the same radial part (same exponents and $d_p$ coefficients) but differ in their Cartesian prefactors ($x$, $y$, or $z$).</p>
+</div>
+
+<h3>4.3 NO in STO-3G: 10 Basis Functions</h3>
+
+<p>For the nitric oxide molecule (NO), STO-3G provides 5 functions on N and 5 on O, for a total of <strong>10 basis functions</strong>:</p>
+
+<table>
+<tr><th>#</th><th>Label</th><th>Atom</th><th>Type</th><th>Primitives</th></tr>
+<tr><td>1</td><td>N 1s</td><td>N</td><td>s</td><td>3</td></tr>
+<tr><td>2</td><td>N 2s</td><td>N</td><td>s</td><td>3</td></tr>
+<tr><td>3</td><td>N 2p$_x$</td><td>N</td><td>p$_x$</td><td>3</td></tr>
+<tr><td>4</td><td>N 2p$_y$</td><td>N</td><td>p$_y$</td><td>3</td></tr>
+<tr><td>5</td><td>N 2p$_z$</td><td>N</td><td>p$_z$</td><td>3</td></tr>
+<tr><td>6</td><td>O 1s</td><td>O</td><td>s</td><td>3</td></tr>
+<tr><td>7</td><td>O 2s</td><td>O</td><td>s</td><td>3</td></tr>
+<tr><td>8</td><td>O 2p$_x$</td><td>O</td><td>p$_x$</td><td>3</td></tr>
+<tr><td>9</td><td>O 2p$_y$</td><td>O</td><td>p$_y$</td><td>3</td></tr>
+<tr><td>10</td><td>O 2p$_z$</td><td>O</td><td>p$_z$</td><td>3</td></tr>
+</table>
+
+<h3>4.4 Limitations of STO-3G</h3>
+
+<p>STO-3G is a <strong>minimal basis</strong>: one function per atomic orbital. This means:</p>
+<ul>
+  <li>No flexibility for the orbitals to distort in the molecular environment</li>
+  <li>Poor total energies (typically off by 1% or more)</li>
+  <li>Bond lengths and angles can be qualitatively correct but quantitatively unreliable</li>
+</ul>
+
+<p>For real chemistry, we need a larger basis. But STO-3G is perfect for teaching: small enough to see every matrix element, large enough to illustrate all the key concepts.</p>
+
+
+<!-- ============================================================ -->
+<!-- 5. def2-SV(P) -->
+<!-- ============================================================ -->
+<h2>5. def2-SV(P): A Modern Split-Valence Basis</h2>
+
+<p>The def2-SV(P) basis set (Ahlrichs, 2005) is a modern workhorse. "SV" means <strong>split-valence</strong>: the valence orbitals are described by <em>two</em> sets of functions (a tight and a diffuse set), giving the electron density more flexibility. "(P)" means polarisation functions &mdash; d-type functions on heavy atoms &mdash; that allow the orbitals to distort asymmetrically.</p>
+
+<h3>5.1 Nitrogen in def2-SV(P)</h3>
+
+<table>
+<tr><th>Shell</th><th>Type</th><th>Primitives</th><th>Contracted</th><th>Functions</th></tr>
+<tr><td>1</td><td>S</td><td>5</td><td>1</td><td>1 (core-like)</td></tr>
+<tr><td>2</td><td>S</td><td>1</td><td>1</td><td>1 (valence tight)</td></tr>
+<tr><td>3</td><td>S</td><td>1</td><td>1</td><td>1 (valence diffuse)</td></tr>
+<tr><td>4</td><td>P</td><td>3</td><td>1</td><td>3 (valence tight)</td></tr>
+<tr><td>5</td><td>P</td><td>1</td><td>1</td><td>3 (valence diffuse)</td></tr>
+<tr><td>6</td><td>D</td><td>1</td><td>1</td><td>6 (polarisation)</td></tr>
+<tr><td colspan="4"><strong>Total</strong></td><td><strong>15</strong></td></tr>
+</table>
+
+<p>(We use 6 Cartesian d functions rather than 5 spherical harmonics, giving 15 per atom instead of 14.)</p>
+
+<h3>5.2 NO in def2-SV(P): 30 Basis Functions</h3>
+
+<p>With 15 functions on N and 15 on O, we have <strong>30 basis functions</strong> &mdash; 3&times; more than STO-3G. The extra functions provide:</p>
+<ul>
+  <li><strong>Split valence</strong>: the 2s and 2p orbitals can independently adjust their radial extent</li>
+  <li><strong>Polarisation</strong>: d functions allow p-d mixing, essential for describing bonds accurately</li>
+</ul>
+
+<div class="figure">
+  <img src="figures/fig_basis_comparison.png" alt="STO-3G vs def2-SV(P)">
+  <div class="figure-caption">Figure 5: Basis set comparison for NO. STO-3G provides a minimal 10-function description; def2-SV(P) provides 30 functions with split-valence flexibility and polarisation.</div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 6. ROOTHAAN-HALL -->
+<!-- ============================================================ -->
+<h2>6. The Roothaan-Hall Equations: Hartree-Fock in a Basis</h2>
+
+<p>Having chosen a basis set $\{\chi_\mu\}_{\mu=1}^{N_{\text{bas}}}$, we expand each molecular orbital (MO) as a linear combination of basis functions (the <strong>LCAO</strong> ansatz):</p>
+
+<div class="math-block">
+$$\phi_i(\mathbf{r}) = \sum_{\mu=1}^{N_{\text{bas}}} C_{\mu i} \, \chi_\mu(\mathbf{r})$$
+</div>
+
+<p>Substituting into the Fock equations and projecting onto each basis function gives the <strong>Roothaan-Hall equations</strong>:</p>
+
+<div class="math-block">
+$$\mathbf{F}\mathbf{C} = \mathbf{S}\mathbf{C}\boldsymbol{\varepsilon}$$
+</div>
+
+<p>where:</p>
+<ul>
+  <li>$\mathbf{F}$ is the <strong>Fock matrix</strong>: $F_{\mu\nu} = \langle\chi_\mu|\hat{f}|\chi_\nu\rangle$ (one-electron + mean-field two-electron terms)</li>
+  <li>$\mathbf{S}$ is the <strong>overlap matrix</strong>: $S_{\mu\nu} = \langle\chi_\mu|\chi_\nu\rangle = \int \chi_\mu^*(\mathbf{r})\,\chi_\nu(\mathbf{r})\,d^3r$</li>
+  <li>$\mathbf{C}$ is the matrix of MO coefficients</li>
+  <li>$\boldsymbol{\varepsilon}$ is the diagonal matrix of orbital energies</li>
+</ul>
+
+<div class="concept-box">
+  <div class="box-title">The Overlap Matrix</div>
+  <p>If the basis functions were orthogonal, $\mathbf{S}$ would be the identity matrix and we would have a standard eigenvalue problem $\mathbf{FC} = \mathbf{C}\boldsymbol{\varepsilon}$. But basis functions on different atoms <strong>overlap</strong>: a nitrogen 2p$_z$ orbital and an oxygen 2s orbital, for instance, share the same region of space. This makes $S_{\mu\nu} \neq 0$ for $\mu \neq \nu$, giving us a <em>generalised</em> eigenvalue problem.</p>
+  <p>We will see the actual numbers shortly.</p>
+</div>
+
+<h3>6.1 The Self-Consistent Field</h3>
+
+<p>The Fock matrix $\mathbf{F}$ depends on the electron density, which depends on the MO coefficients $\mathbf{C}$, which come from diagonalising $\mathbf{F}$. This circular dependency is resolved by iteration:</p>
+
+<ol>
+  <li>Guess an initial density matrix $\mathbf{D}^{(0)}$</li>
+  <li>Build the Fock matrix $\mathbf{F}[\mathbf{D}]$</li>
+  <li>Solve $\mathbf{FC} = \mathbf{SC}\boldsymbol{\varepsilon}$</li>
+  <li>Build a new density $\mathbf{D}^{(k+1)}$ from the occupied MOs</li>
+  <li>If $|\mathbf{D}^{(k+1)} - \mathbf{D}^{(k)}| < \text{threshold}$, we have converged; otherwise go to step 2</li>
+</ol>
+
+<p>This is the <strong>Self-Consistent Field</strong> (SCF) procedure.</p>
+
+<h3>6.2 RHF vs UHF</h3>
+
+<p>For closed-shell molecules (all electrons paired), we use <strong>Restricted Hartree-Fock</strong> (RHF): each spatial orbital holds two electrons (one $\alpha$, one $\beta$).</p>
+
+<p>For open-shell molecules like NO (15 electrons = 8$\alpha$ + 7$\beta$), we need <strong>Unrestricted Hartree-Fock</strong> (UHF): separate Fock matrices and separate MO sets for $\alpha$ and $\beta$ electrons. This allows the $\alpha$ and $\beta$ densities to differ, which is the correct physics for an unpaired electron.</p>
+
+
+<!-- ============================================================ -->
+<!-- 7. OUR HF PROGRAM -->
+<!-- ============================================================ -->
+<h2>7. Our Hartree-Fock Program</h2>
+
+<p>Accompanying this lesson is a fully self-contained HF program: <code>hf_no.py</code>. It implements everything from scratch using only NumPy and SciPy &mdash; no quantum chemistry libraries required.</p>
+
+<h3>7.1 The Integral Engine</h3>
+
+<p>The most complex part of any HF code is computing the molecular integrals. We use the <strong>McMurchie-Davidson</strong> scheme, which expands products of Cartesian Gaussians in Hermite Gaussians:</p>
+
+<div class="math-block">
+$$\chi_a(\mathbf{r} - \mathbf{A}) \cdot \chi_b(\mathbf{r} - \mathbf{B}) = \sum_t E_t^{ab} \, \Lambda_t(\mathbf{r} - \mathbf{P})$$
+</div>
+
+<p>where $E_t^{ab}$ are Hermite expansion coefficients computed recursively, and $\Lambda_t$ are Hermite Gaussians. The integrals we need are:</p>
+
+<ul>
+  <li><strong>Overlap</strong> $S_{\mu\nu}$: how much two basis functions share the same region of space</li>
+  <li><strong>Kinetic energy</strong> $T_{\mu\nu}$: the kinetic energy of an electron in the field of two basis functions</li>
+  <li><strong>Nuclear attraction</strong> $V_{\mu\nu}$: the electron-nucleus Coulomb attraction</li>
+  <li><strong>Electron repulsion integrals</strong> $(\mu\nu|\lambda\sigma)$: the two-electron Coulomb repulsion</li>
+</ul>
+
+<p>For the <strong>Boys function</strong> $F_n(x)$ needed in Coulomb integrals, we use SciPy's confluent hypergeometric function:</p>
+
+<div class="math-block">
+$$F_n(x) = \frac{{}_1F_1(n + \tfrac{1}{2};\, n + \tfrac{3}{2};\, -x)}{2n+1}$$
+</div>
+
+<h3>7.2 Program Structure</h3>
+
+<pre><code>hf_no.py
+├── boys(n, x)                  # Boys function
+├── E(i, j, t, Qx, a, b)       # Hermite expansion coefficients
+├── R(t, u, v, n, p, RPC)       # Hermite Coulomb integrals
+├── overlap_prim / kinetic_prim / nuclear_prim / eri_prim
+├── BasisFunction class         # Contracted GTO with normalisation
+├── S_int / T_int / V_int / ERI_int  # Contracted integrals
+├── build_basis(atoms, basis)   # Assemble basis set
+├── build_integrals(basis)      # Build S, T, V, ERI matrices
+├── sad_guess(basis, atoms)     # Superposition of Atomic Densities
+├── DIIS                        # Convergence acceleration
+├── scf_rhf(...)                # Restricted HF
+├── scf_uhf(...)                # Unrestricted HF
+└── main()                      # CLI interface</code></pre>
+
+<h3>7.3 Running the Program</h3>
+
+<pre><code># Default: NO, UHF, STO-3G
+python hf_no.py
+
+# Water, RHF, STO-3G
+python hf_no.py --molecule H2O --rhf
+
+# Water, RHF, def2-SV(P) with PySCF validation
+python hf_no.py --molecule H2O --rhf --basis def2-svp --validate</code></pre>
+
+
+<!-- ============================================================ -->
+<!-- 8. RUNNING THE CALCULATION -->
+<!-- ============================================================ -->
+<h2>8. Running the Calculation: H<sub>2</sub>O with STO-3G</h2>
+
+<p>Let us run our HF program on water with STO-3G to see the SCF in action. Water has 10 electrons (5 pairs), so we use RHF.</p>
+
+<h3>8.1 The SCF Convergence</h3>
+
+<div class="example-box">
+  <div class="box-title">SCF Output (H<sub>2</sub>O / STO-3G / RHF)</div>
+<pre><code>Basis functions: 7
+Nuclear repulsion energy: 9.1890556287 Eh
+
+RHF SCF (7 basis functions, 10 electrons, 5 occupied)
+Iter         Energy (Eh)            dE       max|dD|
+----------------------------------------------------
+   1      -73.2328111677     -7.32e+01      1.75e+00
+   2      -74.9457761921     -1.71e+00      1.41e-01
+   3      -74.9621068829     -1.63e-02      6.28e-02
+   4      -74.9629758009     -8.69e-04      8.92e-03
+   5      -74.9630121138     -3.63e-05      2.16e-03
+   6      -74.9630140294     -1.92e-06      2.30e-04
+   7      -74.9630140486     -1.92e-08      2.63e-07
+   8      -74.9630140486     -1.28e-13      9.05e-09
+
+Converged in 8 iterations!
+Final RHF Energy: -74.9630140486 Eh</code></pre>
+</div>
+
+<p>Starting from a Superposition of Atomic Densities (SAD) guess, the SCF converges in <strong>8 iterations</strong>. The DIIS (Direct Inversion in the Iterative Subspace) extrapolation drives the energy change below $10^{-10}$ Hartree.</p>
+
+<div class="figure">
+  <img src="figures/fig_scf_convergence.png" alt="SCF convergence">
+  <div class="figure-caption">Figure 6: SCF convergence for H$_2$O / STO-3G. Left: total energy vs iteration. Right: absolute energy change on a log scale, showing near-exponential convergence with DIIS.</div>
+</div>
+
+<h3>8.2 Validation Against PySCF</h3>
+<div class="warning-box">
+  <div class="box-title">Corrected 2026-08-24</div>
+  <p>An earlier version of this table reported the STO-3G water discrepancy as
+  $5 \times 10^{-6}$ and described it as acceptable agreement. It was not: the STO-3G
+  hydrogen basis in <code>hf_no.py</code> carried a wrong second exponent
+  (0.62353024 for a correct 0.62391373). The table&#8217;s own pattern gave it away
+  &#8212; water in def2-SV(P), whose hydrogen was correct, agreed three orders of
+  magnitude better than the same molecule in STO-3G. The table below is regenerated
+  with the corrected basis.</p>
+  <p><strong>Still to redo:</strong> the SCF convergence trace in &#167;8.1 and the
+  figures built from it predate the fix and converge to the old
+  &minus;74.9630140486. The converged energy is now &minus;74.9630189057. The shape
+  of the convergence is unaffected &#8212; it is the same SCF on a basis that differs
+  in the fourth decimal of one exponent &#8212; but the digits shown are stale.</p>
+</div>
+<h3 style="display:none">
+
+<table>
+<tr><th>Molecule</th><th>Basis</th><th>Our Energy (Eh)</th><th>PySCF Energy (Eh)</th><th>Difference</th></tr>
+<tr><td>H$_2$O</td><td>STO-3G</td><td>&minus;74.9630189057</td><td>&minus;74.9630189056</td><td>$7 \times 10^{-11}$</td></tr>
+<tr><td>N$_2$</td><td>STO-3G</td><td>&minus;107.4958933080</td><td>&minus;107.4958933078</td><td>$1.4 \times 10^{-10}$</td></tr>
+<tr><td>H$_2$O</td><td>def2-SV(P)</td><td>&minus;75.9622177873</td><td>&minus;75.9622177859</td><td>$1.5 \times 10^{-9}$</td></tr>
+</table>
+
+<p>Our from-scratch HF code agrees with PySCF (a production-grade quantum chemistry package) to 9&ndash;10 significant figures &#8212; essentially to SCF convergence.</p>
+
+
+<!-- ============================================================ -->
+<!-- 9. THE OVERLAP PROBLEM -->
+<!-- ============================================================ -->
+<h2>9. The Overlap Problem: Why Orthogonalisation Matters</h2>
+
+<p>Now we arrive at the central point of this lesson. Let us look at the overlap matrix $\mathbf{S}$ computed by our program for NO / STO-3G:</p>
+
+<div class="figure">
+  <img src="figures/fig_overlap_matrix.png" alt="Overlap matrix heatmap">
+  <div class="figure-caption">Figure 7: Overlap matrix $\mathbf{S}$ for NO / STO-3G. The diagonal is 1.00 (normalised basis functions). Off-diagonal elements, especially in the N-O inter-atomic block, are large &mdash; up to 0.42. The dashed lines separate the nitrogen (top-left) and oxygen (bottom-right) blocks.</div>
+</div>
+
+<h3>9.1 The Largest Overlaps</h3>
+
+<table>
+<tr><th>$\chi_\mu$</th><th>$\chi_\nu$</th><th>$S_{\mu\nu}$</th><th>Interpretation</th></tr>
+<tr><td>N 2p$_z$</td><td>O 2s</td><td><strong>0.417</strong></td><td>$\sigma$ bonding overlap</td></tr>
+<tr><td>N 2s</td><td>O 2s</td><td>0.362</td><td>s-s overlap across bond</td></tr>
+<tr><td>N 2s</td><td>O 2p$_z$</td><td>&minus;0.352</td><td>s-p$_z$ overlap (antibonding sign)</td></tr>
+<tr><td>N 2p$_z$</td><td>O 2p$_z$</td><td>&minus;0.324</td><td>$\sigma^*$ overlap</td></tr>
+<tr><td>O 1s</td><td>O 2s</td><td>0.237</td><td>Same-atom 1s-2s overlap</td></tr>
+<tr><td>N 1s</td><td>N 2s</td><td>0.235</td><td>Same-atom 1s-2s overlap</td></tr>
+<tr><td>N 2p$_x$</td><td>O 2p$_x$</td><td>0.210</td><td>$\pi$ overlap</td></tr>
+<tr><td>N 2p$_y$</td><td>O 2p$_y$</td><td>0.210</td><td>$\pi$ overlap</td></tr>
+</table>
+
+<p>These overlaps are not small perturbations &mdash; they are <strong>significant fractions</strong> of the diagonal values. The N 2p$_z$ and O 2s orbitals share 42% of their normalised amplitude in space.</p>
+
+<h3>9.2 Why This Matters for HERMES</h3>
+
+<div class="key-box">
+  <div class="box-title">The Problem for Green's Function Coupling</div>
+  <p>In HERMES, we compute the atom-to-atom electronic coupling $G_{rs}$ from the MO coefficients $C_{rk}$ and $C_{sk}$ at atoms $r$ and $s$. The formula is:</p>
+  <div class="math-block">
+  $$G_{rs} = \sum_k \frac{C_{rk} \, C_{sk}}{\varepsilon_k - \varepsilon_F}$$
+  </div>
+  <p>Each product $C_{rk} \cdot C_{sk}$ should represent a genuine <strong>spectral weight</strong> &mdash; the residue of the Green's function pole at energy $\varepsilon_k$. But this is only true if the basis is <strong>orthonormal</strong>: $\mathbf{S} = \mathbf{I}$.</p>
+  <p>In a non-orthogonal basis ($\mathbf{S} \neq \mathbf{I}$), the products $C_{rk} \cdot C_{sk}$ mix contributions from overlapping basis functions on different atoms. The resulting $G_{rs}$ conflates genuine electronic coupling with artifacts of basis function overlap. The number you compute is not the K&auml;ll&eacute;n-Lehmann residue.</p>
+</div>
+
+<h3>9.3 The Way Forward</h3>
+
+<p>To get physically meaningful $G_{rs}$ values, we need to transform from the non-orthogonal AO basis to an orthogonal basis &mdash; specifically, the <strong>Natural Atomic Orbital</strong> (NAO) basis, where $\mathbf{S} = \mathbf{I}$ by construction.</p>
+
+<p>But we cannot just use any orthogonalisation. The standard L&ouml;wdin symmetric orthogonalisation ($\mathbf{S}^{-1/2}$) treats all orbitals equally and scrambles the atomic character. What we need is an orthogonalisation that <strong>preserves chemical meaning</strong> &mdash; that keeps core orbitals looking like core orbitals and valence orbitals looking like valence orbitals, while making them orthogonal.</p>
+
+<p>That is exactly what <strong>Occupancy-Weighted Symmetric Orthogonalisation</strong> (OWSO) does. And that is the subject of the next lesson.</p>
+
+
+<!-- ============================================================ -->
+<!-- 10. SUMMARY -->
+<!-- ============================================================ -->
+<h2>10. Summary</h2>
+
+<div class="concept-box">
+  <div class="box-title">What We Learned</div>
+  <ol>
+    <li><strong>Hydrogen is the ideal</strong>: exact solutions, perfect orthogonality &mdash; $\langle\psi_i|\psi_j\rangle = \delta_{ij}$</li>
+    <li><strong>Many-electron atoms require approximation</strong>: Hartree-Fock replaces the $N$-body problem with a self-consistent one-electron problem</li>
+    <li><strong>Basis functions mimic nature imperfectly</strong>: Gaussians ($e^{-\alpha r^2}$) lack the cusp and correct asymptotic decay, but make integrals tractable</li>
+    <li><strong>STO-3G is the simplest real basis</strong>: 3 Gaussians per orbital, 10 functions for NO. def2-SV(P) is a modern alternative with 30 functions for NO</li>
+    <li><strong>The Roothaan-Hall equations</strong> $\mathbf{FC} = \mathbf{SC}\boldsymbol{\varepsilon}$ are a generalised eigenvalue problem because $\mathbf{S} \neq \mathbf{I}$</li>
+    <li><strong>The overlap matrix reveals the problem</strong>: off-diagonal elements up to 0.42 mean the basis is strongly non-orthogonal</li>
+    <li><strong>For HERMES</strong>: non-orthogonality corrupts the spectral weights $C_{rk} \cdot C_{sk}$, making $G_{rs}$ unreliable. We need to transform to an orthogonal basis that preserves atomic character</li>
+  </ol>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- REFERENCES -->
+<!-- ============================================================ -->
+<h2>References</h2>
+
+<ol>
+  <li>Schr&ouml;dinger, E. &ldquo;Quantisierung als Eigenwertproblem&rdquo;, Ann. Phys. <strong>384</strong>, 361&ndash;376 (1926)</li>
+  <li>Boys, S. F. &ldquo;Electronic Wave Functions&rdquo;, Proc. R. Soc. Lond. A <strong>200</strong>, 542&ndash;554 (1950)</li>
+  <li>Roothaan, C. C. J. &ldquo;New Developments in Molecular Orbital Theory&rdquo;, Rev. Mod. Phys. <strong>23</strong>, 69&ndash;89 (1951)</li>
+  <li>Hehre, W. J.; Stewart, R. F.; Pople, J. A. &ldquo;Self-Consistent Molecular-Orbital Methods. I. Use of Gaussian Expansions of Slater-Type Atomic Orbitals&rdquo;, J. Chem. Phys. <strong>51</strong>, 2657 (1969) [STO-3G]</li>
+  <li>Weigend, F.; Ahlrichs, R. &ldquo;Balanced basis sets of split valence, triple zeta valence and quadruple zeta valence quality&rdquo;, Phys. Chem. Chem. Phys. <strong>7</strong>, 3297&ndash;3305 (2005) [def2-SV(P)]</li>
+  <li>McMurchie, L. E.; Davidson, E. R. &ldquo;One- and two-electron integrals over Cartesian Gaussian functions&rdquo;, J. Comput. Phys. <strong>26</strong>, 218&ndash;231 (1978)</li>
+  <li>Szabo, A.; Ostlund, N. S. <em>Modern Quantum Chemistry</em>, Dover Publications (1996)</li>
+  <li>Pulay, P. &ldquo;Convergence acceleration of iterative sequences. the case of SCF iteration&rdquo;, Chem. Phys. Lett. <strong>73</strong>, 393&ndash;398 (1980) [DIIS]</li>
+</ol>
+
+
+<!-- ============================================================ -->
+<!-- NAVIGATION -->
+<!-- ============================================================ -->
+<div class="nav-footer">
+  <span></span>
+  <a href="02_owso.html">Next: Lesson 2 &mdash; Occupancy-Weighted Symmetric Orthogonalisation &rarr;</a>
+</div>
+
+</body>
+</html>

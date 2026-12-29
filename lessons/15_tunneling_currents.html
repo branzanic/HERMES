@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 15: A Flux, Not an Amplitude</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style><style>
+  dl.gloss { margin: 0.6rem 0 0; }
+  dl.gloss dt { font-weight: 700; color: var(--accent); margin-top: 0.85rem; font-size: 0.95rem; }
+  dl.gloss dt .alt { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  dl.gloss dd { margin: 0.15rem 0 0 0; color: var(--text); }
+  dl.gloss dd .trap { color: var(--warn); }
+  .gcol { columns: 2; column-gap: 2.2rem; }
+  @media (max-width: 760px) { .gcol { columns: 1; } }
+  .gcol dt { break-after: avoid; } .gcol dd { break-inside: avoid; margin-bottom: 0.2rem; }
+  table.num { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 0.9rem 0; }
+  table.num th, table.num td { padding: 0.38rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+  table.num th { font-size: 0.73rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  table.num td.n { font-family: ui-monospace, 'SF Mono', monospace; text-align: right; }
+  table.num tr.hi td { background: rgba(88,166,255,0.08); }
+  .runlabel { font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--text-muted);
+              text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 1.1rem 0; }
+  @media (max-width: 760px) { .vs { grid-template-columns: 1fr; } }
+  .vs > div { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.9rem 1rem; }
+  .vs .hdr { font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.8rem;
+             letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+  .vs .j .hdr { color: var(--accent2); }
+  .vs .g .hdr { color: var(--accent); }
+  .vs p { font-size: 0.88rem; margin: 0.3rem 0; }
+</style>
+</head>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Lesson 15</div>
+  <h1>A Flux, Not an Amplitude</h1>
+  <div class="subtitle">Stuchebrukhov's tunnelling currents make $T_{DA}$ something that
+  <em>flows</em> &#8212; antisymmetric, conserved, and summing to the coupling across any
+  surface you care to draw. $G_{rs}$ does none of those three things, and that is precisely
+  why the manuscript refuses to read a large element as a route</div>
+</div>
+
+<div class="key-box">
+<div class="box-title">The short version</div>
+<p>Take the two diabatic states $|D\rangle$ and $|A\rangle$ at resonance and build, for each
+pair of atoms, the antisymmetrised product of their amplitudes weighted by the coupling
+between them:</p>
+<div class="math-block">
+$$J_{ab} \;=\; \frac{1}{\hbar}\sum_{i\in a}\sum_{j\in b}
+\bigl(H_{ai,bj} - E_0 S_{ai,bj}\bigr)
+\bigl(C^{D}_{ai}C^{A}_{bj} - C^{A}_{ai}C^{D}_{bj}\bigr)$$
+</div>
+<p>That object is a <strong>current</strong>. It is antisymmetric, so it has a direction. It
+is <strong>divergence-free everywhere in the bridge</strong>, so the only source and sink are
+the donor and the acceptor. And the total flux through <em>any</em> surface separating them
+equals the coupling:</p>
+<div class="math-block">
+$$T_{DA} \;=\; \hbar \sum_{a \in S_D} \sum_{b \notin S_D} J_{ab}$$
+</div>
+<p>independent of where the surface is drawn, once it is clear of both ions.
+<strong>$G_{rs}$ has none of these properties</strong> &#8212; it is symmetric, it is not
+conserved, and no spatial sum of it means anything. Both are matrix elements of the bridge
+propagator; only one of them is a flux, and only a flux identifies a route.</p>
+</div>
+
+<h2>0. Index of terms</h2>
+
+<p class="subtitle" style="margin-bottom:0.8rem">Two vocabularies collide here &#8212; the
+hydrodynamic one that comes with currents, and the quantum-chemical one that comes with
+matrix elements.</p>
+
+<div class="concept-box">
+<div class="gcol">
+<dl class="gloss">
+
+<dt>tunnelling current <span class="alt">&#183; interatomic current, $J_{ab}$, $J_{rs}$</span></dt>
+<dd>The probability flux carried between two atoms by the tunnelling electron. Has units of
+energy here, because $\hbar$ is set to one; has a <em>sign</em>, which is a direction.</dd>
+
+<dt>diabatic states <span class="alt">&#183; $|D\rangle$, $|A\rangle$</span></dt>
+<dd>Donor- and acceptor-localised states at the nuclear geometry where they are resonant.
+<span class="trap">These are the expensive ingredient</span> &#8212; the whole method needs
+them, and they are not what a ground-state calculation hands you.</dd>
+
+<dt>dividing surface <span class="alt">&#183; $S_D$</span></dt>
+<dd>Any closed surface with the donor inside and the acceptor outside. Need not be a sphere;
+the theorem holds for any such surface running far enough from both.</dd>
+
+<dt>saturation</dt>
+<dd>That the flux through $S_D$ stops changing once the surface is beyond the physical extent
+of the donor wavefunction. For Ru-modified azurins the authors found saturation radii of
+<strong>6&#8211;8&#8239;&#197;</strong>.</dd>
+
+<dt>divergence <span class="alt">&#183; net outflow, $\sum_b J_{ab}$</span></dt>
+<dd>What flows out of an atom minus what flows in. Zero on every bridge atom; non-zero only
+at the donor and the acceptor, which are the source and the sink.</dd>
+
+<dt>flux vs amplitude</dt>
+<dd>The distinction the whole lesson turns on. A <em>flux</em> is conserved and directed, so
+it can be followed from one place to another. An <em>amplitude</em> is neither.
+<span class="trap">$G_{rs}$ is an amplitude.</span></dd>
+
+<dt>avoided-crossing method</dt>
+<dd>Getting $T_{DA}$ from half the splitting of the two adiabatic states at resonance. Exact,
+and the benchmark the current method is checked against &#8212; but it requires locating the
+resonance geometry precisely.</dd>
+
+<dt>coupling tube</dt>
+<dd>A family of nearly identical paths sharing the same secondary and tertiary structure
+(Lesson&#8239;14, &#167;5). Currents are what make a tube's contribution a number rather
+than a picture.</dd>
+
+</dl>
+</div>
+</div>
+
+<h2>1. The question the pathways model could not answer</h2>
+
+<p>Lesson&#8239;14 &#167;5 expanded the bridge propagator as a signed sum over walks, and
+noted that Beratan&#8211;Onuchic pathways keep a few of those walks and discard the rest.
+That picture has a structural limitation: a walk is a <em>term in a series</em>, and terms in
+a series do not have to add up to anything in particular. You can enumerate walks, score
+them, rank them &#8212; and still not be able to say <em>how much of the coupling goes
+through this region of the protein</em>, because the walks overlap, interfere, and are not
+a partition of anything.</p>
+
+<p>A conserved current fixes exactly that. If the flux is divergence-free in the bridge, then
+whatever crosses a surface on the donor side must cross every later surface too, and the
+total is a single well-defined number. The question &#8220;how much goes through here&#8221;
+acquires an answer, and the answer does not depend on how you enumerated the routes.</p>
+
+<div class="concept-box">
+<div class="box-title">Why this lesson exists</div>
+<p>The manuscript's introduction says the tunnelling-currents method makes
+&#8220;the propagator visible atom by atom&#8221; and that the interatomic currents
+&#8220;are matrix elements of the bridge Green's function.&#8221; Both are true, and together
+they invite a reader to conclude that $G_{rs}$ and $J_{rs}$ are the same sort of thing. They
+are not, and the difference is the reason the siroheme section declines to name a transfer
+route. This lesson derives $J_{rs}$, measures the three properties that make it a current,
+and then puts the two objects side by side on one model.</p>
+</div>
+
+<h2>2. From a matrix element to a current</h2>
+
+<p>Start from the general expression, which is what the azurin paper writes down. For atoms
+$a$ and $b$ carrying orbitals $i$ and $j$:</p>
+
+<div class="math-block">
+$$J_{ab} \;=\; \frac{1}{\hbar}\sum_{i\in a}\sum_{j\in b}
+\bigl(H_{ai,bj} - E_0 S_{ai,bj}\bigr)\,
+\bigl(C^{D}_{ai}C^{A}_{bj} - C^{A}_{ai}C^{D}_{bj}\bigr)$$
+</div>
+
+<p>Two factors, and each is worth naming.</p>
+
+<h3>The coupling factor is $\mathbf{H}-E_0\mathbf{S}$, not $\mathbf{H}$</h3>
+<p>That is the same energy-shifted coupling that appeared in Lesson&#8239;14 &#167;8 when the
+L&#246;wdin partitioning was redone in a non-orthogonal basis. It is not a coincidence: both
+expressions are the same algebra written for a basis whose overlap is not the identity, and
+the azurin calculations use a non-orthogonal extended-H&#252;ckel basis, so the correction is
+live rather than decorative. In an orthonormal basis &#8212; the NAO basis, say &#8212;
+$S_{ai,bj}$ vanishes off the diagonal and the factor collapses to $H_{ab}$.</p>
+
+<h3>The amplitude factor is an antisymmetrised product</h3>
+<p>$C^{D}_{ai}C^{A}_{bj} - C^{A}_{ai}C^{D}_{bj}$ is the donor amplitude at one end times the
+acceptor amplitude at the other, minus the same thing with the ends swapped. Antisymmetry is
+built in at this step, and it is what gives the object a direction. Note also what the
+authors emphasise: these coefficients are <em>exponentially small away from the donor and
+acceptor atoms</em>, which is the mathematical form of &#8220;tunnelling&#8221; &#8212; the
+electron never has appreciable population on the bridge.</p>
+
+<div class="derivation-box">
+<div class="box-title">The orthonormal case, which is all we need to test the properties</div>
+<p>With $\mathbf{S}=\mathbf{I}$, one orbital per site, and $\hbar = 1$:</p>
+<div class="math-block">
+$$J_{ab} \;=\; H_{ab}\,\bigl(D_a A_b - A_a D_b\bigr)$$
+</div>
+<p><strong>Antisymmetry</strong> is immediate, since $H_{ab}=H_{ba}$ and the bracket flips
+sign under $a \leftrightarrow b$.</p>
+<p><strong>Conservation</strong> takes one line. The net outflow from atom $a$ is</p>
+<div class="math-block">
+$$\sum_b J_{ab} = D_a \underbrace{\sum_b H_{ab}A_b}_{\textstyle E_0 A_a}
+                 - A_a \underbrace{\sum_b H_{ab}D_b}_{\textstyle E_0 D_a}
+               = E_0\bigl(D_aA_a - A_aD_a\bigr) = 0$$
+</div>
+<p>which holds <em>provided both diabatic states satisfy the Schr&#246;dinger equation at the
+same energy $E_0$</em>. That is the resonance condition, and it is the hinge: conservation is
+not a property of the formula, it is a property of the formula <em>evaluated at
+resonance</em>. Off resonance the current leaks.</p>
+</div>
+
+<h2>3. The three properties, measured</h2>
+
+<p>A seven-site chain, donor and acceptor at the ends, five bridge sites, degenerate
+terminal energies so the system is at resonance by construction.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; the model</div>
+<div class="runlabel">D &#8211; B1..B5 &#8211; A, $\varepsilon_{D}=\varepsilon_{A}=-1$,
+$\varepsilon_B=0$, $v=t=0.08$, $\hbar=1$</div>
+<table class="num">
+<tr><th>quantity</th><th>value</th></tr>
+<tr><td>the two D/A-like eigenvalues</td><td class="n">&#8722;1.0064, &#8722;1.0064</td></tr>
+<tr><td>$E_0$, their mean</td><td class="n">&#8722;1.00640000</td></tr>
+<tr class="hi"><td>$T_{DA}$, half their splitting</td><td class="n">2.587993e&#8722;07</td></tr>
+<tr><td>$|D\rangle$ amplitudes</td><td class="n">0.9968, &#8722;0.0797, 0.0064, &#8722;0.0005, &#8230;</td></tr>
+</table>
+<p>The donor amplitude falls by roughly an order of magnitude per site &#8212; the exponential
+decay into the bridge that the paper describes.</p>
+</div>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; P1, antisymmetry</div>
+<div class="math-block">$$\max\bigl|J + J^{\mathsf T}\bigr| \;=\; 0.000\times10^{0}$$</div>
+<p>Exact, as the construction requires. Not a numerical result so much as a check that the
+implementation matches the algebra.</p>
+</div>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; P2, conservation: only D and A are sources</div>
+<table class="num">
+<tr><th>site</th><th>net outflow $\sum_b J_{ab}$</th></tr>
+<tr class="hi"><td>D</td><td class="n">&#8722;2.571430e&#8722;07</td></tr>
+<tr><td>B1</td><td class="n">&#8722;1.645715e&#8722;09</td></tr>
+<tr><td>B2</td><td class="n">&#8722;1.053215e&#8722;11</td></tr>
+<tr><td>B3</td><td class="n">&#43;2.043467e&#8722;20</td></tr>
+<tr><td>B4</td><td class="n">&#43;1.053214e&#8722;11</td></tr>
+<tr><td>B5</td><td class="n">&#43;1.645715e&#8722;09</td></tr>
+<tr class="hi"><td>A</td><td class="n">&#43;2.571430e&#8722;07</td></tr>
+</table>
+<p>The donor and acceptor carry equal and opposite net flow, summing to zero to machine
+precision. Every bridge site is divergence-free: at the centre, B3, to one part in
+$10^{13}$ of the total flux. The residual at B1 and B5 is $0.6\%$ of the flux, and it is
+there because my diabatic states are built from the two adiabatic eigenstates rather than
+solved for exactly &#8212; they satisfy the resonance condition only to that accuracy.</p>
+<p>This is the paper's own statement, arrived at numerically: <em>the only regions with a net
+charge flow are the regions around the donor and acceptor atoms.</em></p>
+</div>
+
+<h2>4. The theorem that makes it useful</h2>
+
+<p>If the bridge is divergence-free, then every surface between donor and acceptor carries the
+same flux, and that flux is the coupling. The azurin paper states it as</p>
+
+<div class="math-block">
+$$T_{DA} \;=\; \hbar \sum_{a \in S_D}\ \sum_{b \notin S_D} J_{ab}$$
+</div>
+
+<p>with the condition that $S_D$ be large enough to contain the physical extent of the donor
+wavefunction &#8212; and with the explicit remark that the surface <em>need not be a
+sphere</em>: any dividing surface running sufficiently far from both ions gives the same
+answer. Here is that independence, measured by sliding the cut one site at a time along the
+chain.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; P3, the surface sum saturates and then does not move</div>
+<div class="runlabel">same chain; flux summed across every possible cut, divided by $T_{DA}$</div>
+<table class="num">
+<tr><th>cut placed after</th><th>$\sum J$ across the cut</th><th>ratio to $T_{DA}$</th></tr>
+<tr><td>D</td><td class="n">&#8722;2.571430e&#8722;07</td><td class="n">0.993600</td></tr>
+<tr><td>B1</td><td class="n">&#8722;2.587887e&#8722;07</td><td class="n">0.999959</td></tr>
+<tr class="hi"><td>B2</td><td class="n">&#8722;2.587992e&#8722;07</td><td class="n">1.000000</td></tr>
+<tr class="hi"><td>B3</td><td class="n">&#8722;2.587992e&#8722;07</td><td class="n">1.000000</td></tr>
+<tr class="hi"><td>B4</td><td class="n">&#8722;2.587887e&#8722;07</td><td class="n">0.999959</td></tr>
+<tr><td>B5</td><td class="n">&#8722;2.571430e&#8722;07</td><td class="n">0.993600</td></tr>
+</table>
+<p>Cut immediately past the donor and you capture $99.36\%$ &#8212; the surface is still inside
+the donor's own amplitude. One site further out, $99.996\%$. Two sites out and it is
+<strong>1.000000</strong>, and stays there. That is saturation, and the plateau in the middle
+is the content of the theorem: <em>where</em> you draw the surface stops mattering.</p>
+<p>The overall sign is a convention &#8212; it records which way the flux runs, donor to
+acceptor or the reverse. In azurin the authors report saturation radii of
+<strong>6&#8211;8&#8239;&#197;</strong>, which is the same statement in a real protein: get
+clear of the metal ion and the number settles.</p>
+</div>
+
+<div class="concept-box">
+<div class="box-title">And it agrees with the exact answer</div>
+<p>For the His122 construct the paper reports that the current method returns
+<em>exactly</em> the same matrix element as the avoided-crossing calculation,
+$0.38$&#8239;cm$^{-1}$. So tunnelling currents are not an approximation to $T_{DA}$ at all
+&#8212; given the diabatic states, they are an alternative exact route to it. The authors are
+careful that the <em>absolute</em> value is set by the standard extended-H&#252;ckel
+parameters they used and could be revised with better parameterisation; what the comparison
+establishes is the agreement between methods, not the accuracy of the number.</p>
+</div>
+
+<h2>5. Parallel routes: what a flux buys that an amplitude cannot</h2>
+
+<p>On a chain there is only one way across, so conservation is almost tautological. Put two
+branches between donor and acceptor and the method starts earning its keep: the flux divides
+between them, and because it is conserved, the division is a <em>partition</em> &#8212; the
+branch currents must add to the total.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; a two-branch bridge</div>
+<div class="runlabel">D &#8594; (upper: a1&#8211;a2, hopping $t_u$ | lower: b1&#8211;b2,
+hopping $t_\ell$) &#8594; A, $v=0.08$</div>
+<table class="num">
+<tr><th>$t_u$</th><th>$t_\ell$</th><th>$T_{DA}$</th><th>flux, upper</th><th>flux, lower</th><th>sum / $T_{DA}$</th></tr>
+<tr><td class="n">0.08</td><td class="n">0.08</td><td class="n">9.9210e&#8722;04</td><td class="n">&#8722;4.9598e&#8722;04</td><td class="n">&#8722;4.9598e&#8722;04</td><td class="n">0.99985</td></tr>
+<tr><td class="n">0.08</td><td class="n">0.04</td><td class="n">7.4302e&#8722;04</td><td class="n">&#8722;4.9606e&#8722;04</td><td class="n">&#8722;2.4688e&#8722;04</td><td class="n">0.99991</td></tr>
+<tr><td class="n">0.08</td><td class="n">0.02</td><td class="n">6.1945e&#8722;04</td><td class="n">&#8722;4.9609e&#8722;04</td><td class="n">&#8722;1.2331e&#8722;04</td><td class="n">0.99992</td></tr>
+<tr class="hi"><td class="n">0.08</td><td class="n">&#8722;0.08</td><td class="n">2.2204e&#8722;16</td><td class="n">&#8722;4.9605e&#8722;04</td><td class="n">&#43;4.9605e&#8722;04</td><td class="n">0.00000</td></tr>
+</table>
+<p>Equal branches split the flux exactly in half. Halve the lower hopping and the lower branch
+carries almost exactly half as much, while the upper is untouched &#8212; so the two routes
+are being measured independently, and the sum tracks $T_{DA}$ to five figures throughout.</p>
+<p><strong>The last row is the one to keep.</strong> Flip the sign of the lower hopping and the
+two branches carry equal and <em>opposite</em> flux, $\mp 4.96\times10^{-4}$, each of them
+large. The total coupling is $2.2\times10^{-16}$ &#8212; machine zero. Complete destructive
+interference, and the currents show you exactly where it came from: two routes, each strongly
+conducting, cancelling at the acceptor.</p>
+</div>
+
+<div class="concept-box">
+<div class="box-title">This is the Regan&#8211;Onuchic claim, made per-route</div>
+<p>Lesson&#8239;14 ended with their observation that two tubes of similar magnitude and
+opposite sign suppress the total, so that <em>destroying one tube could increase the overall
+coupling</em>. The last row above is that statement in its purest form: delete either branch
+and $T_{DA}$ jumps from $10^{-16}$ to $5\times10^{-4}$, twelve orders of magnitude, by
+removing a conducting pathway.</p>
+<p>What currents add is that the cancellation is <strong>visible and quantified before the
+fact</strong>. A pathway enumeration gives you two routes and two scores and no way to know
+they will annihilate; the flux gives you $-4.96\times10^{-4}$ and $+4.96\times10^{-4}$ and
+the sign is right there.</p>
+</div>
+
+<h2>6. $J_{rs}$ and $G_{rs}$ are not the same object</h2>
+
+<p>Both are matrix elements built from the bridge propagator. The manuscript says so, and it is
+true. But evaluate both on the same seven-site chain at the same $E_0$ and they behave
+nothing alike.</p>
+
+<div class="vs">
+<div class="j">
+<div class="hdr">$J_{rs}$ &#8212; A FLUX</div>
+<p><strong>Antisymmetric.</strong> $J+J^{\mathsf T}=0$ exactly, so it has a direction.</p>
+<p><strong>Conserved.</strong> Net outflow over the bridge: $\le 1.6\times10^{-9}$.</p>
+<p><strong>Has a spatial sum rule.</strong> $\hbar\sum J$ across any dividing surface
+$= T_{DA}$, to 1.000000.</p>
+<p><strong>Partitions.</strong> Branch fluxes add to the total.</p>
+<p><strong>Needs</strong> diabatic $|D\rangle$ and $|A\rangle$ at resonance.</p>
+<p><strong>Licence:</strong> identifies a route.</p>
+</div>
+<div class="g">
+<div class="hdr">$G_{rs}$ &#8212; AN AMPLITUDE</div>
+<p><strong>Symmetric.</strong> $G=G^{\mathsf T}$, so there is no direction to read.</p>
+<p><strong>Not conserved.</strong> Row sums over the bridge reach $2.8\times10^{5}$.</p>
+<p><strong>No spatial sum rule.</strong> Summing $G_{rs}$ over a surface means nothing.</p>
+<p><strong>Does not partition.</strong> Elements are not shares of anything.</p>
+<p><strong>Needs</strong> one converged ground-state calculation.</p>
+<p><strong>Licence:</strong> a descriptor. Ratios only.</p>
+</div>
+</div>
+
+<div class="warning-box">
+<div class="box-title">The number that settles it</div>
+<p>On the identical model: the largest net outflow over the bridge is
+$1.6\times10^{-9}$ for $J$ and $2.8\times10^{5}$ for $G$ &#8212; fourteen orders of
+magnitude apart. $G_{rs}$ is not approximately conserved. It is not conserved at all, and it
+was never meant to be: it is a resolvent element, and a resolvent has no continuity equation.</p>
+<p>So &#8220;both are matrix elements of the bridge Green's function&#8221; is a true sentence
+that licenses nothing. <strong>This is the formal content of the manuscript's standing
+refusal</strong> &#8212; that $G_{rs}$ &#8220;carries no information about which atoms the
+amplitude traverses&#8221; and that &#8220;a large element is not evidence of a route.&#8221;
+A flux can be followed from a source to a sink. A symmetric, unconserved amplitude has no
+source, no sink and no direction, so there is nothing to follow.</p>
+</div>
+
+<h3>Which is why siroheme reads the way it does</h3>
+<p>The siroheme section finds a large Fe&#8211;Fe element and declines to call it a transfer
+pathway, noting that the bridging sulfur sits $1.24$&#8239;&#197; off the
+Fe$\cdots$Fe line and that nothing distinguishes a through-space route from
+Fe&#8211;S&#8211;Fe superexchange. With currents that question would be answerable: you would
+draw a surface between the two irons and see how much flux crosses it, and whether it crosses
+near the sulfur or around it. With $G_{rs}$ it is not answerable, and the section says so
+rather than guessing. The caution is not timidity &#8212; it is the correct reading of which
+object is in hand.</p>
+
+<h2>7. What each one costs</h2>
+
+<p>If currents answer more questions, the obvious objection is: why does HERMES not compute
+them? The answer is in the ingredient list.</p>
+
+<table class="num">
+<tr><th style="width:26%"></th><th>tunnelling currents</th><th>$G_{rs}$</th></tr>
+<tr><td>needs</td><td>diabatic $|D\rangle$ and $|A\rangle$, at a geometry where they are
+    resonant</td><td>the converged orbitals of one ground-state calculation</td></tr>
+<tr><td>how they are got</td><td>perturbation theory, or diagonalising a large region around
+    each ion</td><td>read from the output file</td></tr>
+<tr><td>the hard part</td><td>locating the resonance geometry, and getting the amplitude
+    <em>tails</em> right</td><td>choosing $E_\mathrm{F}$</td></tr>
+<tr><td>scales to</td><td>a protein region around two specified redox centres</td>
+    <td>cytochrome $c$, 1736 atoms, 13&#8239;810 basis functions</td></tr>
+<tr><td>gives you</td><td>a conserved, directed flux &#8212; a route</td>
+    <td>an atom-pair descriptor &#8212; ratios</td></tr>
+</table>
+
+<p>The azurin paper is candid about where the cost sits, and two of its remarks are the reason
+currents are attractive rather than merely elegant. First, you do not need the diabatic
+wavefunctions everywhere &#8212; only in the region of the dividing surface. Second, the
+method does not require exactly matching the donor and acceptor energies, as the
+avoided-crossing calculation does; the authors put the saving in locating the tunnelling
+transition state at <strong>six orders of magnitude</strong>.</p>
+
+<div class="concept-box">
+<div class="box-title">The trade HERMES makes, stated plainly</div>
+<p>$G_{rs}$ is the <em>weaker</em> object. It is symmetric, unconserved, and licenses only
+ratios. In exchange it needs nothing but a converged ground state, which is why the same
+engine runs on benzene and on a 1736-atom protein, and why the spectral input can be swapped
+from Kohn&#8211;Sham through $GW$/BSE to CASPT2 Dyson orbitals without touching the engine.
+Tunnelling currents cannot be fed a Dyson orbital spectrum or run on a whole cytochrome; they
+answer a sharper question in a narrower setting. Neither dominates &#8212; but they should not
+be confused, and a claim available to one is not available to the other.</p>
+</div>
+
+<h2>8. Azurin: what the 1997 paper actually delivered</h2>
+
+<p>The application the manuscript cites is Daizadeh, Gehlen and Stuchebrukhov's study of three
+Ru-modified azurins &#8212; the His122, His124 and His126 constructs, systems synthesised and
+studied experimentally by Gray and co-workers. It is worth being exact about what the paper
+sets out to do, because it is easy to over-read.</p>
+
+<table class="num">
+<tr><th style="width:30%">what it is</th><th>what it reports</th></tr>
+<tr><td>a <em>methods comparison</em></td><td>perturbation theory, exact diagonalisation and
+    tunnelling currents, run on the same three molecules and set against each other</td></tr>
+<tr><td>its headline conclusion</td><td>perturbation theory agrees with the exact calculation
+    <em>provided the symmetry of the zeroth-order donor and acceptor functions is chosen
+    correctly</em> &#8212; and it supplies a procedure for constructing them</td></tr>
+<tr><td>the currents result</td><td>for His122, identical to the avoided-crossing value,
+    $0.38$&#8239;cm$^{-1}$; saturation radii of 6&#8211;8&#8239;&#197;</td></tr>
+<tr><td>conditions</td><td>non-orthogonal extended-H&#252;ckel basis, tunnelling energy
+    $E_0 = -11.1$&#8239;eV</td></tr>
+<tr><td>its own caveat</td><td>the <em>absolute</em> matrix element is fixed by the standard
+    extended-H&#252;ckel parameters used, and would move with better parameterisation</td></tr>
+</table>
+
+<div class="warning-box">
+<div class="box-title">A claim in the manuscript this reference does not support</div>
+<p>The introduction currently reads:</p>
+<p style="padding-left:1rem"><em>&#8220;Application to ruthenium-modified azurin reproduced
+measured couplings and identified the dominant current-carrying
+residues.&#8221;</em>&#8239;<code>\cite{Daizadeh1997}</code></p>
+<p><strong>The first half is not in that paper.</strong> It reports no comparison against
+measured couplings. What it says is that its accuracy would be <em>sufficient</em> to make
+such a comparison &#8212; a statement about capability &#8212; and in the same breath it warns
+that the absolute value is a property of the extended-H&#252;ckel parameterisation. A
+methods-agreement result is being read as an experimental validation.</p>
+<p><strong>The second half is plausible but belongs elsewhere.</strong> Identifying which
+residues carry the current is the subject of the method papers &#8212; the manuscript already
+cites <code>Stuchebrukhov1996</code> one sentence earlier for exactly that line of work.</p>
+<p>A version that both references support:</p>
+<p style="padding-left:1rem"><code>Applied to ruthenium-modified azurin, the method returns the
+same matrix element as an exact avoided-crossing calculation and resolves which residues
+carry the current.\cite{Stuchebrukhov1996,Daizadeh1997}</code></p>
+<p>That keeps the force of the sentence, drops a claim the source does not make, and puts each
+half with the paper that earns it.</p>
+</div>
+
+<h2>9. Traps</h2>
+
+<table class="num">
+<tr><th style="width:32%">Trap</th><th>What is actually true</th></tr>
+<tr><td>&#8220;Currents are another approximation to $T_{DA}$&#8221;</td>
+    <td>Given the diabatic states they are an <em>exact</em> route to it &#8212; identical to
+    avoided crossing on His122. The approximation lives in obtaining
+    $|D\rangle$ and $|A\rangle$, not in the current formula.</td></tr>
+<tr><td>&#8220;Conservation is a property of the formula&#8221;</td>
+    <td>It follows only when both diabatic states satisfy the Schr&#246;dinger equation at the
+    same $E_0$. Off resonance the bridge leaks, and the surface sum stops being
+    surface-independent.</td></tr>
+<tr><td>&#8220;The dividing surface has to be a sphere&#8221;</td>
+    <td>Any surface with the donor inside and the acceptor outside, run far enough from both.
+    The sphere is the convenient choice for measuring saturation, not a requirement.</td></tr>
+<tr><td>&#8220;Saturation means convergence of the calculation&#8221;</td>
+    <td>It means the surface has cleared the donor's own amplitude. Inside that radius you are
+    measuring part of the donor, not the bridge &#8212; which is the 0.9936 in &#167;4.</td></tr>
+<tr><td>&#8220;A large $J_{rs}$ marks an important atom&#8221;</td>
+    <td>Only with its sign. Two routes can each carry large flux and annihilate
+    (&#167;5, last row): large currents are compatible with zero coupling.</td></tr>
+<tr><td>&#8220;$J_{rs}$ and $G_{rs}$ are both propagator elements, so both locate the
+    coupling&#8221;</td>
+    <td>Both are propagator elements; one is conserved and directed and one is not. Fourteen
+    orders of magnitude separate their bridge divergences.</td></tr>
+<tr><td>&#8220;The azurin numbers are absolute couplings&#8221;</td>
+    <td>They are extended-H&#252;ckel numbers, and the authors say so. The agreement
+    <em>between methods</em> is the result.</td></tr>
+</table>
+
+<h2>10. Where this lands in the paper</h2>
+
+<table class="num">
+<tr><th style="width:30%">Place</th><th>What of this lesson is in play</th></tr>
+<tr><td>Introduction, the Stuchebrukhov sentence</td>
+    <td>&#167;2 and &#167;4. Also the correction in &#167;8 &#8212; the azurin claim as
+    written is not supported by <code>Daizadeh1997</code>.</td></tr>
+<tr><td>Introduction, the Beratan&#8211;Onuchic sentence</td>
+    <td>&#167;1 and &#167;5: currents are what turn a tube's contribution from a picture into
+    a number, and &#167;5's last row is the interference that sentence describes.</td></tr>
+<tr><td>Siroheme, <code>sec:siro_dchannel</code></td>
+    <td>&#167;6. &#8220;$G_{rs}$ carries no information about which atoms the amplitude
+    traverses&#8221; is the statement that $G$ is not a flux. A current would have answered
+    the Fe&#8211;S&#8211;Fe question; an amplitude cannot.</td></tr>
+<tr><td>Siroheme, <code>sec:siro_validity</code></td>
+    <td>&#167;7. Both irons inside the quantum region is exactly the partition in which no
+    $T_{DA}$ factorisation holds &#8212; and also the setting where diabatic donor and
+    acceptor states are not available, so currents are not a fallback.</td></tr>
+<tr><td>Theory, <code>sec:grs_theory</code></td>
+    <td>&#167;6's symmetry argument. $G_{rs}=G_{sr}$ is a one-line consequence of the
+    resolvent being symmetric, and it is why no direction can be read off it.</td></tr>
+<tr><td>SI &#167;S1.6, single-contact row</td>
+    <td>&#167;2. The general coupling is the bilinear form
+    $\sum_{r\in D}\sum_{s\in A}V_{Dr}G_{rs}V_{sA}$, and the current expression carries exactly
+    that double sum over entrance and exit orbitals &#8212; multiple contacts are native to
+    it, where for $G_{rs}$ they are an uncontrolled approximation.</td></tr>
+<tr><td>SI &#167;S1.5, <code>eq:tda_nonorth</code></td>
+    <td>&#167;2's $\mathbf{H}-E_0\mathbf{S}$ factor. The same overlap correction, in a method
+    that lives in a non-orthogonal basis by default.</td></tr>
+<tr><td><a href="14_lowdin_partitioning.html">Lesson 14</a> &#167;5</td>
+    <td>Walks are terms in a series; currents are a conserved flux. The step from one to the
+    other is &#167;1.</td></tr>
+</table>
+
+<div class="key-box">
+<div class="box-title">Four sentences to take away</div>
+<ol>
+<li>A tunnelling current is the antisymmetrised product of donor and acceptor amplitudes
+weighted by the overlap-corrected coupling &#8212; and antisymmetry gives it a direction that
+no symmetric matrix element can have.</li>
+<li>Conservation holds at resonance and only at resonance, and it is what makes the flux
+through any dividing surface equal $T_{DA}$ &#8212; measured here as $1.000000$ once the
+surface clears the donor, and as 6&#8211;8&#8239;&#197; in real azurin.</li>
+<li>Because the flux partitions, parallel routes get individual numbers that add up, so two
+branches carrying $\mp 4.96\times10^{-4}$ and summing to $2\times10^{-16}$ display their own
+cancellation.</li>
+<li>$G_{rs}$ shares the propagator with $J_{rs}$ and shares none of its licences: symmetric,
+unconserved by fourteen orders of magnitude, no spatial sum rule &#8212; which is exactly why
+the manuscript reports ratios and refuses to name routes.</li>
+</ol>
+</div>
+
+<div class="nav-footer">
+<a href="14_lowdin_partitioning.html">&#8592; Lesson 14: Eliminating the Bridge</a>
+<a href="16_diabatic_couplings.html">Lesson 16: A Scalar and a Matrix &#8594;</a>
+</div>
+
+</body>
+</html>

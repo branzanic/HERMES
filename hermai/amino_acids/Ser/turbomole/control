@@ -1,0 +1,89 @@
+$title
+$symmetry c1
+$user-defined bonds    file=coord
+$coord    file=coord
+$optimize
+ internal   off
+ redundant  off
+ cartesian  on
+ global     off
+ basis      off
+$atoms
+n  1                                                                           \
+   basis =n def2-SVP
+c  2-3,5                                                                       \
+   basis =c def2-SVP
+o  4,6-7                                                                       \
+   basis =o def2-SVP
+h  8-14                                                                        \
+   basis =h def2-SVP
+$basis    file=basis
+$scfmo    file=mos
+$closed shells
+ a       1-28                                   ( 2 )
+$scfiterlimit      500
+$thize     0.10000000E-04
+$thime        5
+$scfdamp   start=0.300  step=0.050  min=0.100
+$scfintunit
+ unit=30       size=0        file=twoint
+$scfdiis
+$maxcor    500 MiB  per_core
+$scforbitalshift  automatic=.1
+$drvopt
+   cartesian  on
+   basis      off
+   global     off
+   hessian    on
+   dipole     on
+   nuclear polarizability
+$interconversion  off
+   qconv=1.d-7
+   maxiter=25
+$coordinateupdate
+   dqmax=0.3
+   interpolate  on
+   statistics    5
+$forceupdate
+   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
+   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
+$forceinit on
+   diag=default
+$energy    file=energy
+$grad    file=gradient
+$forceapprox    file=forceapprox
+$dft
+    functional   libxc 401
+    gridsize   m4
+$scfconv        7
+$rundimensions
+   natoms=14
+   nbf(CAO)=140
+   nbf(AO)=133
+$last step     force
+$xctype hybrid-GGA X= 0.20000 (not to be modified here)
+$last SCF energy change = -.15653200E-06
+$charge from dscf
+          0.000 (not to be modified here)
+$dipole from force
+  x    -0.89940815445908    y     0.28921360734382    z     1.48843995014007    a.u.
+   | dipole | =    4.4810348727  debye
+$optinfo       file=optinfo
+$hessapprox   file=hessapprox
+$orbital_max_rnorm 0.25385281349031E-04
+$dipgrad    file=dipgrad
+$hessian (projected)    file=hessian
+$vibrational normal modes    file=vib_normal_modes
+$vibrational reduced masses
+   6.0514441751   8.4504306866   4.9508993655   6.3871310907   7.0362699263
+   8.0964515463   4.1509261492   2.8045114608   5.0433020556   1.1424981591
+   1.1957956395   4.2052457704   3.8048879683   2.8110659161   6.0160667627
+   3.4201539288   6.8313909474   1.9519739308   2.2922149570   1.2638139716
+   1.3654720501   1.9958444294   1.7121150871   1.8413778604   2.7525876755
+   1.7079355404   2.3668913901   1.3541055006   1.2713939072   1.3680041588
+   1.3328924005   1.7324565102   1.0928268332   1.0997644576  10.4058058576
+   1.0811230389   1.0641841209   1.1089074311   1.0651778981   1.0553249799
+   1.0895348694   1.0668614025
+$nvibro       42
+$vibrational spectrum    file=vibspectrum
+$end

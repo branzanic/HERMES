@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7: When One Determinant Is Not Enough &#8212; CASSCF, CASPT2 and Dyson Orbitals</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: {
+      ready: () => {
+        MathJax.startup.defaultReady();
+        document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3');
+      }
+    }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- HEADER -->
+<!-- ============================================================ -->
+<div class="lesson-header">
+  <div class="series">HERMES Lesson Series</div>
+  <h1>Lesson 7: When One Determinant Is Not Enough &#8212; CASSCF, CASPT2 and Dyson Orbitals</h1>
+  <div class="subtitle">Multiconfigurational wavefunctions, the exact spectral representation, and what it takes to feed them through the same $G_{rs}$ engine</div>
+</div>
+
+
+<!-- ============================================================ -->
+<h2>1. Where a Single Determinant Runs Out</h2>
+
+<p>Every method in Lessons 1&#8211;6 rests on one Slater determinant. Hartree&#8211;Fock, Kohn&#8211;Sham, $GW$ on top of Kohn&#8211;Sham, BSE on top of $GW$ &#8212; all of them start from a single reference and correct it. That works whenever one electronic configuration dominates.</p>
+
+<p>Sometimes none does. The signature is a <em>vanishing frontier gap</em>: when HOMO and LUMO are degenerate, there is no reason to occupy one and not the other, and the SCF has no gradient to order them by.</p>
+
+<div class="warning-box">
+  <div class="box-title">A real case from this project</div>
+  <p>The <code>final_O2_doublet</code> state of the exchange-enhanced LPMO model was run with unrestricted BP86 and quadratically-convergent SCF. Across <strong>all 105 macro-iterations</strong> its $\beta$ HOMO&#8211;LUMO gap stayed at</p>
+  <div class="math-block">
+  $$\Delta_\beta = 0.000 \pm 0.005\ \text{Ha}, \qquad \max = 0.009\ \text{Ha}$$
+  </div>
+  <p>The SCF needed <strong>105 fallbacks to scaled steepest descent</strong> and 32 hours of wall time, and still did not converge. The $\alpha$ channel, with a healthy gap of $+0.025$ to $+0.05$ Ha, converged without complaint.</p>
+  <p>That is not a convergence nuisance to be tuned away. A degenerate frontier is what multiconfigurational character <em>looks like</em> from inside a single-determinant code.</p>
+</div>
+
+<p>O$_2$ itself is the minimal example: its ground state $X\,^3\Sigma_g^-$ has two singly-occupied degenerate $\pi^*$ orbitals. Writing it as one determinant is already a compromise.</p>
+
+
+<!-- ============================================================ -->
+<h2>2. The Multiconfigurational Answer: CASSCF</h2>
+
+<p>A Complete Active Space SCF wavefunction is a linear combination of <em>all</em> determinants that can be formed by distributing $n$ electrons among $m$ chosen orbitals:</p>
+
+<div class="math-block">
+$$|\Psi_{\text{CAS}}\rangle = \sum_I c_I\, |\Phi_I\rangle$$
+</div>
+
+<p>The orbitals are partitioned into three sets:</p>
+
+<ul>
+  <li><strong>Inactive</strong> &#8212; doubly occupied in every determinant</li>
+  <li><strong>Active</strong> &#8212; occupation free to vary; this is the CAS$(n,m)$</li>
+  <li><strong>Virtual</strong> &#8212; empty in every determinant</li>
+</ul>
+
+<p>Both the CI coefficients $c_I$ <em>and</em> the orbitals are optimised together. The active space is a modelling choice, and it is the single most consequential decision in the calculation &#8212; Section 8 shows exactly how consequential.</p>
+
+<div class="example-box">
+  <div class="box-title">O$_2$, CAS(12,8), def2-SVP &#8212; natural orbital occupations</div>
+  <div class="math-block">
+  $$2.000\ \ 2.000\ \ 1.999\ \ 1.997\ \ 1.962\ \ 1.962\ \ 1.960\ \ \mathbf{1.038}\ \ \mathbf{1.038}\ \ 0.045$$
+  </div>
+  <p>Sum $= 16.0000$, the electron count. The two bold entries are the singly-occupied $\pi^*$ pair &#8212; the triplet. The trailing $0.045$ is correlation leaking into a nominally empty orbital.</p>
+  <p><strong>These are fractional.</strong> No single determinant produces occupations like this, and that fact has direct consequences for HERMES (Section 6).</p>
+</div>
+
+
+<!-- ============================================================ -->
+<h2>3. CASPT2: Dynamic Correlation on Top</h2>
+
+<p>CASSCF captures <em>static</em> correlation &#8212; the near-degeneracy that forced us here. It does not capture <em>dynamic</em> correlation, the short-range electron avoidance that a large virtual space describes. CASPT2 adds it as second-order perturbation theory on the CAS reference.</p>
+
+<p>The difference is not cosmetic. For the O$_2$ first ionisation potential:</p>
+
+<table>
+  <thead>
+    <tr><th>Level</th><th>IP (eV)</th><th>Error vs experiment (12.07 eV)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>CASSCF</td><td>10.841</td><td>$-1.229$</td></tr>
+    <tr><td><strong>CASPT2</strong></td><td><strong>12.121</strong></td><td><strong>$+0.051$</strong></td></tr>
+  </tbody>
+</table>
+
+<p>A 1.23 eV error becomes 0.05 eV. Any pole used quantitatively must come from CASPT2, not CASSCF &#8212; a point that turns out to matter enormously in Section 7.</p>
+
+
+<!-- ============================================================ -->
+<h2>4. The Exact Green&#8217;s Function, and Dyson Orbitals</h2>
+
+<p>HERMES computes</p>
+
+<div class="math-block">
+$$G_{rs} = \sum_k \frac{C_{rk}\,C_{sk}}{E_F - \varepsilon_k}$$
+</div>
+
+<p>and the paper describes this as the K&#228;ll&#233;n&#8211;Lehmann spectral representation. With Kohn&#8211;Sham input that description is <em>aspirational</em>: $C_{rk}$ are canonical MO coefficients and $\varepsilon_k$ are orbital energies. The exact many-body object has the identical shape but different content:</p>
+
+<div class="math-block">
+$$G_{rs}(\omega) = \underbrace{\sum_n \frac{d^{\,n}_r d^{\,n}_s}{\omega - \varepsilon_n}}_{\text{addition, } \varepsilon_n = -\text{EA}_n} \; + \; \underbrace{\sum_m \frac{d^{\,m}_r d^{\,m}_s}{\omega - \varepsilon_m}}_{\text{removal, } \varepsilon_m = -\text{IP}_m}$$
+</div>
+
+<div class="key-box">
+  <div class="box-title">The correspondence</div>
+  <table>
+    <thead><tr><th></th><th>zeroth-order (Kohn&#8211;Sham)</th><th>exact</th></tr></thead>
+    <tbody>
+      <tr><td>weights</td><td>MO coefficients $C_{rk}$</td><td><strong>Dyson orbitals</strong> $d^{\,n}_r = \langle\Psi_0^N|a_r|\Psi_n^{N-1}\rangle$</td></tr>
+      <tr><td>poles</td><td>orbital energies $\varepsilon_k$</td><td><strong>exact IPs / EAs</strong> $E_n^{N\pm1} - E_0^N$</td></tr>
+      <tr><td>pole strength</td><td>1 by construction</td><td>$\|d^{\,n}\|^2 \le 1$</td></tr>
+    </tbody>
+  </table>
+  <p>Koopmans&#8217; theorem is precisely the approximation that collapses the right column into the left. So multireference theory does not need a new equation &#8212; it supplies exact quantities for the equation already implemented.</p>
+</div>
+
+<h3>4.1 What a Dyson orbital actually is</h3>
+
+<p>Take the $N$-electron ground state and one particular $(N\!-\!1)$-electron final state. Integrate their product over all coordinates <em>except one</em>:</p>
+
+<div class="math-block">
+$$d^{\,n}(\mathbf{x}_1) = \sqrt{N} \int \Psi_0^N(\mathbf{x}_1,\mathbf{x}_2,\dots,\mathbf{x}_N)\, \left[\Psi_n^{N-1}(\mathbf{x}_2,\dots,\mathbf{x}_N)\right]^{*} d\mathbf{x}_2 \cdots d\mathbf{x}_N$$
+</div>
+
+<p>What survives is a function of one coordinate &#8212; an <em>orbital</em>. In second quantisation it is simply the matrix element of an annihilation operator,</p>
+
+<div class="math-block">
+$$d^{\,n}_r = \langle \Psi_n^{N-1} |\, a_r \,| \Psi_0^N \rangle, \qquad d^{\,n}(\mathbf{x}) = \sum_r d^{\,n}_r\, \phi_r(\mathbf{x})$$
+</div>
+
+<p>which is exactly the coefficient vector HERMES receives. Read it as an amplitude: <strong>the probability amplitude that removing an electron from the exact correlated ground state leaves the system in precisely final state $n$</strong>. There is one Dyson orbital <em>per final state</em>, not one per orbital &#8212; a distinction that matters as soon as correlation is strong.</p>
+
+<h3>4.2 Why this reduces to &#8220;an orbital&#8221; in the familiar case</h3>
+
+<p>Suppose $\Psi_0^N$ really is a single determinant, and $\Psi_n^{N-1}$ is that same determinant with spin-orbital $k$ deleted. Then the integral above collapses: every other column matches, orthonormality kills the cross terms, and what remains is</p>
+
+<div class="math-block">
+$$d^{\,n} = \phi_k, \qquad \|d^{\,n}\|^2 = 1$$
+</div>
+
+<p>The Dyson orbital <em>is</em> the canonical molecular orbital, with unit norm, and the pole sits at $-\varepsilon_k$. <strong>That is Koopmans&#8217; theorem</strong> &#8212; not as a separate approximation bolted on, but as the single-determinant limit of the exact object. Everything HERMES did in Lessons 1&#8211;6 lives at that limit.</p>
+
+<div class="concept-box">
+  <div class="box-title">The generalisation is unavoidable, not optional</div>
+  <p>Once $\Psi_0^N$ is a genuine multiconfigurational sum $\sum_I c_I \Phi_I$, no single $\phi_k$ can absorb the integral. Different determinants in the expansion overlap different final states, and the result is a function that is <em>shaped like</em> an orbital but is no longer any orbital of any basis. It is the honest answer to &#8220;which orbital did the electron leave from?&#8221; when the question has no exact answer.</p>
+</div>
+
+<h3>4.3 The pole strength, and what the missing norm means</h3>
+
+<p>Because $d^{\,n}$ is not normalised, its squared norm carries information:</p>
+
+<div class="math-block">
+$$\gamma_n = \|d^{\,n}\|^2 = \langle d^{\,n} | d^{\,n}\rangle, \qquad 0 \le \gamma_n \le 1$$
+</div>
+
+<p>$\gamma_n$ is the <strong>pole strength</strong> (also spectroscopic factor, or spectral weight). Within the sudden approximation it is the <em>intensity of that peak in a photoelectron spectrum</em> &#8212; a measurable quantity, not a bookkeeping device.</p>
+
+<ul>
+  <li>$\gamma_n \to 1$: the ionisation is a clean one-electron process. The orbital picture holds.</li>
+  <li>$\gamma_n \ll 1$: removing the electron leaves the remaining $N\!-\!1$ electrons substantially <em>rearranged</em>. The intensity that is missing has gone into <strong>shake-up satellites</strong> &#8212; final states where ionisation is accompanied by an excitation.</li>
+</ul>
+
+<p>So $1-\gamma_n$ is a direct, per-channel measure of how badly the one-electron picture is failing. This is information the Kohn&#8211;Sham route cannot supply at all: there, every pole strength is exactly 1 by construction, whether or not that is true.</p>
+
+<div class="example-box">
+  <div class="box-title">What we actually measured</div>
+  <p><strong>Benzene</strong>, CAS(6,6)/CASPT2, six cation roots:</p>
+  <table>
+    <thead><tr><th>IP (eV)</th><th>$\gamma_n$</th><th>reading</th></tr></thead>
+    <tbody>
+      <tr><td>9.225</td><td>0.87068</td><td>$^2E_{1g}$ &#8212; 13% <em>not</em> one-electron</td></tr>
+      <tr><td>9.228</td><td>0.86983</td><td>its degenerate partner</td></tr>
+      <tr><td>12.091</td><td>0.63162</td><td><strong>37% correlated</strong> &#8212; the orbital picture is straining</td></tr>
+      <tr><td>14.599</td><td>0.03070</td><td>essentially a shake-up satellite</td></tr>
+      <tr><td>14.603</td><td>0.03108</td><td>ditto</td></tr>
+      <tr><td>15.266</td><td>0.00141</td><td>negligible intensity</td></tr>
+    </tbody>
+  </table>
+  <p>Even benzene&#8217;s textbook $\pi$ ionisation is only 87% a one-electron event. The third channel, at 63%, would be badly misrepresented by any method that assigns it unit weight.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">The sum rule &#8212; and why ours look &#8220;wrong&#8221;</div>
+  <p>Summed over <em>all</em> final states, the strengths recover the electron count:</p>
+  <div class="math-block">
+  $$\sum_n \gamma_n = N$$
+  </div>
+  <p>Our runs give $\sum\gamma = 5.01$ for O$_2$ (16 electrons) and $2.44$ for benzene (42). <strong>That is not a bug.</strong> The sum runs over every final state &#8212; core ionisations, the full satellite manifold, the continuum &#8212; and we computed six or seven roots out of an active space holding six or twelve electrons.</p>
+  <p>Treat the running sum as a <em>completeness diagnostic</em>: it tells you how much of the spectrum your pole list actually spans. Ours is deliberately truncated, and the truncation is exactly the summation-window problem of Lesson 5 wearing different clothes.</p>
+</div>
+
+<h3>4.4 How Molcas builds them</h3>
+
+<p>RASSI evaluates the definition directly, determinant by determinant, in a biorthonormal basis. The loop in <code>src/rassi/mkdysorb.f</code> annihilates one active spin-orbital at a time and overlaps the result against the target state:</p>
+
+<pre><code>C Annihilate a single orbital:
+C Compute the coefficient as the overlap between the N-1 electron w.f.s
+      OVLP = OVERLAP_RASSI(...)
+      DYSCOF(ISORB) = OVLP
+      DYSAMP = DYSAMP + OVLP*OVLP</code></pre>
+
+<p>Each coefficient is literally $\langle \Psi^{N-1}_{\text{target}} | a_{\text{ISORB}} | \Psi^N \rangle$ &#8212; the definition of Section 4.1, evaluated in the active orbital basis and afterwards transformed to AOs. And the accumulated <code>DYSAMP</code> is the norm, which is why the exported coefficients carry the pole strength in their length rather than in a separate field.</p>
+
+<h3>4.5 Three properties that catch people out</h3>
+
+<div class="key-box">
+  <div class="box-title">They are not orthogonal to one another</div>
+  <p>Dyson orbitals for different final states are <strong>not</strong> mutually orthogonal, and are not eigenfunctions of any one-electron operator. They form no basis. Do not orthogonalise them, do not treat them as an MO set &#8212; they are a list of independent transition amplitudes that happen to be orbital-shaped.</p>
+</div>
+
+<div class="key-box">
+  <div class="box-title">Both directions exist</div>
+  <p>Removal gives the occupied half of the spectrum, addition the virtual half:</p>
+  <div class="math-block">
+  $$d^{\,n}_r = \langle \Psi_n^{N-1} | a_r | \Psi_0^N \rangle \quad\text{(hole)}, \qquad d^{\,n}_r = \langle \Psi_0^N | a_r | \Psi_n^{N+1} \rangle \quad\text{(particle)}$$
+  </div>
+  <p>A calculation with only $N\!-\!1$ states therefore delivers <strong>half a Green&#8217;s function</strong>. That is the root of the $E_F$ problem in Section 7.1: no addition poles means no LUMO, hence no midpoint to place $E_F$ at.</p>
+</div>
+
+<div class="key-box">
+  <div class="box-title">They live only where the active space lives</div>
+  <p>A Dyson orbital is built from the CI expansion, so it can only have amplitude on orbitals the active space contains. A $\pi$-only CAS yields $\pi$-only Dyson orbitals &#8212; <em>exactly</em> the benzene result of Section 8. The active space is not a convergence parameter here; it is a statement about which ionisation channels the calculation is allowed to describe at all.</p>
+</div>
+
+<h3>4.6 Why this is the right input for HERMES specifically</h3>
+
+<p>The paper&#8217;s opening argument is that $G_{rs}$ is only meaningful when the numerator $C_{rk}C_{sk}$ is a genuine <em>spectral weight</em> &#8212; which is why the NAO basis is required, and why overlap-corrupted non-orthogonal bases inflate rates by orders of magnitude.</p>
+
+<p>Dyson orbital products $d^{\,n}_r d^{\,n}_s$ are not an <em>approximation</em> to spectral weights. They <strong>are</strong> the spectral weights, by definition, with the pole strength already folded into their magnitude. The multireference path does not satisfy the paper&#8217;s requirement better than Kohn&#8211;Sham does &#8212; it satisfies it exactly, and Kohn&#8211;Sham is the approximation to it.</p>
+
+
+<!-- ============================================================ -->
+<h2>5. What Molcas Provides</h2>
+
+<p>RASSI computes Dyson amplitudes between any two states differing by exactly one electron. From <code>src/rassi/gtdmctl.f:138-141</code>:</p>
+
+<pre><code>IF10 = (NACTE1-NACTE2).EQ. 1     ! removal:  N &#8594; N-1
+IF01 = (NACTE1-NACTE2).EQ.-1     ! addition: N &#8594; N+1
+IF(IF10.or.IF01) WRITE(6,*)' Dyson orbital will be computed.'</code></pre>
+
+<p>Both directions, subject to $|\Delta\,\text{multiplicity}| = 1$. And from <code>src/rassi/writedys.f:65-67</code>, the three quantities we need:</p>
+
+<pre><code>CMO(DYSCIND)  = SFDYS(NDUM,ISTATE,JSTATE)      ! Dyson orbital, AO basis
+DYSEN(ORBNUM) = ENERGY(ISTATE)-ENERGY(JSTATE)  ! the pole
+AMPS(ORBNUM)  = DYSAMPS(JSTATE,ISTATE)**2      ! the pole strength</code></pre>
+
+<div class="key-box">
+  <div class="box-title">The most important single fact in this lesson</div>
+  <p>From <code>src/rassi/mkdysorb.f:117</code>, <code>DYSAMP = SQRT(sum OVLP**2)</code> &#8212; the amplitude is the Dyson orbital&#8217;s <strong>norm</strong>. The exported coefficients are therefore <strong>un-normalised</strong>, and their squared norm <em>is</em> the pole strength.</p>
+  <p>This means $\sum_n d_r d_s / (E_F - \varepsilon_n)$ picks up the spectral weight automatically. It also means that <strong>normalising the Dyson orbitals on read silently deletes every pole strength</strong> &#8212; and the result still looks entirely plausible.</p>
+</div>
+
+<p>The orbitals reach the full desymmetrised AO basis (<code>DYSCOF &#8594; MKDYSAB &#8594; DYSZZ &#8594; SFDYS</code>) and are written as a standard Molden file with <code>[ATOMS]</code>, <code>[GTO]</code>, <code>[5D]</code> and <code>[MO]</code>. That last detail is what makes the whole thing tractable: HERMES already reads Molden.</p>
+
+
+<!-- ============================================================ -->
+<h2>6. Implementation in HERMES</h2>
+
+<p>The engine&#8217;s inner loop, <code>hermes_grs_from_checkpoint.py:297-299</code>:</p>
+
+<pre><code>denom = ef - energies[k]
+if abs(denom) &gt; 1e-10:
+    grs_type += c1[k] * c2[k] / denom</code></pre>
+
+<p>It consumes <code>(coefficient, energy)</code> pairs and is <strong>indifferent to their provenance</strong>. So the multireference path needs a new <em>reader</em> and nothing else &#8212; the $\sigma/\pi/\delta$ Wigner rotation, the shell sum and Psychopompos all work unmodified. This was verified, not assumed: both the two-stage and one-shot routes reproduce $G_{rs} = -15.280304$ on O$_2$ to the last digit.</p>
+
+<h3>6.1 The one place the code had to change</h3>
+
+<p>The single-determinant readers build the density with a hard integer cut (<code>compute_nao_from_orca.py:354,516-517</code>):</p>
+
+<pre><code>n_occ = sum(1 for o in occs if o &gt;= 1.0)   # integer cut
+P = C_occ @ C_occ.T                        # unweighted</code></pre>
+
+<p>Correct for one determinant. <em>Wrong</em> for natural orbitals. Applied to the O$_2$ occupations of Section 2 it would count nine orbitals at equal weight, giving $\mathrm{tr}(SP) = 9$ instead of 16, and discard the $0.045$-electron correlated tail &#8212; precisely the correlation that motivated doing CASSCF at all.</p>
+
+<div class="math-block">
+$$P = C\,\mathrm{diag}(n)\,C^\dagger \quad\Longrightarrow\quad \mathrm{tr}(SP) = 16.0000\ \checkmark$$
+</div>
+
+<h3>6.2 The <code>hermes_molcas</code> triplet</h3>
+
+<table>
+  <thead><tr><th>module</th><th>role</th></tr></thead>
+  <tbody>
+    <tr><td><code>compute_nao_from_molcas.py</code></td><td>NAO basis from the correlated density; Dyson orbitals; poles</td></tr>
+    <tr><td><code>hermes_nao_save_molcas.py</code></td><td>standard checkpoint; computes $\mu$</td></tr>
+    <tr><td><code>compute_greens_function_molcas.py</code></td><td>one-shot driver</td></tr>
+  </tbody>
+</table>
+
+<p>Three inputs are required, not one: the reference Molden (defines the NAO basis, and is the <em>only</em> source of the overlap, since $S = (CC^\dagger)^{-1}$ needs a square $C$ and the Dyson file is $28\times7$), the Dyson Molden, and the Molcas output for the poles.</p>
+
+
+<!-- ============================================================ -->
+<h3>6.2 How $d^{\,n}_r$ is actually evaluated on a site</h3>
+
+<p>The formal definition, $d^{\,n}_r = \langle\Psi_n^{N-1}|\,a_r\,|\Psi_0^N\rangle$, says
+what the number <em>means</em>: the amplitude for removing an electron from basis
+function $r$ and landing in final state $n$. It does not say how a program gets it. In
+HERMES nothing evaluates that bracket &#8212; RASSI has already done so, and the whole job
+on this side is to move its answer into the basis where $r$ means <em>an atom</em>.</p>
+
+<p>That distinction is the crux. RASSI writes the Dyson orbitals in the <strong>AO
+basis</strong>, where $r$ labels a contracted Gaussian on an atom, and AOs on neighbouring
+atoms overlap. A product $d_r d_s$ in that basis is not an atom-pair weight: part of
+$d_r$ lives on $s$&#8217;s atom already. So the numerator of the $G_{rs}$ sum cannot be
+formed until the amplitudes sit in an orthonormal, atom-centred basis &#8212; exactly the
+condition Section&nbsp;4.6 gives for the single-determinant case, and for the same
+reason.</p>
+
+<p>The chain, in <code>compute_nao_from_molcas.py</code>:</p>
+
+<ol>
+<li><strong>Recover the metric.</strong> $\mathbf{S} = (\mathbf{C}_\text{ref}\mathbf{C}_\text{ref}^\top)^{-1}$
+from the CASSCF natural orbitals (<code>:503</code>). The Dyson file cannot supply it: it has
+one column per final state, not per AO, so it is not square and cannot be inverted. This
+is why three inputs are needed and not one.</li>
+
+<li><strong>Build the NAOs</strong> from the occupation-weighted density
+$\mathbf{P} = \mathbf{C}\,\text{diag}(n)\,\mathbf{C}^\top$ (<code>:526</code>). CASSCF
+naturals have fractional occupations, so the single-determinant &#8220;occupied block,
+unit weights&#8221; rule would build the wrong density.</li>
+
+<li><strong>Measure the pole strengths first</strong>, while still in the AO basis and
+therefore with the metric in the middle (<code>:589</code>):
+<div class="math-block">
+$$\gamma_n = \lVert d^{\,n}\rVert^2 = \sum_{ab} d^{\,n}_a\, S_{ab}\, d^{\,n}_b$$
+</div>
+cross-checked against the Molden <code>Occup=</code> field, with a mismatch flag per
+orbital and a warning if $\sum_n \gamma_n$ exceeds the electron count.</li>
+
+<li><strong>Transform</strong> (<code>:667</code>):
+<div class="math-block">
+$$\mathbf{d}^{\,n}_{\text{NAO}} = \mathbf{T}_{\text{NAO}}^{\top}\,\mathbf{S}\,\mathbf{d}^{\,n}_{\text{AO}}$$
+</div>
+This is <code>transform_mos_to_nao_basis()</code> &#8212; <em>the same function</em>, called
+with the same $\mathbf{T}_\text{NAO}$, that transforms ordinary MO coefficients at
+<code>:556</code>. A Dyson orbital is orbital-shaped, so the projection does not care that
+it is a transition amplitude rather than an eigenvector.</li>
+
+<li><strong>Verify the weights survived.</strong> In an orthonormal basis the metric
+disappears and the squared norm is a plain column sum (<code>:672</code>):
+<div class="math-block">
+$$\lVert d^{\,n}\rVert^2_{\text{NAO}} = \sum_r \bigl(d^{\,n}_r\bigr)^2
+\;\overset{?}{=}\; \lVert d^{\,n}\rVert^2_{\text{AO}}$$
+</div>
+and the run warns if the two differ by more than $10^{-8}$.</li>
+</ol>
+
+<p>After step 4, $d^{\,n}_r$ is a number attached to <em>one NAO on one atom</em>, and the
+numerator of the spectral sum is the bare product $d^{\,n}_r d^{\,n}_s$ &#8212; contracted
+type-diagonally, summed over the orbital family, exactly as $C_{rk}C_{sk}$ is. That is
+the whole reason the engine needs no new code: by the time the amplitudes reach it, they
+are indistinguishable in form from MO coefficients.</p>
+
+<div class="key-box">
+  <div class="box-title">The weights are never multiplied in</div>
+  <p>Search the code for a line that multiplies by $\gamma_n$ and you will not find one.
+  The RASSI coefficients arrive <strong>un-normalised</strong>, with
+  $\lVert d^{\,n}\rVert^2 = \gamma_n$ built into their length, so forming
+  $d^{\,n}_r d^{\,n}_s$ <em>is</em> forming $\gamma_n \times$ (normalised amplitudes).
+  The pole strength enters as magnitude, not as a factor.</p>
+  <p>This is why step 5 is not decoration. The transformation in step 4 is the one place
+  the weights could silently be lost or rescaled, and $\lVert d\rVert^2$ is only a bare
+  sum of squares <em>after</em> the basis is orthonormal. The check is what makes
+  &#8220;the weights are exact transition amplitudes&#8221; a statement about this code
+  and not only about the formalism.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">The reflex that destroys the physics</div>
+  <p>Normalising the Dyson orbitals on input &#8212; the ordinary, sensible thing to do
+  with anything orbital-shaped &#8212; sets every $\gamma_n$ to 1 and silently returns you
+  to the zeroth-order approximation this whole path exists to escape. The $G_{rs}$ that
+  comes out is not obviously wrong: it is smooth, correctly signed, of plausible
+  magnitude. It is simply the Koopmans answer wearing a CASPT2 costume.</p>
+</div>
+
+<h2>7. Seven Traps That Produce Plausible Wrong Numbers</h2>
+
+<div class="warning-box">
+  <div class="box-title">Trap 1 &#8212; normalising the Dyson orbitals</div>
+  <p>Covered in Section 5. Deletes every pole strength; output looks fine.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Trap 2 &#8212; taking poles from the Molden <code>Ene=</code> field</div>
+  <p>Wrong on <em>two</em> independent counts. It carries <strong>CASSCF</strong> poles (10.841 eV for O$_2$, off by $-1.23$ eV) <em>and</em> it is written as <code>F10.4</code> (<code>molden_dysorb.f:814</code>), truncating at $10^{-4}$ Ha. Poles must be parsed from the Molcas output.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Trap 3 &#8212; assuming the pole order matches the orbital order</div>
+  <p>Dyson orbitals appear in the Molden in <strong>ISTATE order</strong>, but RASSI concatenates several JobIphs. With (neutral, 6 doublets, 4 quartets) the exported orbitals run over states 2,3,4,5,8,9,10 &#8212; <strong>the quartets interleave</strong>. A slice <code>caspt2[1:1+n]</code> attaches the wrong pole to the right orbital and yields entirely believable numbers.</p>
+  <p>The fix uses the one thing <code>Ene=</code> <em>is</em> good for: as an <em>identifier</em>. It equals $E_{\text{CASSCF}}(\text{ISTATE}) - E_{\text{CASSCF}}(1)$, which pins the state exactly; the pole value then comes from the CASPT2 list at that index.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Trap 4 &#8212; degeneracy defeats the matching</div>
+  <p>Degenerate final states have identical energies <em>and</em> identical Dyson intensities, so no scalar distinguishes them: plain <code>argmin</code> maps every member of a multiplet onto its first element. Matching must consume each state once.</p>
+  <p>Within a multiplet the labelling is arbitrary anyway &#8212; any unitary mixing of the degenerate subspace is an equally valid basis &#8212; so <strong>only the group total is physically meaningful</strong>. O$_2$ has three such multiplets; benzene&#8217;s cation ground state is $^2E_{1g}$.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Trap 5 &#8212; MS/XMS-CASPT2 Dyson orbitals without <code>EJOB</code></div>
+  <p>To build Dyson orbitals on a multi-state CASPT2 reference you must give RASSI the
+  <strong><code>EJOB</code></strong> keyword and feed it the <code>JobMix</code> files. Without it RASSI
+  takes its effective-Hamiltonian diagonal from the <em>RASSCF</em> energies and re-diagonalises states
+  that CASPT2 has already mixed &#8212; diagonalising twice, in different bases.</p>
+  <p>The failure is silent and looks physical. Benzene&#8217;s $^2E_{1g}$ pair, exactly degenerate at
+  $D_{6h}$, comes back as <strong>0.028 / 1.712</strong> instead of 0.870 / 0.870 &#8212; and the
+  <em>total is conserved</em>, so it reads as a redistribution of weight rather than a bookkeeping error.
+  Four input variants were tried; only <code>JobMix</code> + <code>XMULtistate</code> + <code>EJOB</code>
+  gives the symmetric 0.87010 / 0.87041.</p>
+  <p>Related: a single-state CASPT2 energy is <em>not well defined</em> for a degenerate manifold.
+  The same active space and the same neutral energy give first ionisation potentials of 9.200 and
+  9.040 eV depending only on whether the reference was XMS-rotated, because &#8220;root 1&#8221; of a
+  degenerate pair is not a physical label. Prefer XMS whenever the states of interest are
+  near-degenerate.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Trap 6 &#8212; <code>DYSExport</code> is broken under symmetry</div>
+  <p>Run RASSI with a point group and the exported Dyson <em>orbitals</em> are wrong, while the
+  <em>amplitudes</em> print correctly. On a $D_{2h}$ CAS(10,10) with five cation states, one per irrep,
+  four of the five orbitals come back <strong>identically zero</strong> and all five are mislabelled as
+  totally symmetric:</p>
+  <pre>orbital 1: Sym=1ag  Occup=0.90308  max|c|=0.000e+00  nonzero=  0/114
+orbital 4: Sym=4ag  Occup=0.96658  max|c|=7.316e-01  nonzero= 76/114</pre>
+  <p>The labels give the cause. A Dyson orbital connecting states of symmetry $\Gamma_1$ and
+  $\Gamma_2$ belongs to $\Gamma_1 \otimes \Gamma_2$; only the state whose hole is totally symmetric
+  survives, because only there do the two coincide. In <code>src/rassi/mkdyszz.f</code> the transform
+  advances its coefficient offset by the number of orbitals per block rather than
+  orbitals&#215;basis-functions, applies <em>no</em> accumulating offset to the output array, and never
+  forms the product $\Gamma_1 \otimes \Gamma_2$ at all. Compare <code>mktdzz.f</code>, the routine
+  its own header says it was written in analogue to, which does all three correctly.</p>
+  <p>With <code>NSYM = 1</code> all three defects are harmless, which is why the $C_1$ path is sound.
+  <strong>Any coupling computed from a symmetric Dyson export is an artefact.</strong> Run Dyson
+  calculations in $C_1$.</p>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">Trap 7 &#8212; an active-space size that splits a degenerate shell</div>
+  <p>Active spaces are usually chosen by counting orbitals, as if any even number were as good as any
+  other. Benzene&#8217;s occupied orbitals run $e_{1g}$ (a pair, $-0.3375$ Ha), $e_{2g}$ (a pair,
+  $-0.4950$), $a_{2u}$ ($-0.5021$), then $e_{1u}$ (a pair, $-0.5869$). Taking the top three or top five
+  closes every shell. Taking the top <em>six</em> &#8212; CAS(12,12), an entirely natural-looking choice
+  &#8212; takes one member of the $e_{1u}$ pair and leaves its partner inactive, so the active space is
+  not invariant under the molecular point group <em>before the first iteration</em>.</p>
+  <p>Measured cost: the spread among the six ortho pairs, identical at $D_{6h}$, is 0.23% at CAS(6,6),
+  4.77% at CAS(10,10) and <strong>10.58%</strong> at CAS(12,12). Closing every shell is
+  <em>necessary</em>; it is not sufficient, since a state-averaged $C_1$ optimisation can still break the
+  symmetry, and more $\sigma$ orbitals means more freedom to break it.</p>
+  <p>Bonus trap, cheap to fall into: <strong>pole strengths are per spin channel in Molcas RASSI and
+  spin-summed in PySCF</strong>. Benzene&#8217;s leading ionisation is 0.870 in one convention and
+  $\sim$1.79 in the other &#8212; the same 90% quasiparticle weight. Quote a per-spin sum against a
+  spin-summed reference and every coverage figure is wrong by exactly two.</p>
+</div>
+
+<h3>7.1 The missing half of the spectrum &#8212; and why it is not just an $E_F$ problem</h3>
+
+<p>HERMES normally uses $E_F = (\varepsilon_{\text{HOMO}} + \varepsilon_{\text{LUMO}})/2$, which is self-contained. A Dyson spectrum built from $N\!-\!1$ states alone has <strong>removal poles only</strong> &#8212; there is no LUMO, so there is no midpoint. The multireference analogue is the chemical potential</p>
+
+<div class="math-block">
+$$\mu = -\tfrac{1}{2}\left(\text{IP} + \text{EA}\right)$$
+</div>
+
+<p>which needs an $N\!+\!1$ calculation too. Note that $\text{IP}-\text{EA}$ is the gap <em>width</em>, not $E_F$; for O$_2$, $\text{EA}-\text{IP} = -0.427$ Ha lands $0.018$ Ha from the leading pole and inflates $G_{rs}$ by an order of magnitude.</p>
+
+<div class="key-box">
+  <div class="box-title">The missing $N\!+\!1$ half is a physics failure, not a bookkeeping one</div>
+  <p>It is tempting to read the paragraph above as saying that the addition states are an
+  inconvenience for fixing $E_F$. They are not. Leaving them out changes the answer
+  <em>qualitatively</em>, and benzene shows it cleanly.</p>
+  <p>Benzene is an <strong>alternant</strong> hydrocarbon: its carbons divide into two sublattices
+  ($\{1,3,5\}$ and $\{2,4,6\}$), and by the Coulson&#8211;Rushbrooke pairing theorem its orbitals come
+  in pairs at $\alpha \pm x$ whose coefficients differ only by a sign on one sublattice. Evaluate
+  $G_{rs}$ at the midpoint of a pair and the two members contribute with <em>opposite-sign
+  denominators</em>. So:</p>
+  <ul>
+    <li><strong>Same sublattice</strong> (the meta pairs): numerators keep their sign &#8594; the two
+    contributions <strong>cancel</strong>.</li>
+    <li><strong>Different sublattices</strong> (ortho, para): numerators flip too &#8594; they
+    <strong>add</strong>.</li>
+  </ul>
+  <p>Benzene&#8217;s famous meta suppression <em>is</em> that cancellation. Delete the virtual manifold
+  and you delete one member of every cancelling pair, so the cancellation cannot occur at all. Measured
+  on the out-of-plane $\pi$ channel, $|G_{\text{meta}}|/|G_{\text{ortho}}|$ is <strong>3.0%</strong>
+  for a Kohn&#8211;Sham sum over the full manifold and <strong>23&#8211;36%</strong> for
+  <em>every</em> removal-only method &#8212; CAS Dyson, ADC(2), ADC(3), EOM-IP-CCSD alike. An order of
+  magnitude, and no amount of better correlation repairs it: you are polishing one hand of a
+  two-handed cancellation.</p>
+  <p>Computing the other half fixes it. ADC(2) for electron attachment on benzene takes
+  <strong>94 seconds</strong> and gives attachment poles above $E_F$ while the removal poles sit below
+  &#8212; opposite-sign denominators, as required. Adding the two halves:</p>
+  <table>
+    <tr><th>ADC(2)</th><th>ortho</th><th>meta</th><th>para</th><th>$|$meta$|/|$ortho$|$</th></tr>
+    <tr><td>removal only</td><td>$+1.2453$</td><td>$-0.2957$</td><td>$-1.0566$</td><td>23.7%</td></tr>
+    <tr><td>addition only</td><td>$+1.0520$</td><td>$+0.3411$</td><td>$-1.0356$</td><td>32.4%</td></tr>
+    <tr><td><strong>removal $+$ addition</strong></td><td>$+2.2973$</td><td>$\mathbf{+0.0454}$</td><td>$-2.0922$</td><td><strong>2.0%</strong></td></tr>
+    <tr><td><em>Kohn&#8211;Sham, full sum</em></td><td><em>$+3.8554$</em></td><td><em>$+0.1147$</em></td><td><em>$-4.0131$</em></td><td><em>3.0%</em></td></tr>
+  </table>
+  <p>Look at meta: $-0.2957$ from one half, $+0.3411$ from the other, cancelling to $+0.0454$. Ortho
+  and para simply add. The signs were <strong>predicted from the graph colouring before the
+  calculation</strong>, and on benzene all 15 carbon&#8211;carbon pairs behave as predicted.</p>
+  <p>Two consequences worth carrying away. First, <strong>$\mu$ is the midpoint of the two frontier
+  poles</strong>, which is exactly the pairing-symmetric point at which the cancellation is exact
+  &#8212; the formula and the physics coincide. Second, <strong>balance beats coverage</strong>: the
+  combined sum above holds only 56.5% of the removal half and 22.0% of the addition half, nowhere near
+  complete, and works anyway. What matters is having <em>both halves</em>, not having all of either.</p>
+  <p>And the attachment poles here are <em>artificially bound</em> &#8212; benzene&#8217;s anion is a
+  resonance and def2-SVP carries no diffuse functions, so these are discretised-continuum states, just
+  like the Kohn&#8211;Sham virtuals. They restore the interference regardless, which is what the
+  pairing argument predicts: the cancellation needs a partner with an opposite-sign denominator and the
+  right sublattice structure, not a physically converged resonance.</p>
+</div>
+
+<p>How much does this matter? For O$_2$:</p>
+
+<table>
+  <thead><tr><th>$E_F$</th><th>provenance</th><th>$G_{rs}$</th><th>$\sigma$ / $\pi$</th></tr></thead>
+  <tbody>
+    <tr><td>$-0.40$ Ha</td><td><strong>arbitrary</strong></td><td>$-15.280$</td><td>6% / 94%</td></tr>
+    <tr><td>$-0.219$ Ha</td><td>computed $\mu$</td><td>$-1.630$</td><td>33% / 67%</td></tr>
+    <tr><td>$-0.230$ Ha</td><td>experimental IP, EA</td><td>$-1.763$</td><td>33% / 67%</td></tr>
+  </tbody>
+</table>
+
+<p>An arbitrary $E_F$ shifts $G_{rs}$ by <strong>770%</strong> and changes the channel composition qualitatively. A derived one leaves an <strong>8% spread</strong>. These are different regimes, not different points on a scale.</p>
+
+<div class="concept-box">
+  <div class="box-title">Anions are hard, and the average forgives it</div>
+  <p>O$_2^-$ came out <em>unbound</em> in every basis tried, converging toward the experimental $+0.448$ eV far too slowly:</p>
+  <table>
+    <thead><tr><th>basis</th><th>functions</th><th>EA (eV)</th></tr></thead>
+    <tbody>
+      <tr><td>def2-SVP</td><td>28</td><td>$-1.587$</td></tr>
+      <tr><td>ANO-RCC-VDZP</td><td>28</td><td>$-0.816$</td></tr>
+      <tr><td>aug-cc-pVDZ</td><td>46</td><td>$-0.403$</td></tr>
+      <tr><td>ANO-RCC-VTZP</td><td>60</td><td>$-0.372$</td></tr>
+      <tr><td>aug-cc-pVTZ</td><td>92</td><td>$-0.239$</td></tr>
+    </tbody>
+  </table>
+  <p>Two lessons. <strong>ANO contractions are markedly more efficient</strong> &#8212; at identical size (28 functions) ANO-RCC beats def2-SVP by 0.77 eV. And <strong>the residual is not a basis problem</strong>: it is differential correlation that CAS(13,8)+CASPT2 does not capture.</p>
+  <p>Yet $\mu$ survives, because the average <em>halves</em> the EA error: 0.687 eV in EA becomes 0.344 eV in $\mu$, and roughly 8% in $G_{rs}$. A bad EA still buys a usable $E_F$.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<h2>8. Worked Example: Benzene, and the Price of the Active Space</h2>
+
+<p>Benzene, CAS(6,6) on the $\pi$ system, def2-SVP (114 basis functions), six cation roots.
+The couplings below use CASSCF Dyson weights with CASPT2 poles &#8212; note that the weights are
+<em>CASSCF</em>, since XMS changes them by less than 0.1%; only the poles carry the perturbative
+correction. The ionisation potential is excellent:</p>
+
+<table>
+  <thead><tr><th>Level</th><th>HOMO / $-$IP (eV)</th><th>Error vs $-9.24$ eV</th></tr></thead>
+  <tbody>
+    <tr><td>Kohn&#8211;Sham</td><td>$-7.079$</td><td>$+2.16$</td></tr>
+    <tr><td>$GW$</td><td>$-8.674$</td><td>$+0.57$</td></tr>
+    <tr><td><strong>CASPT2 Dyson</strong></td><td><strong>$-9.225$</strong></td><td><strong>$-0.015$</strong></td></tr>
+  </tbody>
+</table>
+
+<p>Roughly 38 times more accurate than $GW$ on the quantity $GW$ exists to provide. But now the coupling:</p>
+
+<table>
+  <thead><tr><th>pair</th><th>Kohn&#8211;Sham $G_{rs}$</th><th>KS $\pi$ share</th><th>CAS(6,6) Dyson $G_{rs}$</th><th>Dyson $\pi$ share</th></tr></thead>
+  <tbody>
+    <tr><td>C&#8211;H</td><td>$+0.987$</td><td>0.0%</td><td><em>vanishes</em></td><td>&#8212;</td></tr>
+    <tr><td>ortho C&#8211;C</td><td>$+2.819$</td><td>80.6%</td><td>$+1.001$</td><td><strong>100%</strong></td></tr>
+    <tr><td>meta C&#8211;C</td><td>$+0.587$</td><td>32.6%</td><td>$-0.363$</td><td><strong>100%</strong></td></tr>
+    <tr><td>para C&#8211;C</td><td>$-4.350$</td><td>94.3%</td><td>$-1.005$</td><td><strong>100%</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="key-box">
+  <div class="box-title">The active space is the model, and the model is the answer</div>
+  <p>Every Dyson pair is <strong>exactly 100% $\pi$, with $\sigma$ identically zero</strong>, and the pure-$\sigma$ C&#8211;H coupling disappears entirely.</p>
+  <p>This is not physics. <strong>CAS(6,6) <em>is</em> the $\pi$ system</strong>, so the Dyson orbitals are $\pi$ by construction and the $\sigma$ framework was never in the model space. A $\pi$-only active space can only ever produce a $\pi$-only $G_{rs}$.</p>
+  <p>The consequence for interpretation is sharp: a CAS Dyson $G_{rs}$ and a Kohn&#8211;Sham $G_{rs}$ summed over all MOs are <strong>not the same quantity</strong>, and tabulating them side by side without saying so would mislead. Compare them within the $\pi$ channel, or compare the poles and not the couplings.</p>
+</div>
+
+<p>Recovering $\sigma$ would require $\sigma$ orbitals in the active space &#8212; but that turns out
+to be <em>necessary and not sufficient</em>, and the distinction is worth having. CAS(10,10) and
+CAS(12,12) both put occupied $\sigma$ and $\sigma^*$ orbitals in the active space, and both still
+return $\sigma$ couplings of $\sim\!10^{-8}$, i.e. exactly zero. The reason is that all six computed
+cation roots are $\pi$-hole states, so no Dyson orbital in the sum carries $\sigma$ amplitude no
+matter what the model space admits. What is needed is not a bigger active space but <strong>enough
+roots to reach $\sigma$-hole final states</strong>, which for benzene begin near 11.5 eV. That is a
+far cheaper prescription than the CAS(30,30) that a naive reading suggests.</p>
+
+<div class="key-box">
+  <div class="box-title">Report the sum-rule coverage &#8212; it costs one line and nobody prints it</div>
+  <p>Every ionised state carries a pole strength $\gamma_I = \lVert d^I \rVert^2$, and summed over
+  <em>all</em> removal states these must recover the electron count:
+  $\sum_I \lVert d^I \rVert^2 = N$. The fraction actually recovered,
+  $\Sigma\gamma / N$, says how much of the Green&#8217;s function a reported coupling really contains.</p>
+  <p>For the benzene CAS runs above it is about <strong>12%</strong>, and it barely moves as the active
+  space triples &#8212; because ionisation out of an <em>inactive</em> orbital has identically zero
+  Dyson amplitude (that orbital is doubly occupied in every configuration of both states), so the
+  ceiling is fixed by construction at $n_{\text{active occ}} / n_{\text{occ}}$ before a single root is
+  computed. Six roots exhaust 81% of what CAS(6,6) can ever deliver but only 41% of CAS(12,12)&#8217;s.</p>
+  <p>The lesson of this whole section can be put in one sentence: <strong>exactness in the weights and
+  completeness of the sum are independent axes, and a method can be exact in the first while being so
+  truncated in the second that it is the least reliable member of the set.</strong> Quote
+  $\Sigma\gamma / N$ alongside any Dyson-based coupling, and remember to match the convention
+  (Trap 7) &#8212; the reference is $N$ spin-summed, $N/2$ per spin.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<h2>9. Summary</h2>
+
+<ul>
+  <li>A vanishing frontier gap is the signature of multiconfigurational character, not a convergence problem to be tuned away.</li>
+  <li>CASSCF supplies static correlation; <strong>CASPT2 is mandatory for quantitative poles</strong> (O$_2$: 1.23 eV error &#8594; 0.05 eV).</li>
+  <li>Dyson orbitals and exact IPs are the true K&#228;ll&#233;n&#8211;Lehmann weights and poles. The $G_{rs}$ equation does not change; only its inputs do.</li>
+  <li>The engine needed <strong>no modification</strong>. One genuine code change was required: an occupation-weighted density, because natural orbitals have fractional occupations.</li>
+  <li>Dyson coefficients are <strong>un-normalised by design</strong> &#8212; the norm is the pole strength.</li>
+  <li>$E_F$ must be <em>derived</em> ($\mu = -(\text{IP}+\text{EA})/2$), not asserted: 8% uncertainty versus 770%.</li>
+  <li><strong>The active space determines which channels can appear at all</strong> &#8212; but it is <em>necessary and not sufficient</em>: the computed <strong>roots</strong> must also reach the final states of the channel you want. State both explicitly; they are modelling choices, not results.</li>
+  <li><strong>An active space must close every degenerate shell.</strong> CAS(12,12) splits benzene&#8217;s $e_{1u}$ pair and breaks the molecular symmetry before iteration one; (8,8), (10,10) and (14,14) do not.</li>
+  <li><strong>Report the sum-rule coverage $\Sigma\gamma / N$.</strong> Exact weights on a truncated spectrum are not a refinement of approximate weights on a complete one. For these CAS runs it is about 12%.</li>
+  <li><strong>A removal-only Dyson $G_{rs}$ is half a Green&#8217;s function</strong>, and the missing half is not merely an $E_F$ inconvenience: it destroys the occupied&#8211;virtual cancellation that produces quantum interference. Benzene&#8217;s meta suppression reads 3.0% with the full sum, 23&#8211;36% from any removal-only method, and 2.0% once the attachment poles are put back.</li>
+</ul>
+
+<div class="concept-box">
+  <div class="box-title">What this tier is for</div>
+  <p>CASSCF/CASPT2 will not replace the DFT pipeline &#8212; siroheme QM/MM and a 1736-atom cytochrome c are orders of magnitude beyond any tractable active space. It buys a <strong>method-validation tier</strong>: a way to say where the zeroth-order form is adequate and where it is not, on systems small enough to answer the question exactly.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<h2>References</h2>
+
+<ol>
+  <li>Roos, B. O.; Taylor, P. R.; Siegbahn, P. E. M. &#8220;A complete active space SCF method (CASSCF) using a density matrix formulated super-CI approach&#8221;, Chem. Phys. <strong>48</strong>, 157&#8211;173 (1980)</li>
+  <li>Andersson, K.; Malmqvist, P.-&#197;.; Roos, B. O. &#8220;Second-order perturbation theory with a complete active space self-consistent field reference function&#8221;, J. Chem. Phys. <strong>96</strong>, 1218&#8211;1226 (1992)</li>
+  <li>Malmqvist, P.-&#197;.; Roos, B. O. &#8220;The CASSCF state interaction method&#8221;, Chem. Phys. Lett. <strong>155</strong>, 189&#8211;194 (1989)</li>
+  <li>Oana, C. M.; Krylov, A. I. &#8220;Dyson orbitals for ionization from the ground and electronically excited states within equation-of-motion coupled-cluster formalism&#8221;, J. Chem. Phys. <strong>127</strong>, 234106 (2007)</li>
+  <li>Ortiz, J. V. &#8220;Dyson-orbital concepts for description of electrons in molecules&#8221;, J. Chem. Phys. <strong>153</strong>, 070902 (2020)</li>
+  <li>Norell, J.; Creutzberg, J.; Odelius, M. et al. &#8212; Dyson orbital implementation in OpenMolcas RASSI, <code>src/rassi/{dyson,mkdysorb,writedys}.f</code> (2018)</li>
+  <li>Fdez. Galv&#225;n, I. et al. &#8220;OpenMolcas: From Source Code to Insight&#8221;, J. Chem. Theory Comput. <strong>15</strong>, 5925&#8211;5964 (2019)</li>
+  <li>Lehmann, H. &#8220;&#220;ber Eigenschaften von Ausbreitungsfunktionen und Renormierungskonstanten quantisierter Felder&#8221;, Nuovo Cimento <strong>11</strong>, 342&#8211;357 (1954)</li>
+</ol>
+
+
+<!-- ============================================================ -->
+<div class="nav-footer">
+  <a href="06_td_rooted_substitution.html">&#8592; Lesson 6: Rooted TD-DFT Substitution</a>
+  <span></span>
+</div>
+
+</body>
+</html>

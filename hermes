@@ -1,0 +1,1442 @@
+#!/usr/bin/env python3
+"""
+HERMES — Hamiltonian Electronic Route Mapping via Eigenstate Summation
+
+    ἙΡΜῆΣ Ὁ ΤΡΙΣΜΈΓΙΣΤΟΣ — ΤᾺΣ ὉΔΟῪΣ ἌΡΧΕΙ
+    Hermes the Thrice-Great — He rules the paths
+
+Master CLI for the HERMES electron transport framework.
+Scans the bomos (altar) for offerings, guides the user through analysis,
+and delivers results to the kerygma (proclamation chamber).
+
+Usage:
+    hermes                           Interactive — scan bomos, prompt for workflow
+    hermes grs <framework>           G_rs computation (gaussian/turbomole/orca)
+    hermes grs checkpoint [args]     G_rs from NAO checkpoint (Stage 2)
+    hermes nao <framework> [args]    Save NAO checkpoint (Stage 1)
+    hermes route [args]              Psychopompos pathway router
+    hermes compare [args]            Compare G_rs between methods
+    hermes compare-nao [args]        Compare NAO coefficient matrices
+    hermes validate                  Batch validation (takes no options)
+
+A. M. V. Branzanic — 2025-2026
+"""
+
+import json
+import os
+import re
+import sys
+import subprocess
+from pathlib import Path
+from collections import defaultdict
+
+# ─── Paths ────────────────────────────────────────────────────────────────────
+
+HERMES_DIR = Path(__file__).resolve().parent
+BOMOS      = HERMES_DIR / "bomos"
+KERYGMA    = HERMES_DIR / "kerygma"
+HERMAI     = HERMES_DIR / "hermai"
+ERGASTERION = HERMES_DIR / "ergasterion"
+ORGANON    = ERGASTERION / "organon"
+HODOPOIOS  = ERGASTERION / "hodopoios"
+TECHNE     = ERGASTERION / "techne"
+MECHANE    = ERGASTERION / "mechane"
+
+VERSION = "HERMES 1.0.0 — Hamiltonian Electronic Route Mapping via Eigenstate Summation"
+
+# ─── Colour palette ──────────────────────────────────────────────────────────
+# Argyraspides palette — silver shields, cool-toned like Warp markdown
+
+C_RESET   = "\033[0m"
+C_BOLD    = "\033[1m"
+C_DIM     = "\033[2m"
+C_ITALIC  = "\033[3m"
+# Cool silver — no warm grays, clean like etched metal
+C_SILVER  = "\033[38;5;255m"        # bright silver — Greek text, ϟ, key highlights
+C_BLUE    = "\033[38;5;110m"        # soft blue — section headers, dividers (Warp-heading feel)
+C_STONE   = "\033[38;5;252m"        # cool light gray — body text, labels
+C_ASH     = "\033[38;5;246m"        # cool medium gray — secondary labels, ritual text
+C_SHADOW  = "\033[38;5;242m"        # cool dark gray — dim info, paths
+C_DARK    = "\033[38;5;239m"        # charcoal — box borders
+C_WHITE   = "\033[97m"              # bright white — menu text
+C_GREEN   = "\033[38;5;114m"        # sage green — success
+C_RED     = "\033[38;5;167m"        # muted red — errors
+C_TEAL    = "\033[38;5;116m"        # soft teal — file names, links
+C_VIOLET  = "\033[38;5;146m"        # soft lavender — ritual/italic text
+
+# ─── Script map ───────────────────────────────────────────────────────────────
+
+COMMANDS = {
+    # G_rs computation (interactive)
+    ("grs", "gaussian"):    ORGANON / "compute_greens_function_gaussian.py",
+    ("grs", "turbomole"):   ORGANON / "compute_greens_function_turbomole.py",
+    ("grs", "turbo"):       ORGANON / "compute_greens_function_turbomole.py",
+    ("grs", "orca"):        ORGANON / "compute_greens_function_orca.py",
+    ("grs", "checkpoint"):  ORGANON / "hermes_grs_from_checkpoint.py",
+    ("grs", "chk"):         ORGANON / "hermes_grs_from_checkpoint.py",
+    # Molcas is argparse-driven and needs three named files, so it is reachable
+    # by explicit subcommand only -- it is deliberately absent from the bomos
+    # auto-scanner (".molden" and ".out" already resolve to ORCA there, and the
+    # interactive ritual has no way to supply --dyson / --output-molcas).
+    ("grs", "molcas"):      ORGANON / "compute_greens_function_molcas.py",
+
+    # NAO checkpoint save (Stage 1)
+    ("nao", "gaussian"):    ORGANON / "hermes_nao_save_gaussian.py",
+    ("nao", "turbomole"):   ORGANON / "hermes_nao_save_turbomole.py",
+    ("nao", "turbo"):       ORGANON / "hermes_nao_save_turbomole.py",
+    ("nao", "orca"):        ORGANON / "hermes_nao_save_orca.py",
+    ("nao", "molcas"):      ORGANON / "hermes_nao_save_molcas.py",
+
+    # Pathway router
+    ("route",):             HODOPOIOS / "psychopompos.py",
+
+    # Tools
+    ("compare",):           TECHNE / "compare_greens_function.py",
+    ("compare-nao",):       TECHNE / "compare_nao_coefficients.py",
+    ("validate",):          MECHANE / "validate_grs_benchmark.py",
+}
+
+# ─── File type detection ──────────────────────────────────────────────────────
+
+# What each framework needs on the bomos
+FRAMEWORK_SIGNATURES = {
+    "gaussian": {
+        "extensions": [".fchk", ".log", ".LOG", ".gjf", ".com"],
+        "description": "Gaussian (.fchk, .log, .gjf/.com)",
+    },
+    "turbomole": {
+        "filenames": ["coord", "control", "mos", "alpha", "beta"],
+        "description": "Turbomole (coord, control, mos/alpha/beta)",
+    },
+    "orca": {
+        "extensions": [".molden.input", ".molden", ".out"],
+        "description": "ORCA (.molden.input, .out)",
+    },
+}
+
+# File patterns for bomos scanning
+INPUT_PATTERNS = {
+    ".fchk":          "gaussian",
+    ".log":           "gaussian",
+    ".LOG":           "gaussian",
+    ".gjf":           "gaussian",
+    ".com":           "gaussian",
+    ".molden.input":  "orca",
+    ".molden":        "orca",
+    ".out":           "orca",
+}
+
+TURBOMOLE_FILENAMES = {"coord", "control", "mos", "alpha", "beta"}
+
+# Checkpoint and G_rs files (kerygma content)
+KERYGMA_PATTERNS = {
+    ".npz": "NAO checkpoint",
+    ".json": "NAO metadata",
+    ".txt": "G_rs data / pathway report",
+    ".html": "Pathway report (HTML)",
+    ".xlsx": "Pathway report (Excel)",
+    ".docx": "Pathway report (Word)",
+    ".pml": "PyMOL script",
+    ".out": "G_rs summary",
+}
+
+
+# ─── Banner and messages ──────────────────────────────────────────────────────
+
+def _center(text, width=72):
+    """Center text in a field of given width."""
+    pad = width - len(text)
+    if pad <= 0:
+        return text
+    return ' ' * (pad // 2) + text + ' ' * (pad - pad // 2)
+
+
+_B = '═' * 72
+_E = ' ' * 72
+_D = _center('─' * 44)
+
+BANNER = (
+    f"{C_DARK}╔{_B}╗\n"
+    f"║{_E}║\n"
+    f"║{_E}║\n"
+    f"║{_E}║\n"
+    f"║{C_BOLD}{C_SILVER}{_center('ϟ ━━━  Ἑ Ρ Μ Η Σ  ━━━ ϟ')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_BOLD}{C_SILVER}{_center('Ὁ   Τ Ρ Ι Σ Μ Έ Γ Ι Σ Τ Ο Σ')}{C_RESET}{C_DARK}║\n"
+    f"║{C_VIOLET}{_center('Τ Ὰ Σ   Ὁ Δ Ο Ὺ Σ   Ἄ Ρ Χ Ε Ι')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_BOLD}{C_SILVER}{_center('Τ Ρ Ί Γ Λ Ω Σ Σ Ο Σ')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_BOLD}{C_SILVER}{_center('Τ Ρ Ι Κ Ά Τ Ο Π Τ Ρ Ο Σ')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_BOLD}{C_SILVER}{_center('Τ Ρ Ί Γ Ο Ν Ο Σ')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_VIOLET}{_center('διʼ ἐσόπτρων · αἱ ὁδοὶ φαίνονται')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_BOLD}{C_SILVER}{_center('Ψ Υ Χ Ο Π Ο Μ Π Ό Σ')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_SHADOW}{_D}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_BOLD}{C_BLUE}{_center('ΗERMES')}{C_RESET}{C_DARK}║\n"
+    f"║{C_BLUE}{_center('The Hamiltonian Electronic Route')}{C_RESET}{C_DARK}║\n"
+    f"║{C_BLUE}{_center('Mapping via Eigenstate Summation Program')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_STONE}{_center('Three-tongued (Τρίγλωσσος):')}{C_RESET}{C_DARK}║\n"
+    f"║{C_ASH}{_center('reads Gaussian, ORCA, and Turbomole')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_STONE}{_center('Three-mirrored (Τρικάτοπτρος):')}{C_RESET}{C_DARK}║\n"
+    f"║{C_ASH}{_center('projects G_rs through XY, YZ, and XZ planes')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_STONE}{_center('Thrice-born (Τρίγονος):')}{C_RESET}{C_DARK}║\n"
+    f"║{C_ASH}{_center('computes NAOs from Gaussian, ORCA, and Turbomole')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_BLUE}{_center('Through mirrors, the routes are revealed by')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"║{C_STONE}{_center('Psychopompos (Ψυχοπομπός):')}{C_RESET}{C_DARK}║\n"
+    f"║{C_ASH}{_center('the electron transfer pathway guide')}{C_RESET}{C_DARK}║\n"
+    f"║{_E}║\n"
+    f"╚{_B}╝{C_RESET}"
+)
+
+HELP = f"""\
+{BANNER}
+
+{C_BOLD}{C_WHITE}Usage:{C_RESET}  hermes [command] [subcommand] [args...]
+
+  Running {C_BOLD}hermes{C_RESET} with no arguments enters the interactive ritual:
+  scan the bomos for offerings, choose a workflow, results to kerygma.
+
+{C_BLUE}── {C_BOLD}{C_SILVER}G_rs Computation{C_RESET} {C_BLUE}──────────────────────────────────────────{C_RESET}
+  hermes grs gaussian              G_rs from Gaussian (.log/.fchk in bomos/)
+  hermes grs turbomole             G_rs from Turbomole (coord/control/mos in bomos/)
+  hermes grs orca                  G_rs from ORCA (.molden in bomos/)
+       ... these three are fully interactive and parse NO command-line options:
+           they prompt for coefficient source, window, plane, family and
+           threshold. Anything you pass them is ignored. For a scripted run, use
+           the two-stage pipeline ('hermes nao ...' then 'hermes grs chk ...'),
+           which is flag-driven throughout.
+  hermes grs molcas <ref.molden> [args]
+                                   G_rs from Molcas CASSCF/CASPT2 Dyson orbitals
+       ... --dyson Dyson.SF.molden.<J> --output-molcas <job>.output
+           plus one of --anion-output / --anion-energy / --ea-ev / --ef (E_F is
+           not optional: a Dyson spectrum has removal poles only, so there is no
+           HOMO-LUMO midpoint to fall back on).
+  hermes grs checkpoint [args]     G_rs from NAO checkpoint (Stage 2, fast)
+       ... --window / --planes / --family / --spin / --threshold are prompted for
+           when omitted. Everything below is FLAG-ONLY — nothing prompts for it,
+           so the bare interactive ritual cannot reach it:
+             --decompose axis        true chemical σ/π/δ, projected on the bond
+                                     axis (orientation-free; forces family spd
+                                     and replaces plane selection)
+             --mo-indices LIST       explicit MOs, e.g. "HOMO-2,HOMO,LUMO+1"
+             --occupation-aware      skip zero-occupancy MOs inside the occupied
+                                     range (non-aufbau SCF solutions)
+             --valence-selection {{auto,tier,occupancy}} and --val-threshold OCC
+             --ef / --ef-alpha / --ef-beta   custom Fermi energy, in HARTREE
+           Run  hermes grs chk --help  for the full list.
+
+{C_BLUE}── {C_BOLD}{C_SILVER}Excited-State Energies (TD-DFT, GW, BSE){C_RESET} {C_BLUE}──────────────────{C_RESET}
+  These flags belong to 'hermes grs checkpoint' and are passed straight to the
+  driver. They are flag-only: choosing the checkpoint workflow from the
+  interactive menu runs a GROUND-STATE G_rs and gives no hint that these exist.
+
+  --td-poles FILE        TD-DFT output (Gaussian .log, ORCA .out, Turbomole
+                         escf.out) or a Turbomole BSE escf output. Every
+                         configuration (i,o,a) gives a pole at eps_o + omega_i
+                         with weight X^2 - Y^2; each virtual takes the effective
+                         energy of the weight-normalised sum over states
+                         (--td-pole-rule spectral, the default). For Turbomole the
+                         complete vectors are read from sing_a beside escf.out.
+  --td-max-roots N       use only the lowest N states
+  --td-amp-min F         common relative amplitude cut (cross-program comparisons);
+                         disables the sing_a reader
+  E_F                    with --td-poles the default is the OPTICAL MIDGAP
+                         eps_HOMO + omega_1/2 (per spin when unrestricted);
+                         --ef-ks-midgap restores (eps_HOMO + eps_LUMO)/2, only to
+                         reproduce pre-2026-11-23 numbers
+  --qpenergies FILE      a Turbomole qpenergies.dat from a G0W0 run; replaces the
+                         KS eigenvalues with GW quasiparticle energies.
+                         {C_BOLD}TURBOMOLE ONLY{C_RESET} — the parser reads Turbomole's
+                         qpenergies.dat column layout. ORCA and Gaussian GW output
+                         is not accepted and there is no converter.
+
+  Worked example — BSE on top of G0W0 (Turbomole):
+      escf > escf_gw.out                    # $gw   -> writes qpenergies.dat
+      escf > escf_bse.out                   # $bse  -> BSE excitations (+ sing_a)
+      cp qpenergies.dat bomos/
+      hermes grs chk --qpenergies qpenergies.dat --td-poles /abs/path/escf_bse.out \\
+                     --window HOMO-10:LUMO+10 --planes XY --family p \\
+                     --threshold 0.01
+  Freeze the core in escf ($freeze) when all states are computed: core
+  excitations otherwise enter the sum. Relative paths resolve against bomos/,
+  not your shell's working directory; absolute paths always work.
+
+  Legacy (superseded, kept to reproduce old numbers): --rooted-dir DIR,
+  --no-rooted and --excitation-energies "eV,eV,..." index root i to LUMO+i-1,
+  which splits degenerate virtuals.
+
+{C_BLUE}── {C_BOLD}{C_SILVER}NAO Checkpoint (Stage 1){C_RESET} {C_BLUE}─────────────────────────────────{C_RESET}
+  The checkpoint is written to bomos/, not kerygma/ — it is a prepared offering,
+  the input to Stage 2. The file argument is optional: with exactly one candidate
+  on the bomos it is supplied for you, and with several the command lists them and
+  stops rather than guess. Only the interactive ritual (bare 'hermes') prompts.
+
+  hermes nao gaussian [fchk]       Save NAO checkpoint from Gaussian .fchk
+       ... --density scf|ci|auto    NAO basis from ground-state (scf, default) or
+                                    relaxed excited-state (ci) density. 'ci' needs a
+                                    Gaussian job run with density=current. When the
+                                    .fchk carries that block and --density is not
+                                    given, a notice says so and scf is used.
+  hermes nao turbomole [args]      Save NAO checkpoint from Turbomole (reads
+                                   coord/control/mos from bomos/, no file argument)
+       ... --max-mo N               read only the first N MOs (large systems; S is
+                                    then recovered by the identity approximation)
+  hermes nao orca [molden]         Save NAO checkpoint from ORCA .molden.input
+  hermes nao molcas <ref.molden> [args]
+                                   Save NAO checkpoint from Molcas Dyson orbitals
+                                   (same required args as 'grs molcas')
+
+  --nao-basis shared|per_spin      open shell only: one NAO basis built from
+                                   P_total (shared, the default, and the only
+                                   convention under which a cross-spin G_rs
+                                   comparison is basis-controlled), or one basis
+                                   per spin. Accepted by the gaussian, turbomole
+                                   and orca Stage-1 commands. FLAG-ONLY: the
+                                   interactive ritual always takes the default.
+
+{C_BLUE}── {C_BOLD}{C_SILVER}Pathway Router{C_RESET} {C_BLUE}────────────────────────────────────────────{C_RESET}
+  hermes route [args]              Psychopompos — trace electron transfer pathways
+       With no arguments it prompts for source, target, top-N, PDB and PyMOL.
+       With arguments it forwards them to Psychopompos and supplies kerygma/ as
+       the input directory, so 'hermes route -s 1-6 -t 7-12' works as written.
+       Flag-only (never prompted for): --via / --via-all, --manual-path,
+       --threshold, --max-hops, --walk,
+       --scoring product|bottleneck|widest|lex|series, --router greedy|exact
+       free|noreturn, --spin, --planes XY YZ XZ SHELL_SUM axis ALL,
+       --decompose axis (needs --checkpoint, optionally --window), --label-all,
+       --pymol-top, --no-html / --no-excel / --no-docx.
+       Run  hermes route --help  for the full list.
+
+{C_BLUE}── {C_BOLD}{C_SILVER}Tools{C_RESET} {C_BLUE}───────────────────────────────────────────────────{C_RESET}
+  hermes compare [args]            Compare G_rs between two methods
+       ... --multiwfn / --gaussian / --orca name the G_rs .txt files. These
+           commands run with the bomos as working directory, so a RELATIVE path
+           resolves under bomos/ -- the G_rs files they compare live in kerygma/.
+           Give absolute paths, or prefix them with ../kerygma/.
+  hermes compare-nao [args]        Compare NAO coefficient matrices
+       ... --file1 / --file2 name the two NBO output files. Same relative-path
+           caveat as 'compare'.
+  hermes validate                  Batch validation across all molecules.
+       ... takes NO options. It hard-codes absolute paths into the development
+           tree (module import path and Benchmark root), so unlike every other
+           subcommand it does not run on a machine that has only the sanctuary.
+  hermes status                    Scan bomos/ and kerygma/, report contents
+
+{C_BLUE}── {C_BOLD}{C_SILVER}Sacred Architecture{C_RESET} {C_BLUE}──────────────────────────────────────{C_RESET}
+  {C_SILVER}bomos/{C_RESET}        {C_ASH}βωμός{C_RESET}         Altar — place input files here
+  {C_SILVER}kerygma/{C_RESET}      {C_ASH}κήρυγμα{C_RESET}       Proclamation — results appear here
+  {C_SILVER}hermai/{C_RESET}       {C_ASH}ἕρμαι{C_RESET}         Crossroad pillars — benchmark molecules
+  {C_SILVER}ergasterion/{C_RESET}  {C_ASH}ἐργαστήριον{C_RESET}   Workshop — all Python instruments
+
+{C_BLUE}────────────────────────────────────── {C_SILVER}ϟ──H──ϟ{C_RESET} {C_BLUE}──{C_RESET}
+{C_SHADOW}A. M. V. Branzanic — 2025-2026{C_RESET}
+"""
+
+
+# ─── Bomos scanner ────────────────────────────────────────────────────────────
+
+def scan_bomos():
+    """Scan the bomos directory and identify what offerings are present.
+
+    Returns dict: framework -> list of Path objects
+    """
+    if not BOMOS.exists():
+        return {}
+
+    offerings = defaultdict(list)
+
+    for f in sorted(BOMOS.iterdir()):
+        if f.name.startswith("."):
+            continue
+
+        # Check Turbomole bare filenames first
+        if f.name in TURBOMOLE_FILENAMES:
+            offerings["turbomole"].append(f)
+            continue
+
+        # Check extensions (longest match first for .molden.input)
+        name = f.name
+        matched = False
+        for ext, framework in sorted(INPUT_PATTERNS.items(), key=lambda x: -len(x[0])):
+            if name.endswith(ext):
+                offerings[framework].append(f)
+                matched = True
+                break
+
+    return dict(offerings)
+
+
+def scan_kerygma():
+    """Scan the kerygma directory and identify what results are present."""
+    if not KERYGMA.exists():
+        return {}
+
+    results = defaultdict(list)
+
+    for f in sorted(KERYGMA.iterdir()):
+        if f.name.startswith("."):
+            continue
+        for ext, desc in sorted(KERYGMA_PATTERNS.items(), key=lambda x: -len(x[0])):
+            if f.name.endswith(ext):
+                results[desc].append(f)
+                break
+
+    return dict(results)
+
+
+def print_bomos_status(offerings):
+    """Print what's on the bomos."""
+    if not offerings:
+        print(f"\n  {C_DIM}{C_ASH}The bomos stands empty. Awaiting an offering.{C_RESET}")
+        print(f"  {C_SHADOW}Place input files in: {BOMOS}/{C_RESET}\n")
+        return
+
+    print(f"\n  {C_BLUE}──{C_RESET} {C_BOLD}{C_SILVER}Offerings detected on the bomos{C_RESET} {C_BLUE}──────────────────────{C_RESET}\n")
+    for framework, files in sorted(offerings.items()):
+        label = FRAMEWORK_SIGNATURES.get(framework, {}).get("description", framework)
+        print(f"    {C_BOLD}{C_BLUE}{framework.capitalize()}{C_RESET}  {C_ASH}{label}{C_RESET}")
+        for f in files:
+            size = f.stat().st_size
+            if size > 1024 * 1024:
+                size_str = f"{size / (1024*1024):.1f} MB"
+            elif size > 1024:
+                size_str = f"{size / 1024:.0f} KB"
+            else:
+                size_str = f"{size} B"
+            print(f"      {C_STONE}{f.name}{C_RESET}  {C_ASH}{size_str}{C_RESET}")
+        print()
+
+
+def print_kerygma_status(results):
+    """Print what's in the kerygma."""
+    if not results:
+        print(f"  {C_DIM}{C_ASH}The kerygma is silent. No proclamations yet.{C_RESET}\n")
+        return
+
+    print(f"  {C_BLUE}──{C_RESET} {C_BOLD}{C_SILVER}Proclamations in the kerygma{C_RESET} {C_BLUE}────────────────────────{C_RESET}\n")
+    for desc, files in sorted(results.items()):
+        print(f"    {C_BOLD}{C_BLUE}{desc}{C_RESET}")
+        for f in files:
+            print(f"      {C_STONE}{f.name}{C_RESET}")
+    print()
+
+
+# ─── Interactive ritual ───────────────────────────────────────────────────────
+
+def interactive_menu(offerings):
+    """Present the interactive workflow menu based on what's on the bomos."""
+
+    frameworks = list(offerings.keys())
+
+    # Build menu options
+    options = []
+
+    for fw in sorted(frameworks):
+        options.append(("grs", fw, f"Compute G_rs from {fw.capitalize()} files"))
+        options.append(("nao", fw, f"Save NAO checkpoint from {fw.capitalize()} files"))
+
+    # Check bomos for checkpoints (prepared offerings) and kerygma for G_rs files
+    bomos_files = list(BOMOS.iterdir()) if BOMOS.exists() else []
+    kerygma_files = list(KERYGMA.iterdir()) if KERYGMA.exists() else []
+    has_checkpoint = any(f.suffix == ".npz" for f in bomos_files)
+    has_grs = any(f.name.endswith(".txt") and not f.name.startswith("psychopompos")
+                  for f in kerygma_files)
+
+    if has_checkpoint:
+        options.append(("grs", "checkpoint", "Compute G_rs from NAO checkpoint (Stage 2)"))
+
+    if has_grs:
+        options.append(("route", None, "Trace electron pathways (Psychopompos)"))
+
+    if not options:
+        print(f"  {C_SHADOW}No workflows available. Place input files in bomos/ first.{C_RESET}\n")
+        return None, None
+
+    print(f"  {C_BLUE}──{C_RESET} {C_BOLD}{C_SILVER}The god descends. Choose your ritual:{C_RESET} {C_BLUE}──────────────{C_RESET}\n")
+    for i, (cmd, fw, desc) in enumerate(options, 1):
+        print(f"    {C_SILVER}ϟ{C_RESET} {C_BOLD}{C_STONE}{i}{C_RESET}  {C_WHITE}{desc}{C_RESET}")
+
+    print(f"\n      {C_SHADOW}Q  Depart the crossroads{C_RESET}")
+    print(f"\n  {C_BLUE}──────────────────────────────────────────────────────{C_RESET}\n")
+
+    while True:
+        try:
+            choice = input(f"  {C_SILVER}ϟ{C_RESET} {C_ASH}Enter choice:{C_RESET} ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return None, None
+
+        if choice.lower() in ("q", "quit", "exit", ""):
+            return None, None
+
+        try:
+            idx = int(choice) - 1
+            if 0 <= idx < len(options):
+                cmd, fw, desc = options[idx]
+                return cmd, fw
+        except ValueError:
+            pass
+
+        print(f"  {C_SHADOW}Invalid choice. Enter 1-{len(options)} or Q to depart.{C_RESET}")
+
+
+def run_interactive():
+    """The full interactive ritual: scan, prompt, dispatch."""
+
+    print(BANNER)
+    print()
+
+    print(f"  {C_BLUE}──{C_RESET} {C_BOLD}{C_SILVER}The Sanctuary{C_RESET} {C_BLUE}──────────────────────────────────────────{C_RESET}\n")
+    print(f"    {C_BOLD}{C_BLUE}bomos/{C_RESET}        {C_ASH}βωμός{C_RESET}         {C_STONE}The altar — place your input files here{C_RESET}")
+    print(f"    {C_BOLD}{C_BLUE}kerygma/{C_RESET}      {C_ASH}κήρυγμα{C_RESET}       {C_STONE}The proclamation — results appear here{C_RESET}")
+    print(f"    {C_BOLD}{C_BLUE}hermai/{C_RESET}       {C_ASH}ἕρμαι{C_RESET}         {C_STONE}Crossroad pillars — benchmark molecules{C_RESET}")
+    print(f"    {C_BOLD}{C_BLUE}ergasterion/{C_RESET}  {C_ASH}ἐργαστήριον{C_RESET}   {C_STONE}The workshop{C_RESET}")
+    print(f"      {C_BLUE}organon/{C_RESET}    {C_ASH}ὄργανον{C_RESET}       {C_STONE}Instruments — G_rs and NAO computation{C_RESET}")
+    print(f"      {C_BLUE}hodopoios/{C_RESET}  {C_ASH}ὁδοποιός{C_RESET}      {C_STONE}The path-maker — Psychopompos router{C_RESET}")
+    print(f"      {C_BLUE}techne/{C_RESET}     {C_ASH}τέχνη{C_RESET}         {C_STONE}Craft — comparison and analysis tools{C_RESET}")
+    print(f"      {C_BLUE}mechane/{C_RESET}    {C_ASH}μηχανή{C_RESET}        {C_STONE}Engine — batch validation machinery{C_RESET}")
+    print()
+
+    offerings = scan_bomos()
+    print_bomos_status(offerings)
+
+    if not offerings:
+        # Check bomos for checkpoints and kerygma for G_rs
+        bomos_files = list(BOMOS.iterdir()) if BOMOS.exists() else []
+        kerygma_files = list(KERYGMA.iterdir()) if KERYGMA.exists() else []
+        has_checkpoint = any(f.suffix == ".npz" for f in bomos_files)
+        has_grs = any(f.name.endswith(".txt") for f in kerygma_files)
+
+        if not has_checkpoint and not has_grs:
+            return
+
+        # Offer checkpoint/route workflows even without raw input files
+        offerings = {}
+
+    cmd, fw = interactive_menu(offerings)
+
+    if cmd is None:
+        print(f"  {C_DIM}{C_VIOLET}Hermes withdraws. The crossroads await.{C_RESET}\n")
+        return
+
+    # Dispatch
+    if cmd == "route":
+        dispatch_route()
+    elif cmd == "grs" and fw == "checkpoint":
+        dispatch_grs_checkpoint()
+    elif cmd == "grs":
+        dispatch_grs(fw)
+    elif cmd == "nao":
+        dispatch_nao(fw)
+
+
+# ─── PDB generator — coordinates from any Trismegistos source ────────────────
+
+BOHR_TO_ANGSTROM = 0.529177210903
+
+
+def atoms_from_checkpoint_json(json_path):
+    """Read atoms from a HERMES checkpoint .json file."""
+    with open(json_path) as f:
+        meta = json.load(f)
+    return [(a['element'], a['x'], a['y'], a['z']) for a in meta['atoms']]
+
+
+def atoms_from_turbomole_coord(coord_path):
+    """Read atoms from a Turbomole coord file (Bohr -> Angstrom)."""
+    atoms = []
+    in_coord = False
+    with open(coord_path) as f:
+        for line in f:
+            stripped = line.strip()
+            if stripped.startswith("$coord"):
+                in_coord = True
+                continue
+            if stripped.startswith("$"):
+                in_coord = False
+                continue
+            if in_coord and stripped:
+                parts = stripped.split()
+                if len(parts) >= 4:
+                    x = float(parts[0]) * BOHR_TO_ANGSTROM
+                    y = float(parts[1]) * BOHR_TO_ANGSTROM
+                    z = float(parts[2]) * BOHR_TO_ANGSTROM
+                    elem = parts[3].capitalize()
+                    atoms.append((elem, x, y, z))
+    return atoms
+
+
+def atoms_from_gaussian_log(log_path):
+    """Read atoms from a Gaussian .log file (Standard/Input Orientation)."""
+    atoms = []
+    ATOMIC_SYMBOLS = {
+        1: 'H', 2: 'He', 3: 'Li', 4: 'Be', 5: 'B', 6: 'C', 7: 'N', 8: 'O',
+        9: 'F', 10: 'Ne', 11: 'Na', 12: 'Mg', 13: 'Al', 14: 'Si', 15: 'P',
+        16: 'S', 17: 'Cl', 18: 'Ar', 19: 'K', 20: 'Ca', 21: 'Sc', 22: 'Ti',
+        23: 'V', 24: 'Cr', 25: 'Mn', 26: 'Fe', 27: 'Co', 28: 'Ni', 29: 'Cu',
+        30: 'Zn', 31: 'Ga', 32: 'Ge', 33: 'As', 34: 'Se', 35: 'Br', 36: 'Kr',
+        42: 'Mo', 44: 'Ru', 45: 'Rh', 46: 'Pd', 47: 'Ag', 74: 'W', 77: 'Ir',
+        78: 'Pt', 79: 'Au',
+    }
+    with open(log_path) as f:
+        content = f.read()
+    # Find last "Standard orientation" or "Input orientation" block
+    pattern = r'(?:Standard|Input) orientation:.*?-+\n(.*?)-+'
+    matches = re.findall(pattern, content, re.DOTALL)
+    if not matches:
+        return []
+    block = matches[-1]
+    for line in block.strip().split('\n'):
+        parts = line.split()
+        if len(parts) >= 6:
+            try:
+                atomic_num = int(parts[1])
+                x, y, z = float(parts[3]), float(parts[4]), float(parts[5])
+                elem = ATOMIC_SYMBOLS.get(atomic_num, f'X')
+                atoms.append((elem, x, y, z))
+            except (ValueError, IndexError):
+                pass
+    return atoms
+
+
+def atoms_from_molden(molden_path):
+    """Read atoms from an ORCA .molden.input file (Bohr -> Angstrom)."""
+    atoms = []
+    in_atoms = False
+    with open(molden_path) as f:
+        for line in f:
+            stripped = line.strip()
+            if stripped == '[Atoms] AU':
+                in_atoms = True
+                continue
+            if stripped == '[Atoms] Angs':
+                in_atoms = True  # already Angstrom
+                continue
+            if stripped.startswith('['):
+                in_atoms = False
+                continue
+            if in_atoms and stripped:
+                parts = stripped.split()
+                if len(parts) >= 6:
+                    elem = parts[0].capitalize()
+                    x, y, z = float(parts[3]), float(parts[4]), float(parts[5])
+                    # Check if AU (Bohr) by looking at section header
+                    atoms.append((elem, x, y, z))
+    # Detect if Bohr: re-read header
+    with open(molden_path) as f:
+        for line in f:
+            if '[Atoms] AU' in line:
+                atoms = [(e, x*BOHR_TO_ANGSTROM, y*BOHR_TO_ANGSTROM, z*BOHR_TO_ANGSTROM)
+                         for e, x, y, z in atoms]
+                break
+            if '[Atoms]' in line:
+                break
+    return atoms
+
+
+def generate_pdb(atoms, pdb_path, title="HERMES"):
+    """Write a PDB file from a list of (element, x, y, z) tuples.
+
+    Generates CONECT records based on covalent bond distances so that
+    PyMOL displays bonds correctly without guessing.
+    """
+    # Covalent radii (Angstrom) — enough for organic + common metals
+    COVALENT_RADII = {
+        'H': 0.31, 'He': 0.28, 'Li': 1.28, 'Be': 0.96, 'B': 0.84,
+        'C': 0.76, 'N': 0.71, 'O': 0.66, 'F': 0.57, 'Ne': 0.58,
+        'Na': 1.66, 'Mg': 1.41, 'Al': 1.21, 'Si': 1.11, 'P': 1.07,
+        'S': 1.05, 'Cl': 1.02, 'Ar': 1.06, 'K': 2.03, 'Ca': 1.76,
+        'Sc': 1.70, 'Ti': 1.60, 'V': 1.53, 'Cr': 1.39, 'Mn': 1.39,
+        'Fe': 1.32, 'Co': 1.26, 'Ni': 1.24, 'Cu': 1.32, 'Zn': 1.22,
+        'Ga': 1.22, 'Ge': 1.20, 'As': 1.19, 'Se': 1.20, 'Br': 1.20,
+        'Mo': 1.54, 'Ru': 1.46, 'Rh': 1.42, 'Pd': 1.39, 'Ag': 1.45,
+        'W': 1.62, 'Ir': 1.41, 'Pt': 1.36, 'Au': 1.36,
+    }
+    TOLERANCE = 0.4  # Angstrom tolerance above sum of covalent radii
+
+    import math
+
+    with open(pdb_path, 'w') as f:
+        f.write(f"TITLE     {title}\n")
+        f.write(f"REMARK    Generated by HERMES Trismegistos\n")
+
+        for i, (elem, x, y, z) in enumerate(atoms, 1):
+            # Atom name: 1-char elements start at col 14, 2-char at col 13
+            if len(elem) == 1:
+                atom_name = f" {elem}{i:<2d}"[:4]
+            else:
+                atom_name = f"{elem}{i:<2d}"[:4]
+            # PDB fixed-column format (1-indexed):
+            #  1-6   record  7-11  serial  12 space  13-16 name  17 altLoc
+            # 18-20  resName  21 space  22 chainID  23-26 resSeq  27 iCode
+            # 28-30  spaces  31-38 x  39-46 y  47-54 z  55-60 occ  61-66 bfac
+            # 77-78  element
+            f.write(f"HETATM{i:5d} {atom_name:<4s} MOL A   1    "
+                    f"{x:8.3f}{y:8.3f}{z:8.3f}"
+                    f"{1.0:6.2f}{0.0:6.2f}"
+                    f"          {elem:>2s}\n")
+
+        # CONECT records — distance-based bond detection
+        bonds = {i: [] for i in range(1, len(atoms) + 1)}
+        for i in range(len(atoms)):
+            ei, xi, yi, zi = atoms[i]
+            ri = COVALENT_RADII.get(ei, 1.5)
+            for j in range(i + 1, len(atoms)):
+                ej, xj, yj, zj = atoms[j]
+                rj = COVALENT_RADII.get(ej, 1.5)
+                dist = math.sqrt((xi-xj)**2 + (yi-yj)**2 + (zi-zj)**2)
+                if dist <= ri + rj + TOLERANCE:
+                    bonds[i+1].append(j+1)
+                    bonds[j+1].append(i+1)
+
+        for atom_idx in sorted(bonds):
+            partners = bonds[atom_idx]
+            if partners:
+                # PDB CONECT: up to 4 partners per line
+                for chunk_start in range(0, len(partners), 4):
+                    chunk = partners[chunk_start:chunk_start+4]
+                    line = f"CONECT{atom_idx:5d}"
+                    for p in chunk:
+                        line += f"{p:5d}"
+                    f.write(line + "\n")
+
+        f.write("END\n")
+    return pdb_path
+
+
+def find_or_generate_pdb():
+    """Find coordinates from any available source and generate a PDB in kerygma.
+
+    Priority: checkpoint JSON > Turbomole coord > ORCA molden > Gaussian log
+    Returns Path to PDB or None.
+    """
+    atoms = []
+    source = None
+
+    # 1. Checkpoint JSON in kerygma
+    json_files = sorted(KERYGMA.glob("*.json"))
+    for jf in json_files:
+        try:
+            atoms = atoms_from_checkpoint_json(jf)
+            if atoms:
+                source = jf.name
+                break
+        except (json.JSONDecodeError, KeyError):
+            pass
+
+    # 2. Turbomole coord in bomos
+    if not atoms:
+        coord = BOMOS / "coord"
+        if coord.exists():
+            atoms = atoms_from_turbomole_coord(coord)
+            source = "coord"
+
+    # 3. ORCA molden in bomos
+    if not atoms:
+        moldens = sorted(BOMOS.glob("*.molden.input")) + sorted(BOMOS.glob("*.molden"))
+        for m in moldens:
+            atoms = atoms_from_molden(m)
+            if atoms:
+                source = m.name
+                break
+
+    # 4. Gaussian log in bomos
+    if not atoms:
+        logs = sorted(BOMOS.glob("*.log")) + sorted(BOMOS.glob("*.LOG"))
+        for lg in logs:
+            atoms = atoms_from_gaussian_log(lg)
+            if atoms:
+                source = lg.name
+                break
+
+    if not atoms:
+        return None
+
+    pdb_path = KERYGMA / "hermes_structure.pdb"
+    generate_pdb(atoms, pdb_path, title=f"HERMES structure from {source}")
+    return pdb_path
+
+
+# ─── Bomos cleanup — move results to kerygma ─────────────────────────────────
+
+# Files that belong on the bomos (input offerings) — never move these
+BOMOS_KEEPERS = {
+    # Gaussian
+    ".fchk", ".log", ".LOG", ".gjf", ".com", ".chk",
+    # ORCA
+    ".molden.input", ".molden", ".inp", ".gbw",
+    # NAO checkpoints — prepared offerings, input for Stage 2
+    ".npz", ".json",
+    # General
+    ".gitkeep",
+}
+
+BOMOS_KEEPER_NAMES = {
+    # Turbomole bare filenames
+    "coord", "control", "mos", "alpha", "beta",
+}
+
+# Known Turbomole temp files — delete, don't move
+TURBOMOLE_TEMPS = {
+    "basis", "auxbasis", "blockpar", "ddens", "dh", "dS",
+    "statistics", "mos.bak", "alpha.bak", "beta.bak",
+    "energy", "gradient", "GEO_OPT_CONVERGED", "GEO_OPT_FAILED",
+    "job.last", "slave1.output", "dipl_a",
+}
+
+# Output extensions worth moving to kerygma
+OUTPUT_EXTENSIONS = {
+    ".txt", ".out", ".npz", ".json",
+    ".html", ".xlsx", ".docx", ".pml",
+}
+
+
+def harvest_bomos():
+    """Move output files from bomos to kerygma, clean up temp files.
+
+    After a script runs with cwd=bomos/, its output lands there.
+    This function moves results to kerygma/ and removes temp files,
+    leaving only the original input offerings on the altar.
+    """
+    if not BOMOS.exists():
+        return
+
+    moved = []
+    cleaned = []
+
+    for f in sorted(BOMOS.iterdir()):
+        name = f.name
+
+        # Skip hidden files
+        if name.startswith("."):
+            continue
+
+        # Keep input files
+        if name in BOMOS_KEEPER_NAMES:
+            continue
+
+        # Check extension-based keepers (longest match first)
+        is_keeper = False
+        for ext in sorted(BOMOS_KEEPERS, key=lambda x: -len(x)):
+            if name.endswith(ext):
+                is_keeper = True
+                break
+        if is_keeper:
+            continue
+
+        # Delete known temp files
+        if name in TURBOMOLE_TEMPS:
+            f.unlink()
+            cleaned.append(name)
+            continue
+
+        # Move output files to kerygma
+        # .out files are ambiguous (ORCA input vs HERMES output) — only move HERMES_ ones
+        is_output = any(name.endswith(ext) for ext in OUTPUT_EXTENSIONS)
+        if name.endswith(".out") and not name.startswith("HERMES_"):
+            is_output = False
+        if is_output:
+            dest = KERYGMA / name
+            if dest.exists():
+                dest.unlink()
+            f.rename(dest)
+            moved.append(name)
+            continue
+
+        # Unknown file — leave it (don't risk deleting user data)
+
+    if moved:
+        print(f"\n  {C_ASH}Harvested from bomos to kerygma:{C_RESET}")
+        for name in moved:
+            print(f"    {C_TEAL}{name}{C_RESET}")
+
+    if cleaned:
+        print(f"  {C_SHADOW}Cleaned {len(cleaned)} temp files from bomos{C_RESET}")
+
+
+# ─── Dispatch functions ───────────────────────────────────────────────────────
+
+def dispatch_grs(framework):
+    """Run interactive G_rs computation, pointing the script at bomos/."""
+    key = ("grs", framework)
+    script = COMMANDS.get(key)
+    if not script or not script.exists():
+        print(f"  {C_RED}Error:{C_RESET} Script not found for {framework}")
+        sys.exit(1)
+
+    print(f"\n  {C_ITALIC}{C_VIOLET}The god walks the hidden paths...{C_RESET}")
+    print(f"  {C_SHADOW}Reading offerings from: {BOMOS}/{C_RESET}")
+    print(f"  {C_SHADOW}Results will appear in: {KERYGMA}/{C_RESET}\n")
+
+    # Run the script with bomos as working directory
+    cmd = [sys.executable, str(script)]
+    result = subprocess.run(cmd, cwd=str(BOMOS))
+
+    # Move output from bomos to kerygma
+    harvest_bomos()
+    sys.stdout.flush()
+
+    if result.returncode != 0:
+        print(f"\n  {C_RED}Computation ended with errors (exit code {result.returncode}).{C_RESET}\n")
+        sys.stdout.flush()
+        sys.exit(result.returncode)
+
+    print(f"\n  {C_BOLD}{C_GREEN}The paths are revealed. Hermes proclaims the message.{C_RESET}")
+    print(f"  {C_SHADOW}Output delivered to: {KERYGMA}/{C_RESET}\n")
+    sys.stdout.flush()
+
+    # Offer Psychopompos if G_rs files now exist in kerygma
+    grs_files = [f for f in KERYGMA.iterdir() if f.suffix == ".txt"]
+    if grs_files:
+        try:
+            choice = input(f"  {C_SILVER}ϟ{C_RESET} {C_BOLD}{C_STONE}Invoke Psychopompos for pathway analysis?{C_RESET} {C_SHADOW}(y/n, default n):{C_RESET} ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            choice = "n"
+
+        if choice in ("y", "yes"):
+            dispatch_route(exit_after=False)
+        else:
+            print(f"  {C_DIM}{C_ASH}Run ./hermes route to trace pathways later.{C_RESET}\n")
+
+    sys.exit(0)
+
+
+def file_contains(path, needle, chunk=1 << 20):
+    """True if `needle` occurs in `path`, read in chunks rather than whole.
+
+    .fchk files on this machine reach 1.03 GB (myoglobinCaffeate/route1), so the
+    old `read_text()` pulled the entire file into memory purely to test for one
+    label -- a multi-GB spike on a box that is usually already running Gaussian.
+    A `len(needle)-1` overlap is carried between chunks so a label straddling a
+    boundary is still matched.
+    """
+    try:
+        tail = ""
+        with open(path, "r", errors="ignore") as fh:
+            while True:
+                block = fh.read(chunk)
+                if not block:
+                    return False
+                if needle in tail + block:
+                    return True
+                tail = block[-(len(needle) - 1):]
+    except OSError:
+        return False
+
+
+def dispatch_nao(framework):
+    """Run NAO checkpoint save — checkpoint stays on the bomos as prepared offering."""
+    key = ("nao", framework)
+    script = COMMANDS.get(key)
+    if not script or not script.exists():
+        print(f"  {C_RED}Error:{C_RESET} Script not found for {framework}")
+        sys.exit(1)
+
+    print(f"\n  {C_ITALIC}{C_VIOLET}Hermes prepares the instruments...{C_RESET}")
+    print(f"  {C_SHADOW}Reading offerings from: {BOMOS}/{C_RESET}")
+    print(f"  {C_SHADOW}Checkpoint will remain on the bomos as a prepared offering.{C_RESET}\n")
+
+    # Build args: for gaussian/orca, find the input file on the bomos
+    cmd = [sys.executable, str(script)]
+
+    if framework == "gaussian":
+        fchk_files = sorted(BOMOS.glob("*.fchk"))
+        if not fchk_files:
+            print(f"  {C_RED}Error:{C_RESET} No .fchk files found on the bomos")
+            sys.exit(1)
+        if len(fchk_files) > 1:
+            print("  Multiple .fchk files found:")
+            for i, f in enumerate(fchk_files, 1):
+                print(f"    {i}. {f.name}")
+            choice = input("  Select (default 1): ").strip()
+            idx = int(choice) - 1 if choice else 0
+            fchk = fchk_files[idx]
+        else:
+            fchk = fchk_files[0]
+        cmd += [str(fchk), "-o", str(BOMOS / "hermes_nao_checkpoint")]
+
+        # A TD(root=N) job run with density=current carries the relaxed excited-state
+        # density, which gives a STATE-SPECIFIC NAO basis. Only offer the choice when the
+        # block is actually present, so the prompt never appears for ordinary fchks.
+        has_ci = file_contains(fchk, "Total CI Density")
+        if has_ci:
+            print(f"\n  {C_SHADOW}This .fchk carries a relaxed excited-state density "
+                  f"(Total CI Density).{C_RESET}")
+            print(f"  {C_SHADOW}Building the NAO basis from it makes the basis "
+                  f"state-specific.{C_RESET}")
+            ans = input("  Use the excited-state density? (y/N): ").strip().lower()
+            cmd += ["--density", "ci" if ans == "y" else "scf"]
+
+    elif framework == "orca":
+        molden_files = sorted(BOMOS.glob("*.molden.input")) + sorted(BOMOS.glob("*.molden"))
+        if not molden_files:
+            print(f"  {C_RED}Error:{C_RESET} No .molden.input files found on the bomos")
+            sys.exit(1)
+        if len(molden_files) > 1:
+            print("  Multiple molden files found:")
+            for i, f in enumerate(molden_files, 1):
+                print(f"    {i}. {f.name}")
+            choice = input("  Select (default 1): ").strip()
+            idx = int(choice) - 1 if choice else 0
+            molden = molden_files[idx]
+        else:
+            molden = molden_files[0]
+        cmd += [str(molden), "-o", str(BOMOS / "hermes_nao_checkpoint")]
+
+    elif framework in ("turbomole", "turbo"):
+        cmd += ["-o", str(BOMOS / "hermes_nao_checkpoint")]
+
+    result = subprocess.run(cmd, cwd=str(BOMOS))
+
+    # Move any stray output from bomos to kerygma
+    harvest_bomos()
+
+    if result.returncode == 0:
+        print(f"\n  {C_BOLD}{C_GREEN}The instruments are prepared. Checkpoint saved.{C_RESET}")
+        print(f"  {C_SHADOW}Checkpoint on the bomos: {BOMOS}/{C_RESET}\n")
+
+    sys.exit(result.returncode)
+
+
+def dispatch_grs_checkpoint(extra_args=None):
+    """Run G_rs from checkpoint, auto-finding checkpoint on the bomos."""
+    script = COMMANDS[("grs", "checkpoint")]
+    if not script.exists():
+        print(f"  {C_RED}Error:{C_RESET} Script not found: {script}")
+        sys.exit(1)
+
+    # Find checkpoint on the bomos (prepared offering)
+    checkpoints = sorted(BOMOS.glob("*.npz"))
+
+    cmd = [sys.executable, str(script)]
+
+    if extra_args:
+        cmd += extra_args
+    else:
+        if checkpoints:
+            if len(checkpoints) == 1:
+                chk = checkpoints[0]
+            else:
+                print(f"  {C_STONE}Multiple checkpoints on the bomos:{C_RESET}")
+                for i, f in enumerate(checkpoints, 1):
+                    print(f"    {C_SILVER}ϟ{C_RESET} {C_BOLD}{i}{C_RESET}  {C_TEAL}{f.name}{C_RESET}")
+                choice = input(f"  {C_ASH}Select (default 1):{C_RESET} ").strip()
+                idx = int(choice) - 1 if choice else 0
+                chk = checkpoints[idx]
+            cmd += ["-c", str(chk)]
+        cmd += ["--output-dir", str(KERYGMA)]
+
+    print(f"\n  {C_ITALIC}{C_VIOLET}The god walks the hidden paths...{C_RESET}\n")
+
+    result = subprocess.run(cmd, cwd=str(KERYGMA))
+    sys.stdout.flush()
+
+    if result.returncode != 0:
+        print(f"\n  {C_RED}Computation ended with errors (exit code {result.returncode}).{C_RESET}\n")
+        sys.stdout.flush()
+        sys.exit(result.returncode)
+
+    print(f"\n  {C_BOLD}{C_GREEN}The paths are revealed. Hermes proclaims the message.{C_RESET}")
+    print(f"  {C_SHADOW}Output delivered to: {KERYGMA}/{C_RESET}\n")
+    sys.stdout.flush()
+
+    # Offer Psychopompos if G_rs files now exist in kerygma
+    grs_files = [f for f in KERYGMA.iterdir() if f.suffix == ".txt"]
+    if grs_files:
+        try:
+            choice = input(f"  {C_SILVER}ϟ{C_RESET} {C_BOLD}{C_STONE}Invoke Psychopompos for pathway analysis?{C_RESET} {C_SHADOW}(y/n, default n):{C_RESET} ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            choice = "n"
+
+        if choice in ("y", "yes"):
+            dispatch_route(exit_after=False)
+        else:
+            print(f"  {C_DIM}{C_ASH}Run ./hermes route to trace pathways later.{C_RESET}\n")
+
+    sys.exit(0)
+
+
+def dispatch_route(extra_args=None, exit_after=True):
+    """Run Psychopompos, auto-finding G_rs files in kerygma."""
+    script = COMMANDS[("route",)]
+    if not script.exists():
+        print(f"  {C_RED}Error:{C_RESET} Script not found: {script}")
+        if exit_after:
+            sys.exit(1)
+        return 1
+
+    cmd = [sys.executable, str(script)]
+
+    if extra_args:
+        cmd += extra_args
+    else:
+        # Interactive: prompt for required source and target
+        grs_files = sorted(f for f in KERYGMA.iterdir() if f.suffix == ".txt"
+                           and not f.name.startswith("psychopompos"))
+        if not grs_files:
+            print(f"  {C_RED}Error:{C_RESET} No G_rs .txt files found in {KERYGMA}/")
+            if exit_after:
+                sys.exit(1)
+            return 1
+
+        # Show available G_rs files
+        print(f"\n  {C_BLUE}──{C_RESET} {C_BOLD}{C_SILVER}G_rs files in kerygma{C_RESET} {C_BLUE}──────────────────────────────{C_RESET}")
+        for f in grs_files:
+            print(f"    {C_TEAL}{f.name}{C_RESET}")
+
+        # Extract atom IDs from G_rs files to show range
+        atom_ids = set()
+        for f in grs_files:
+            try:
+                with open(f) as fh:
+                    for line in fh:
+                        parts = line.split()
+                        if len(parts) >= 2:
+                            try:
+                                atom_ids.add(int(parts[0]))
+                                atom_ids.add(int(parts[1]))
+                            except ValueError:
+                                pass
+            except IOError:
+                pass
+
+        if atom_ids:
+            sorted_ids = sorted(atom_ids)
+            print(f"  {C_SHADOW}Atom IDs in data: {sorted_ids[0]}–{sorted_ids[-1]} "
+                  f"({len(sorted_ids)} atoms){C_RESET}")
+
+        print()
+        try:
+            source = input(f"  {C_SILVER}ϟ{C_RESET} {C_BOLD}{C_STONE}Source atom(s){C_RESET} {C_SHADOW}(e.g. '1' or '1-5 7'):{C_RESET} ").strip()
+            if not source:
+                print(f"  {C_DIM}{C_ASH}No source given. Departing.{C_RESET}\n")
+                if exit_after:
+                    sys.exit(0)
+                return 0
+            target = input(f"  {C_SILVER}ϟ{C_RESET} {C_BOLD}{C_STONE}Target atom(s){C_RESET} {C_SHADOW}(e.g. '20' or '20-25'):{C_RESET} ").strip()
+            if not target:
+                print(f"  {C_DIM}{C_ASH}No target given. Departing.{C_RESET}\n")
+                if exit_after:
+                    sys.exit(0)
+                return 0
+            # Optional: number of top paths
+            top = input(f"  {C_SILVER}ϟ{C_RESET} {C_BOLD}{C_STONE}Top paths per pair{C_RESET} {C_SHADOW}(default 1):{C_RESET} ").strip()
+
+            # PDB: needed for structural annotation and PyMOL
+            print(f"\n  {C_BLUE}──{C_RESET} {C_BOLD}{C_SILVER}Structure{C_RESET} {C_BLUE}─────────────────────────────────────────────{C_RESET}")
+            print(f"  {C_SHADOW}Small molecules: leave empty — HERMES auto-generates PDB from")
+            print(f"  calculation coordinates. Proteins: provide PDB for residue names,")
+            print(f"  chain IDs, and structural annotation.{C_RESET}")
+            pdb_input = input(f"  {C_SILVER}ϟ{C_RESET} {C_BOLD}{C_STONE}PDB file{C_RESET} {C_SHADOW}(Enter for auto, or path to .pdb):{C_RESET} ").strip()
+
+            # Optional: PyMOL visualization
+            pymol = input(f"  {C_SILVER}ϟ{C_RESET} {C_BOLD}{C_STONE}Generate PyMOL script?{C_RESET} {C_SHADOW}(y/n, default n):{C_RESET} ").strip().lower()
+
+        except (EOFError, KeyboardInterrupt):
+            print()
+            if exit_after:
+                sys.exit(0)
+            return 0
+
+        cmd += [str(KERYGMA), "-s", source, "-t", target, "-o", "psychopompos"]
+
+        if top and top.isdigit() and int(top) > 1:
+            cmd += ["--top", top]
+
+        # Resolve PDB: user-provided or auto-generated
+        pdb_path = None
+        if pdb_input:
+            pdb_file = Path(pdb_input).expanduser()
+            if not pdb_file.exists():
+                # Try relative to bomos
+                pdb_file = BOMOS / pdb_input
+            if pdb_file.exists():
+                pdb_path = pdb_file
+                print(f"  {C_ASH}Using PDB: {C_TEAL}{pdb_file}{C_RESET}")
+                cmd += ["--pdb", str(pdb_path)]
+            else:
+                print(f"  {C_RED}PDB not found: {pdb_input}{C_RESET}")
+                print(f"  {C_SHADOW}Proceeding without structural annotation.{C_RESET}")
+        else:
+            pdb_path = find_or_generate_pdb()
+            if pdb_path:
+                print(f"  {C_ASH}PDB auto-generated: {C_TEAL}{pdb_path.name}{C_RESET}")
+                cmd += ["--pdb", str(pdb_path)]
+
+        if pymol in ("y", "yes"):
+            if pdb_path:
+                cmd += ["--pymol"]
+            else:
+                print(f"  {C_RED}PyMOL requires a PDB — no coordinates found. Skipping.{C_RESET}")
+
+    print(f"\n  {C_ITALIC}{C_VIOLET}Psychopompos awakens. The path-maker traces the routes...{C_RESET}\n")
+
+    result = subprocess.run(cmd, cwd=str(KERYGMA))
+    sys.stdout.flush()
+
+    if result.returncode == 0:
+        print(f"\n  {C_BOLD}{C_GREEN}The routes are mapped. The proclamation is complete.{C_RESET}\n")
+
+    if exit_after:
+        sys.exit(result.returncode)
+    return result.returncode
+
+
+# ─── Status command ───────────────────────────────────────────────────────────
+
+def show_status():
+    """Show the state of the sanctuary."""
+    print(BANNER)
+    print()
+
+    offerings = scan_bomos()
+    print_bomos_status(offerings)
+
+    results = scan_kerygma()
+    print_kerygma_status(results)
+
+
+# ─── Command matching ─────────────────────────────────────────────────────────
+
+def find_command(args):
+    """Match args to a command key, return (script_path, remaining_args)."""
+    if len(args) >= 2:
+        key2 = (args[0], args[1])
+        if key2 in COMMANDS:
+            return COMMANDS[key2], args[2:]
+
+    if len(args) >= 1:
+        key1 = (args[0],)
+        if key1 in COMMANDS:
+            return COMMANDS[key1], args[1:]
+
+    return None, args
+
+
+# ─── Main ─────────────────────────────────────────────────────────────────────
+
+def main():
+    args = sys.argv[1:]
+
+    # No args: interactive ritual
+    if not args:
+        try:
+            run_interactive()
+        except KeyboardInterrupt:
+            print(f"\n\n  {C_DIM}{C_VIOLET}Hermes withdraws. The crossroads await.{C_RESET}\n")
+        sys.exit(0)
+
+    # Help
+    if args[0] in ("--help", "-h", "help"):
+        print(HELP)
+        sys.exit(0)
+
+    if args[0] in ("--version", "-V"):
+        print(VERSION)
+        sys.exit(0)
+
+    # Status
+    if args[0] == "status":
+        show_status()
+        sys.exit(0)
+
+    # Direct dispatch with bomos/kerygma awareness
+    # For grs/nao commands without explicit file args, use bomos/kerygma paths
+    script, remaining = find_command(args)
+
+    if script is None:
+        print(f"  {C_RED}Error:{C_RESET} Unknown command: {' '.join(args)}")
+        print(f"  Run {C_BOLD}hermes --help{C_RESET} for available commands.")
+        sys.exit(1)
+
+    if not script.exists():
+        print(f"  {C_RED}Error:{C_RESET} Script not found: {script}")
+        print(f"  HERMES installation may be incomplete.")
+        sys.exit(1)
+
+    # Five drivers parse no arguments at all -- no argparse, no sys.argv. Forwarding
+    # '--help' to them does not print help, it STARTS THE JOB: the three interactive
+    # G_rs drivers drop into their own menu, and 'validate' begins a batch validation
+    # that walks the benchmark set computing NAOs. A user typing '--help' to find out
+    # what a command does is the last person who should be made to run it, so answer
+    # here instead of forwarding.
+    NO_ARGPARSE = {
+        ("grs", "gaussian"):  "prompts for coefficient source, then for window, "
+                              "plane, family and threshold",
+        ("grs", "turbomole"): "reads coord/control/mos from the working directory, "
+                              "then prompts",
+        ("grs", "turbo"):     "reads coord/control/mos from the working directory, "
+                              "then prompts",
+        ("grs", "orca"):      "prompts for coefficient source, then for window, "
+                              "plane, family and threshold",
+        ("validate",):        "runs the whole benchmark validation and takes no "
+                              "options; it also hard-codes absolute paths into the "
+                              "development tree, so it only runs on the machine it "
+                              "was written on",
+    }
+    key = tuple(args[:2]) if tuple(args[:2]) in NO_ARGPARSE else tuple(args[:1])
+    if key in NO_ARGPARSE and ("--help" in remaining or "-h" in remaining):
+        print(f"\n  {C_STONE}'hermes {' '.join(key)}' takes no command-line "
+              f"options.{C_RESET}")
+        print(f"  {C_SHADOW}It {NO_ARGPARSE[key]}.{C_RESET}")
+        print(f"  {C_SHADOW}Run it with no arguments, or see "
+              f"{C_BOLD}hermes --help{C_RESET}{C_SHADOW}.{C_RESET}\n")
+        sys.exit(0)
+
+    # For route command, default to kerygma as input directory.
+    #
+    # Psychopompos takes the G_rs directory as a POSITIONAL argument. The guard
+    # used to be "not remaining", which meant that the moment the user added any
+    # flag -- 'hermes route -s 1-6 -t 7-12', the form README and QUICKSTART both
+    # document -- no directory was supplied at all and argparse aborted with
+    # "the following arguments are required: directory". Supplying it by hand does
+    # not help either: these commands run with cwd=bomos/, so a relative
+    # 'kerygma/' resolves under the altar.
+    #
+    # So inject kerygma whenever the user has not already named a directory.
+    # Every Psychopompos option value that is not the positional is an atom list,
+    # a number, a stem or a .pdb file, so "an argument that is an existing
+    # directory" identifies the positional without having to parse the flags.
+    if args[0] == "route" and "--help" not in remaining and "-h" not in remaining:
+        if not any(not a.startswith("-") and Path(a).is_dir() for a in remaining):
+            remaining = [str(KERYGMA)] + remaining
+
+    # For 'nao gaussian' / 'nao orca', supply the input file from the bomos.
+    #
+    # The globbing that makes the documented one-liner work lives in dispatch_nao(),
+    # which only run_interactive() calls. Through main() the drivers received no
+    # positional at all, so 'hermes nao gaussian' -- QUICKSTART.md:116, commented
+    # "finds .fchk on bomos" -- died on argparse before doing any work.
+    #
+    # Unlike the ritual this path has to stay scriptable, so it never prompts:
+    # exactly one candidate is used, several are listed and the run stops rather
+    # than silently picking a molecule. No -o is injected; the driver defaults to
+    # hermes_nao_checkpoint.npz in the working directory, which here is the bomos,
+    # which is where the checkpoint belongs as a prepared offering.
+    if tuple(args[:2]) in (("nao", "gaussian"), ("nao", "orca")) \
+            and "--help" not in remaining and "-h" not in remaining:
+        exts = (".fchk",) if args[1] == "gaussian" else (".molden.input", ".molden")
+        # "Has the user already named the input?" is decided by extension rather than
+        # by existence, because the subprocess runs with cwd=BOMOS and a path relative
+        # to the user's shell would not resolve here. Two refinements on that test:
+        #   - case-insensitively, since '.FCHK' is a normal Gaussian spelling. Without
+        #     this, 'hermes nao gaussian MOL.FCHK' was told "no .fchk file on the
+        #     bomos" -- blaming the user for not naming a file they had just named --
+        #     or, with one lowercase .fchk also present, had a second positional
+        #     injected in front of theirs and died on "unrecognized arguments".
+        #   - skipping flag-like arguments, so an option VALUE that happens to carry
+        #     the extension ('--output=backup.fchk') cannot suppress the injection.
+        named = any(not a.startswith("-") and a.lower().endswith(exts)
+                    for a in remaining)
+        if not named:
+            cands = []
+            for e in exts:
+                cands += sorted(BOMOS.glob("*" + e))
+            # ORCA's own writer produces '<stem>.molden.input'; a hand-made copy named
+            # '<stem>.molden' is the same molecule under a second name. Counting both
+            # turned the commonest ORCA layout into "2 files, name the one you mean".
+            stems = {c.name[: -len(".molden.input")] for c in cands
+                     if c.name.endswith(".molden.input")}
+            cands = [c for c in cands
+                     if not (c.name.endswith(".molden")
+                             and c.name[: -len(".molden")] in stems)]
+            what = " or ".join(exts)
+            if not cands:
+                print(f"  {C_RED}Error:{C_RESET} no {what} file on the bomos ({BOMOS}/).")
+                print(f"  {C_SHADOW}Place one there, or name it: "
+                      f"hermes nao {args[1]} <file>{C_RESET}")
+                sys.exit(1)
+            if len(cands) > 1:
+                print(f"  {C_RED}Error:{C_RESET} {len(cands)} {what} files on the "
+                      f"bomos. Name the one you mean:{C_RESET}")
+                for f in cands:
+                    print(f"      {f.name}")
+                print(f"  {C_SHADOW}e.g. hermes nao {args[1]} {cands[0].name}{C_RESET}")
+                sys.exit(1)
+            remaining = [str(cands[0])] + remaining
+
+    # 'nao gaussian': say so when the .fchk carries a relaxed excited-state density.
+    #
+    # The ritual reads the file and OFFERS --density ci when the 'Total CI Density'
+    # block is present; this path does not, so the same .fchk silently yields a
+    # state-specific NAO basis one way and a ground-state one the other. The default
+    # here is the driver's own 'scf', which is the ground-state behaviour that
+    # reproduces the published numbers -- so this is a missed offer, not a wrong
+    # number, and a printed notice is enough. No prompt: this path stays scriptable.
+    #
+    # Scanned through file_contains(), which reads in bounded chunks: .fchk files
+    # on this machine reach 1 GB, so testing for one label must not cost a
+    # whole-file read. The ritual uses the same helper.
+    if tuple(args[:2]) == ("nao", "gaussian") and "--density" not in remaining \
+            and "--help" not in remaining and "-h" not in remaining:
+        fchk_arg = next((a for a in remaining
+                         if not a.startswith("-") and a.lower().endswith(".fchk")), None)
+        found = False
+        if fchk_arg:
+            target = Path(fchk_arg)
+            if not target.is_absolute():
+                target = BOMOS / fchk_arg
+            found = file_contains(target, "Total CI Density")
+            if found:
+                print(f"  {C_SHADOW}Note: {Path(fchk_arg).name} carries a relaxed "
+                      f"excited-state density (Total CI Density).{C_RESET}")
+                print(f"  {C_SHADOW}Building the NAO basis from it is opt-in — add "
+                      f"--density ci. Proceeding with --density scf (ground "
+                      f"state).{C_RESET}")
+                # Flush before handing stdout to the child: when output is piped,
+                # the parent's buffer would otherwise drain after the driver's,
+                # making the notice look like it belongs to whatever ran next.
+                sys.stdout.flush()
+
+    # For grs checkpoint, find checkpoint on bomos, output to kerygma.
+    #
+    # This used to take sorted(...)[0] whenever several .npz sat on the bomos --
+    # silently, with nothing in the log to say which molecule had been analysed.
+    # It is the command whose output becomes a published number, so it is the one
+    # that least deserves a guess. Same contract as 'nao gaussian|orca': exactly
+    # one candidate is used, several are listed and refused.
+    if tuple(args[:2]) in (("grs", "checkpoint"), ("grs", "chk")) \
+            and "--help" not in remaining and "-h" not in remaining:
+        if "-c" not in remaining and "--checkpoint" not in remaining:
+            checkpoints = sorted(BOMOS.glob("*.npz"))
+            if not checkpoints:
+                print(f"  {C_RED}Error:{C_RESET} no .npz checkpoint on the bomos "
+                      f"({BOMOS}/).")
+                print(f"  {C_SHADOW}Save one first with 'hermes nao <framework>', "
+                      f"or name it: hermes {args[0]} {args[1]} -c <file.npz>{C_RESET}")
+                sys.exit(1)
+            if len(checkpoints) > 1:
+                print(f"  {C_RED}Error:{C_RESET} {len(checkpoints)} .npz checkpoints "
+                      f"on the bomos. Name the one you mean:{C_RESET}")
+                for f in checkpoints:
+                    print(f"      {f.name}")
+                print(f"  {C_SHADOW}e.g. hermes {args[0]} {args[1]} -c "
+                      f"{checkpoints[0].name}{C_RESET}")
+                sys.exit(1)
+            remaining = ["-c", str(checkpoints[0])] + remaining
+        if "--output-dir" not in remaining:
+            remaining += ["--output-dir", str(KERYGMA)]
+
+    # Dispatch
+    cmd = [sys.executable, str(script)] + remaining
+
+    try:
+        result = subprocess.run(cmd, cwd=str(BOMOS))
+        harvest_bomos()
+        sys.exit(result.returncode)
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+
+if __name__ == "__main__":
+    main()

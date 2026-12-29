@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3: The Wigner D² Rotation — Classifying d-Orbital Coupling as σ, π, or δ</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: {
+      ready: () => {
+        MathJax.startup.defaultReady();
+        document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3');
+      }
+    }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --sigma: #d29922;
+    --pi: #58a6ff;
+    --delta: #d2a8ff;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+
+  .sigma { color: var(--sigma); }
+  .pi-color { color: var(--pi); }
+  .delta { color: var(--delta); }
+
+  .matrix-table {
+    font-size: 0.82rem;
+    margin: 1.2rem 0;
+  }
+  .matrix-table th { font-size: 0.82rem; padding: 0.4rem 0.5rem; }
+  .matrix-table td { font-size: 0.82rem; padding: 0.4rem 0.5rem; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- HEADER -->
+<!-- ============================================================ -->
+<div class="lesson-header">
+  <div class="series">HERMES Lesson Series</div>
+  <h1>Lesson 3: The Wigner $D^{(2)}$ Rotation Matrix</h1>
+  <div class="subtitle">Classifying d-orbital coupling as &sigma;, &pi;, or &delta; &mdash; and why p-orbital projection isn't enough</div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 1. THE PROBLEM -->
+<!-- ============================================================ -->
+<h2>1. The Problem: $s/p/d$ Can't Tell $\sigma$ from $\pi$</h2>
+
+<p>HERMES decomposes $G_{rs}$ by angular-momentum channel: $s$-orbital contributions, $p$-orbital contributions, $d$-orbital contributions. That answers <em>which AO type carries the coupling</em> but not <em>what kind of bond it makes</em>.</p>
+
+<p>Both a saturated $\sigma$-bridge and a conjugated $\pi$-wire are carried predominantly by $p$ AOs. In a norbornane bridge the coupling is $\sigma$ (head-on, through-bond); in a polyene it is $\pi$ (sideways, conjugated). The $s/p/d$ decomposition sees both as "p-channel" and cannot distinguish them.</p>
+
+<p>For $p$-orbitals, the fix is easy: a three-component vector $(c_{p_x}, c_{p_y}, c_{p_z})$ can be projected onto the internuclear axis by a dot product. The parallel component is $\sigma$; the two perpendicular components are $\pi$. This is a $3\times 3$ rotation &mdash; ordinary vector algebra.</p>
+
+<p>For $d$-orbitals, the fix is not easy. There are five components &mdash; $d_{xy}$, $d_{xz}$, $d_{yz}$, $d_{x^2-y^2}$, $d_{z^2}$ &mdash; and they do not transform like a vector. They transform like a <strong>rank-2 tensor</strong>. Rotating $d$-orbitals from the laboratory frame to the bond frame requires the rank-2 Wigner rotation matrix $D^{(2)}$: a $5\times 5$ matrix whose elements are quadratic functions of the $3\times 3$ rotation matrix.</p>
+
+<div class="key-box">
+  <div class="box-title">The Central Equation</div>
+  <p>The axis-projected decomposition splits every atom-pair coupling exactly into three symmetry channels:</p>
+  <div class="math-block">
+  $$G_{rs} \;=\; G_{rs}^{\sigma} \;+\; G_{rs}^{\pi} \;+\; G_{rs}^{\delta}$$
+  </div>
+  <p>The decomposition is <strong>rotation-invariant</strong>: it depends only on the direction of the internuclear axis, not on the laboratory coordinate system or the choice of molecular plane. The $\delta$ channel is nonzero only when both atoms carry significant $d$-orbital character; for organic pairs it vanishes identically.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 2. THE BOND FRAME -->
+<!-- ============================================================ -->
+<h2>2. The Bond Frame</h2>
+
+<p>Given an atom pair $(r, s)$, define the bond axis as the unit vector from $r$ to $s$:</p>
+
+<div class="math-block">
+$$\mathbf{e}_{rs} = \frac{\mathbf{r}_s - \mathbf{r}_r}{|\mathbf{r}_s - \mathbf{r}_r|}$$
+</div>
+
+<p>Then construct two perpendicular unit vectors $\mathbf{u}_1$ and $\mathbf{u}_2$ such that $\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{e}\}$ forms a right-handed orthonormal triad. The choice of $\mathbf{u}_1$ and $\mathbf{u}_2$ is arbitrary &mdash; any perpendicular pair works &mdash; because the final $\sigma/\pi/\delta$ classification depends only on the axis direction, not on which perpendicular directions are picked. (The two $\pi$ components get summed, and so do the two $\delta$ components.)</p>
+
+<div class="figure">
+  <svg viewBox="0 0 660 260" role="img" aria-label="Bond frame construction showing u1, u2, e vectors and two atoms">
+    <circle cx="180" cy="140" r="28" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="180" y="146" text-anchor="middle" font-family="inherit" font-size="16" font-weight="600" fill="var(--text)">r</text>
+    <circle cx="480" cy="140" r="28" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="480" y="146" text-anchor="middle" font-family="inherit" font-size="16" font-weight="600" fill="var(--text)">s</text>
+    <!-- bond axis e (sigma) -->
+    <line x1="210" y1="140" x2="440" y2="140" stroke="var(--sigma)" stroke-width="2.5"/>
+    <polygon points="445,140 432,133 432,147" fill="var(--sigma)"/>
+    <text x="328" y="128" text-anchor="middle" font-family="'SF Mono',monospace" font-size="14" fill="var(--sigma)" font-weight="700">e = z'</text>
+    <text x="328" y="166" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--text-muted)">bond axis (&sigma; direction)</text>
+    <!-- u1 (pi) -->
+    <line x1="180" y1="110" x2="180" y2="38" stroke="var(--pi)" stroke-width="2"/>
+    <polygon points="180,34 174,46 186,46" fill="var(--pi)"/>
+    <text x="198" y="44" font-family="'SF Mono',monospace" font-size="13" fill="var(--pi)" font-weight="700">u&#x2081; = x'</text>
+    <text x="198" y="60" font-family="inherit" font-size="11" fill="var(--text-muted)">&pi; direction 1</text>
+    <!-- u2 (delta, out-of-page) -->
+    <circle cx="180" cy="210" r="4" fill="var(--delta)"/>
+    <circle cx="180" cy="210" r="12" fill="none" stroke="var(--delta)" stroke-width="2"/>
+    <text x="200" y="216" font-family="'SF Mono',monospace" font-size="13" fill="var(--delta)" font-weight="700">u&#x2082; = y'</text>
+    <text x="200" y="232" font-family="inherit" font-size="11" fill="var(--text-muted)">&pi; direction 2</text>
+    <!-- rotation matrix label -->
+    <text x="540" y="60" font-family="'SF Mono',monospace" font-size="13" fill="var(--text)">R = [u&#x2081;; u&#x2082;; e]</text>
+    <text x="540" y="80" font-family="inherit" font-size="12" fill="var(--text-muted)">3&times;3 rotation</text>
+    <text x="540" y="96" font-family="inherit" font-size="12" fill="var(--text-muted)">lab &rarr; bond</text>
+  </svg>
+  <div class="figure-caption">Figure 1: The bond frame $\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{e}\}$ for an atom pair $(r, s)$. The bond axis $\mathbf{e}$ defines the $\sigma$ direction (head-on overlap); the two perpendicular axes define $\pi$ (sideways). $\delta$ is face-on overlap in the perpendicular plane. The $3\times 3$ rotation matrix $R$ maps lab-frame coordinates to bond-frame coordinates.</div>
+</div>
+
+<p>The rotation matrix $\mathbf{R}$, with rows $\mathbf{u}_1$, $\mathbf{u}_2$, $\mathbf{e}$, transforms any lab-frame vector to bond-frame coordinates: $x' = \mathbf{u}_1 \cdot \mathbf{r}$, $\;y' = \mathbf{u}_2 \cdot \mathbf{r}$, $\;z' = \mathbf{e} \cdot \mathbf{r}$. For $p$-orbitals, $\mathbf{R}$ itself is the rotation. For $d$-orbitals, we need something larger.</p>
+
+
+<!-- ============================================================ -->
+<!-- 3. P-ORBITAL WARM-UP -->
+<!-- ============================================================ -->
+<h2>3. The $p$-Orbital Projection: The Easy Case</h2>
+
+<p>A $p$-orbital on atom $r$ contributes a coefficient vector $\mathbf{c}_p = (c_{p_x}, c_{p_y}, c_{p_z})$ in the lab frame. Projection is a dot product with each bond-frame axis:</p>
+
+<div class="math-block">
+$$c_{\sigma}^{(p)} = \mathbf{e} \cdot \mathbf{c}_p \qquad \text{(head-on: component along the bond axis)}$$
+</div>
+
+<div class="math-block">
+$$c_{\pi_1}^{(p)} = \mathbf{u}_1 \cdot \mathbf{c}_p, \qquad c_{\pi_2}^{(p)} = \mathbf{u}_2 \cdot \mathbf{c}_p \qquad \text{(sideways: two perpendicular components)}$$
+</div>
+
+<p>This is just the $3\times 3$ rotation $\mathbf{R}$ applied to a 3-vector. The $\sigma$ component is one number; $\pi$ has two components (which get squared and summed in $G_{rs}$). The decomposition is exact: $|\mathbf{c}_p|^2 = c_{\sigma}^2 + c_{\pi_1}^2 + c_{\pi_2}^2$.</p>
+
+<p>Now: why can't we do the same thing to the five $d$-orbital coefficients?</p>
+
+
+<!-- ============================================================ -->
+<!-- 4. WHY D-ORBITALS ARE HARDER -->
+<!-- ============================================================ -->
+<h2>4. $d$-Orbitals Transform as Rank-2 Tensors</h2>
+
+<p>The five real $d$-orbital harmonics are not components of a vector. They are components of a <em>symmetric traceless rank-2 tensor</em> &mdash; they are proportional to quadratic products of Cartesian coordinates:</p>
+
+<table>
+  <tr><th>$d$-orbital</th><th>Proportional to</th><th>Rank</th><th>Bond-frame class</th></tr>
+  <tr><td>$d_{xy}$</td><td>$xy$</td><td>2</td><td class="delta">$\delta$ ($|m| = 2$)</td></tr>
+  <tr><td>$d_{xz}$</td><td>$xz$</td><td>2</td><td class="pi-color">$\pi$ ($|m| = 1$)</td></tr>
+  <tr><td>$d_{yz}$</td><td>$yz$</td><td>2</td><td class="pi-color">$\pi$ ($|m| = 1$)</td></tr>
+  <tr><td>$d_{x^2-y^2}$</td><td>$(x^2 - y^2)/2$</td><td>2</td><td class="delta">$\delta$ ($|m| = 2$)</td></tr>
+  <tr><td>$d_{z^2}$</td><td>$(2z^2 - x^2 - y^2)/2\sqrt{3}$</td><td>2</td><td class="sigma">$\sigma$ ($m = 0$)</td></tr>
+</table>
+
+<p>When you rotate coordinates $\mathbf{r} \to \mathbf{r}'$, a vector component transforms as one power of $R$:</p>
+
+<div class="math-block">
+$$x'_i = \sum_j R_{ij}\, x_j$$
+</div>
+
+<p>But a product like $xy$ transforms as <em>two</em> powers:</p>
+
+<div class="math-block">
+$$x'y' = \left(\sum_i R_{0i}\, r_i\right)\left(\sum_j R_{1j}\, r_j\right) = \sum_{ij} R_{0i}\, R_{1j}\, r_i r_j$$
+</div>
+
+<p>The products $r_i r_j$ contain nine terms, which decompose into the five $d$-harmonics (the symmetric traceless part) plus a trace ($r^2 = x^2 + y^2 + z^2$, which is rotationally invariant and belongs to the $s$-orbital). The decomposition of the rotated products back into $d$-harmonics is exactly what the Wigner $D^{(2)}$ matrix encodes.</p>
+
+<div class="concept-box">
+  <div class="box-title">The Tensor Rank Pattern</div>
+  <p>$s$-orbitals are <strong>scalars</strong> (rank 0) &mdash; invariant under rotation. $p$-orbitals are <strong>vectors</strong> (rank 1) &mdash; rotate with the $3\times 3$ matrix $\mathbf{R}$. $d$-orbitals are <strong>rank-2 tensors</strong> &mdash; rotate with the $5\times 5$ matrix $D^{(2)}$, whose elements are bilinear products of $R$ entries. The pattern continues: $f$-orbitals (rank 3) would need a $7\times 7$ matrix with cubic products of $R$.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 5. BUILDING THE D2 MATRIX -->
+<!-- ============================================================ -->
+<h2>5. Building the $5\times 5$ Wigner $D^{(2)}$ Matrix</h2>
+
+<p>Given the rotation matrix $\mathbf{R}$ (rows: $\mathbf{u}_1$, $\mathbf{u}_2$, $\mathbf{e}$), the $D^{(2)}$ matrix transforms $d$-orbital coefficients from the lab frame to the bond frame:</p>
+
+<div class="math-block">
+$$\mathbf{c}'_d = D^{(2)} \cdot \mathbf{c}_d$$
+</div>
+
+<p>where $\mathbf{c}_d = (c_{d_{xy}}, c_{d_{xz}}, c_{d_{yz}}, c_{d_{x^2-y^2}}, c_{d_{z^2}})$ is the 5-vector of $d$-orbital coefficients. Each row of $D^{(2)}$ corresponds to one bond-frame $d$-orbital, expressed as a linear combination of the five lab-frame $d$-orbitals.</p>
+
+<h3>5.1 The Construction Procedure</h3>
+
+<p>The construction works by writing each bond-frame harmonic in terms of lab-frame coordinates, then collecting the coefficients of each lab-frame harmonic:</p>
+
+<h4>Step 1: Express bond-frame products in lab coordinates</h4>
+
+<p>Take $d_{x'y'}$ (bond-frame). The product $x'y' = (\mathbf{u}_1 \cdot \mathbf{r})(\mathbf{u}_2 \cdot \mathbf{r})$ expands to nine terms $R_{0i} R_{1j}\, r_i r_j$. Group these into the five $d$-harmonic basis functions plus a trace that vanishes (because $\mathbf{u}_1 \perp \mathbf{u}_2$).</p>
+
+<h4>Step 2: Read off the matrix elements</h4>
+
+<p>The coefficient of each lab-frame $d$-harmonic in that expansion is one matrix element. For example, the coefficient of $d_{xy}$ (lab) in $d_{x'y'}$ (bond) is:</p>
+
+<div class="math-block">
+$$D_{00} = R_{00}R_{11} + R_{01}R_{10}$$
+</div>
+
+<p>The $xy$ cross-terms from $x'y'$ &mdash; symmetric because $d_{xy} \propto xy + yx$.</p>
+
+<h4>Step 3: Handle the non-trivial harmonics</h4>
+
+<p>The $d_{z^2}$ row is the trickiest. The harmonic $(2z'^2 - x'^2 - y'^2)/2\sqrt{3}$ mixes the diagonal terms $x'^2$, $y'^2$, $z'^2$ with the $\sqrt{3}$ normalisation. The diagonal element is:</p>
+
+<div class="math-block">
+$$D_{44} = \frac{3R_{22}^2 - 1}{2}$$
+</div>
+
+<p>This is the Legendre polynomial $P_2(\cos\theta)$, where $R_{22} = \cos\theta$ is the cosine of the angle between the lab $z$-axis and the bond axis $\mathbf{e}$.</p>
+
+<h3>5.2 The Complete Matrix</h3>
+
+<p>The full $D^{(2)}$ matrix, in the HERMES ordering $(d_{xy}, d_{xz}, d_{yz}, d_{x^2-y^2}, d_{z^2})$. Row labels are bond-frame orbitals; column labels are lab-frame orbitals. Rows 0 and 3 are $\delta$, rows 1 and 2 are $\pi$, and row 4 is $\sigma$:</p>
+
+<div class="table-wrapper" style="overflow-x: auto;">
+<table class="matrix-table">
+  <thead>
+    <tr>
+      <th></th>
+      <th>$d_{xy}$</th>
+      <th>$d_{xz}$</th>
+      <th>$d_{yz}$</th>
+      <th>$d_{x^2-y^2}$</th>
+      <th>$d_{z^2}$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align:right; color:var(--delta); font-weight:600;">$d_{x'y'}$</td>
+      <td style="color:var(--delta)">$R_{00}R_{11}\!+\!R_{01}R_{10}$</td>
+      <td>$R_{00}R_{12}\!+\!R_{02}R_{10}$</td>
+      <td>$R_{01}R_{12}\!+\!R_{02}R_{11}$</td>
+      <td>$R_{00}R_{10}\!-\!R_{01}R_{11}$</td>
+      <td>$\frac{-R_{00}R_{10}-R_{01}R_{11}+2R_{02}R_{12}}{\sqrt{3}}$</td>
+    </tr>
+    <tr>
+      <td style="text-align:right; color:var(--pi); font-weight:600;">$d_{x'z'}$</td>
+      <td>$R_{00}R_{21}\!+\!R_{01}R_{20}$</td>
+      <td style="color:var(--pi)">$R_{00}R_{22}\!+\!R_{02}R_{20}$</td>
+      <td>$R_{01}R_{22}\!+\!R_{02}R_{21}$</td>
+      <td>$R_{00}R_{20}\!-\!R_{01}R_{21}$</td>
+      <td>$\frac{-R_{00}R_{20}-R_{01}R_{21}+2R_{02}R_{22}}{\sqrt{3}}$</td>
+    </tr>
+    <tr>
+      <td style="text-align:right; color:var(--pi); font-weight:600;">$d_{y'z'}$</td>
+      <td>$R_{10}R_{21}\!+\!R_{11}R_{20}$</td>
+      <td>$R_{10}R_{22}\!+\!R_{12}R_{20}$</td>
+      <td style="color:var(--pi)">$R_{11}R_{22}\!+\!R_{12}R_{21}$</td>
+      <td>$R_{10}R_{20}\!-\!R_{11}R_{21}$</td>
+      <td>$\frac{-R_{10}R_{20}-R_{11}R_{21}+2R_{12}R_{22}}{\sqrt{3}}$</td>
+    </tr>
+    <tr>
+      <td style="text-align:right; color:var(--delta); font-weight:600;">$d_{x'^2\!-\!y'^2}$</td>
+      <td>$R_{00}R_{01}\!-\!R_{10}R_{11}$</td>
+      <td>$R_{00}R_{02}\!-\!R_{10}R_{12}$</td>
+      <td>$R_{01}R_{02}\!-\!R_{11}R_{12}$</td>
+      <td style="color:var(--delta)">$\frac{R_{00}^2-R_{10}^2-R_{01}^2+R_{11}^2}{2}$</td>
+      <td>$\frac{-R_{00}^2+R_{10}^2-R_{01}^2+R_{11}^2+2R_{02}^2-2R_{12}^2}{2\sqrt{3}}$</td>
+    </tr>
+    <tr>
+      <td style="text-align:right; color:var(--sigma); font-weight:600;">$d_{z'^2}$</td>
+      <td>$\sqrt{3}\, R_{20}R_{21}$</td>
+      <td>$\sqrt{3}\, R_{20}R_{22}$</td>
+      <td>$\sqrt{3}\, R_{21}R_{22}$</td>
+      <td>$\frac{\sqrt{3}}{2}(R_{20}^2 - R_{21}^2)$</td>
+      <td style="color:var(--sigma)">$\frac{3R_{22}^2 - 1}{2}$</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="concept-box">
+  <div class="box-title">Pattern</div>
+  <p>Every element of $D^{(2)}$ is a sum of <em>products of two</em> $R$ entries &mdash; never one, never three. This is the hallmark of a rank-2 tensor rotation. The off-diagonal rows ($d_{x'y'}$, $d_{x'z'}$, $d_{y'z'}$) use entries from two different rows of $R$. The diagonal-difference rows ($d_{x'^2-y'^2}$, $d_{z'^2}$) use entries from one or two rows, squared.</p>
+</div>
+
+<h3>5.3 Derivation: One Row Worked Out</h3>
+
+<div class="derivation-box">
+  <div class="box-title">Derivation: the $d_{z'^2}$ row</div>
+
+  <p>The bond-frame $d_{z'^2}$ harmonic is proportional to $\frac{1}{2\sqrt{3}}(2z'^2 - x'^2 - y'^2)$. Substituting $x' = \sum_j R_{0j}\, r_j$, $\; y' = \sum_j R_{1j}\, r_j$, $\; z' = \sum_j R_{2j}\, r_j$:</p>
+
+  <div class="math-block">
+  $$2z'^2 - x'^2 - y'^2 = \sum_{ij} \left(2R_{2i}R_{2j} - R_{0i}R_{0j} - R_{1i}R_{1j}\right) r_i r_j$$
+  </div>
+
+  <p>We need to express each $r_i r_j$ product in terms of the five $d$-harmonic basis. The coefficient of the lab-frame $d_{xy}$ (proportional to $xy + yx = 2xy$) collects the $ij$ and $ji$ terms with $i=0, j=1$:</p>
+
+  <div class="math-block">
+  $$D_{4,0} = 2R_{20}R_{21} - R_{00}R_{01} - R_{10}R_{11} - (R_{00}R_{01} - R_{10}R_{11})$$
+  </div>
+
+  <p>But by orthogonality of $R$, the mixed terms cancel and we get $D_{4,0} = \sqrt{3}\, R_{20} R_{21}$ (after accounting for the normalisation factor $1/2\sqrt{3}$ of $d_{z^2}$ and the fact that $d_{xy}$ has no such denominator).</p>
+
+  <p>For the diagonal element, the coefficient of the lab-frame $d_{z^2}$ (proportional to $(2z^2 - x^2 - y^2)/2\sqrt{3}$) gives:</p>
+
+  <div class="math-block">
+  $$D_{4,4} = \frac{2R_{22}^2 - R_{02}^2 - R_{12}^2 + \tfrac{1}{3}(2R_{22}^2 - R_{02}^2 - R_{12}^2)(\ldots)}{(\ldots)} = \frac{3R_{22}^2 - 1}{2}$$
+  </div>
+
+  <p>where the last step uses the orthogonality condition $R_{02}^2 + R_{12}^2 + R_{22}^2 = 1$. This is the second Legendre polynomial $P_2(\cos\theta)$ &mdash; the standard result for the rotation of a $d_{z^2}$ orbital by an angle $\theta$ from the $z$-axis.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 6. σ/π/δ CLASSIFICATION -->
+<!-- ============================================================ -->
+<h2>6. $\sigma/\pi/\delta$ Classification by Magnetic Quantum Number</h2>
+
+<p>Once the $d$-orbital coefficients are in the bond frame, the $\sigma/\pi/\delta$ classification is trivial &mdash; it is just the magnetic quantum number $m$ relative to the bond axis ($z'$):</p>
+
+<div class="figure">
+  <svg viewBox="0 0 660 200" role="img" aria-label="Sigma pi delta classification by magnetic quantum number">
+    <!-- sigma box -->
+    <rect x="20" y="10" width="190" height="175" rx="6" fill="none" stroke="var(--sigma)" stroke-width="1.5"/>
+    <text x="115" y="38" text-anchor="middle" font-family="inherit" font-size="14" font-weight="700" fill="var(--sigma)">&sigma;, m = 0</text>
+    <text x="115" y="64" text-anchor="middle" font-family="'SF Mono',monospace" font-size="14" fill="var(--text)">d&#x200A;z'&sup2;</text>
+    <!-- lobe -->
+    <ellipse cx="115" cy="118" rx="14" ry="36" fill="none" stroke="var(--sigma)" stroke-width="1.5"/>
+    <ellipse cx="115" cy="118" rx="28" ry="7" fill="none" stroke="var(--sigma)" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="115" y="178" text-anchor="middle" font-family="inherit" font-size="11" fill="var(--text-muted)">1 component</text>
+    <!-- pi box -->
+    <rect x="235" y="10" width="190" height="175" rx="6" fill="none" stroke="var(--pi)" stroke-width="1.5"/>
+    <text x="330" y="38" text-anchor="middle" font-family="inherit" font-size="14" font-weight="700" fill="var(--pi)">&pi;, |m| = 1</text>
+    <text x="330" y="64" text-anchor="middle" font-family="'SF Mono',monospace" font-size="13" fill="var(--text)">d&#x200A;x'z' , d&#x200A;y'z'</text>
+    <!-- lobes -->
+    <ellipse cx="312" cy="118" rx="10" ry="22" fill="none" stroke="var(--pi)" stroke-width="1.5" transform="rotate(-45 312 118)"/>
+    <ellipse cx="348" cy="118" rx="10" ry="22" fill="none" stroke="var(--pi)" stroke-width="1.5" transform="rotate(45 348 118)"/>
+    <text x="330" y="178" text-anchor="middle" font-family="inherit" font-size="11" fill="var(--text-muted)">2 components (summed)</text>
+    <!-- delta box -->
+    <rect x="450" y="10" width="190" height="175" rx="6" fill="none" stroke="var(--delta)" stroke-width="1.5"/>
+    <text x="545" y="38" text-anchor="middle" font-family="inherit" font-size="14" font-weight="700" fill="var(--delta)">&delta;, |m| = 2</text>
+    <text x="545" y="64" text-anchor="middle" font-family="'SF Mono',monospace" font-size="13" fill="var(--text)">d&#x200A;x'y' , d&#x200A;x'&sup2;-y'&sup2;</text>
+    <!-- four-leaf clover -->
+    <ellipse cx="527" cy="105" rx="7" ry="16" fill="none" stroke="var(--delta)" stroke-width="1.5" transform="rotate(-45 527 105)"/>
+    <ellipse cx="563" cy="105" rx="7" ry="16" fill="none" stroke="var(--delta)" stroke-width="1.5" transform="rotate(45 563 105)"/>
+    <ellipse cx="527" cy="134" rx="7" ry="16" fill="none" stroke="var(--delta)" stroke-width="1.5" transform="rotate(45 527 134)"/>
+    <ellipse cx="563" cy="134" rx="7" ry="16" fill="none" stroke="var(--delta)" stroke-width="1.5" transform="rotate(-45 563 134)"/>
+    <circle cx="545" cy="118" r="2" fill="var(--text-muted)"/>
+    <text x="545" y="178" text-anchor="middle" font-family="inherit" font-size="11" fill="var(--text-muted)">2 components (summed)</text>
+  </svg>
+  <div class="figure-caption">Figure 2: $\sigma/\pi/\delta$ classification of bond-frame $d$-orbitals by magnetic quantum number relative to the bond axis. $\sigma$ has cylindrical symmetry (one component), $\pi$ has one nodal plane through the axis (two degenerate components), $\delta$ has two nodal planes through the axis (two degenerate components).</div>
+</div>
+
+<p>The Green's function for each channel sums over MOs using the projected coefficients:</p>
+
+<div class="math-block">
+$$G_{rs}^{\sigma} = \sum_k \frac{c_{r,\sigma}^{(k)}\, c_{s,\sigma}^{(k)}}{E_F - \varepsilon_k}$$
+</div>
+
+<div class="math-block">
+$$G_{rs}^{\pi} = \sum_k \frac{c_{r,\pi_1}^{(k)}\, c_{s,\pi_1}^{(k)} + c_{r,\pi_2}^{(k)}\, c_{s,\pi_2}^{(k)}}{E_F - \varepsilon_k}$$
+</div>
+
+<div class="math-block">
+$$G_{rs}^{\delta} = \sum_k \frac{c_{r,\delta_1}^{(k)}\, c_{s,\delta_1}^{(k)} + c_{r,\delta_2}^{(k)}\, c_{s,\delta_2}^{(k)}}{E_F - \varepsilon_k}$$
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 7. ORTHOGONALITY -->
+<!-- ============================================================ -->
+<h2>7. The Orthogonality Guarantee</h2>
+
+<p>$D^{(2)}$ is an orthogonal matrix: $D^{(2)\top} D^{(2)} = \mathbf{I}_{5\times 5}$. This is inherited from $\mathbf{R}$ being orthogonal &mdash; the tensor product of two orthogonal transformations is orthogonal. The consequence is that the decomposition is <em>exact</em>:</p>
+
+<div class="math-block">
+$$G_{rs} = G_{rs}^{\sigma} + G_{rs}^{\pi} + G_{rs}^{\delta} \qquad \text{(to machine precision, } < 10^{-15} \text{ a.u.)}$$
+</div>
+
+<p>No coupling is created or destroyed by the rotation &mdash; only reclassified.</p>
+
+<div class="key-box">
+  <div class="box-title">Why the Choice of Perpendicular Axes Doesn't Matter</div>
+  <p>The two $\pi$ components ($d_{x'z'}$ and $d_{y'z'}$) are always squared and summed: $c_{\pi_1}^2 + c_{\pi_2}^2$. Rotating $\mathbf{u}_1$ and $\mathbf{u}_2$ around the bond axis mixes the two $\pi$ components into each other, but the sum of squares is invariant &mdash; it's the squared norm of the perpendicular projection. Same for the two $\delta$ components. This is why no molecular plane needs to be selected.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 8. COMPOSING s + p + d -->
+<!-- ============================================================ -->
+<h2>8. Composing $s + p + d$ into $\sigma/\pi/\delta$</h2>
+
+<p>The Wigner $D^{(2)}$ handles $d$-orbitals, but a full $\sigma/\pi/\delta$ decomposition also needs $s$ and $p$ contributions. HERMES composes all three:</p>
+
+<table>
+  <tr><th>AO type</th><th>$\sigma$ channel</th><th>$\pi$ channel</th><th>$\delta$ channel</th><th>Method</th></tr>
+  <tr>
+    <td>$s$</td>
+    <td class="sigma">all $\to \sigma$</td>
+    <td style="color:var(--text-muted)">&mdash;</td>
+    <td style="color:var(--text-muted)">&mdash;</td>
+    <td style="text-align:left">Spherical $\Rightarrow$ head-on by definition</td>
+  </tr>
+  <tr>
+    <td>$p$</td>
+    <td class="sigma">$\mathbf{e} \cdot \mathbf{c}_p$</td>
+    <td class="pi-color">$\mathbf{u}_i \cdot \mathbf{c}_p$</td>
+    <td style="color:var(--text-muted)">&mdash;</td>
+    <td style="text-align:left">$3\times 3$ rotation (dot product)</td>
+  </tr>
+  <tr>
+    <td>$d$</td>
+    <td class="sigma">$d_{z'^2}$</td>
+    <td class="pi-color">$d_{x'z'}$, $d_{y'z'}$</td>
+    <td class="delta">$d_{x'y'}$, $d_{x'^2-y'^2}$</td>
+    <td style="text-align:left">$5\times 5$ Wigner $D^{(2)}$</td>
+  </tr>
+</table>
+
+<p>The per-MO projected coefficient on atom $r$ for the $\sigma$ channel is the sum of all contributions:</p>
+
+<div class="math-block">
+$$c_{r,\sigma}^{(k)} = c_{r,s}^{(k)} + (\mathbf{e} \cdot \mathbf{c}_p^{(k)}) + [D^{(2)} \mathbf{c}_d^{(k)}]_{z'^2}$$
+</div>
+
+<p>The $\pi$ coefficient collects both perpendicular $p$-components and both $\pi$-type $d$-components; the $\delta$ coefficient is purely $d$-orbital. Each enters the $G_{rs}$ sum independently, and the three channels sum to the total &mdash; no residuals, no cross-terms, no approximation.</p>
+
+
+<!-- ============================================================ -->
+<!-- 9. WHAT IT REVEALS -->
+<!-- ============================================================ -->
+<h2>9. What the $\delta$ Channel Reveals</h2>
+
+<p>For organic molecules, $\delta$ is always zero (no $d$-orbitals) and $\sigma$ vs $\pi$ is the entire story. But for metal&ndash;metal pairs &mdash; the reason $d$-orbital support was added to HERMES &mdash; the $\delta$ channel can be the <em>dominant</em> superexchange pathway.</p>
+
+<p>In the siroheme&ndash;[Fe$_4$S$_4$] active site of sulfite reductase, HERMES reveals a direct Fe&ndash;Fe superexchange channel that bypasses the bridging cysteine entirely. The axis-projected decomposition shows <em>why</em> it works:</p>
+
+<table>
+  <tr><th>Fe&ndash;Fe pair</th><th>$|G_{rs}^{\sigma}|$</th><th>$|G_{rs}^{\pi}|$</th><th>$|G_{rs}^{\delta}|$</th><th>$\delta$ share</th></tr>
+  <tr><td>Fe(siroheme)&ndash;Fe1</td><td>0.0008</td><td>0.0012</td><td style="color:var(--delta); font-weight:600">0.0031</td><td style="color:var(--delta); font-weight:600">61%</td></tr>
+  <tr><td>Fe(siroheme)&ndash;Fe2</td><td>0.0005</td><td>0.0009</td><td style="color:var(--delta); font-weight:600">0.0022</td><td style="color:var(--delta); font-weight:600">61%</td></tr>
+  <tr><td>Fe1&ndash;Fe2 (cluster)</td><td>0.024</td><td>0.018</td><td style="color:var(--delta); font-weight:600">0.057</td><td style="color:var(--delta); font-weight:600">58%</td></tr>
+</table>
+
+<p>The $\delta$ channel carries 58&ndash;61% of the metal&ndash;metal coupling &mdash; invisible to a $p$-only analysis, which would see zero coupling through $d$-orbitals.</p>
+
+<div class="warning-box">
+  <div class="box-title">The Physical Picture</div>
+  <p>$\delta$-bonding is <em>face-on</em> overlap: two $d_{xy}$ or $d_{x^2-y^2}$ orbitals stacking directly along the metal&ndash;metal axis. It has no analogue in organic chemistry (no $d$-orbitals), but in transition-metal clusters it can be the dominant electronic coupling channel. Without the axis-projected decomposition, you can measure the <em>total</em> $d$-orbital coupling, but you cannot tell whether the electron is tunnelling head-on ($\sigma$), sideways ($\pi$), or face-on ($\delta$) through the metal&ndash;metal bridge.</p>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- 10. THREE-PLANE VS AXIS-PROJECTED -->
+<!-- ============================================================ -->
+<h2>10. Comparison: Three-Plane vs Axis-Projected</h2>
+
+<p>HERMES offers two ways to decompose $G_{rs}$ by bonding character. They solve different problems:</p>
+
+<table>
+  <tr><th></th><th>Three-plane (XY/YZ/XZ)</th><th>Axis-projected ($\sigma/\pi/\delta$)</th></tr>
+  <tr>
+    <td style="text-align:left; font-weight:600">What it classifies</td>
+    <td>$p_z$/$p_x$/$p_y$ by Cartesian plane</td>
+    <td>$\sigma/\pi/\delta$ by bond symmetry</td>
+  </tr>
+  <tr>
+    <td style="text-align:left; font-weight:600">Orientation-dependent?</td>
+    <td class="sigma">Yes &mdash; depends on lab frame</td>
+    <td class="pi-color">No &mdash; rotation-invariant</td>
+  </tr>
+  <tr>
+    <td style="text-align:left; font-weight:600">Plane selection needed?</td>
+    <td class="sigma">Yes &mdash; user chooses molecular plane</td>
+    <td class="pi-color">No &mdash; automatic from geometry</td>
+  </tr>
+  <tr>
+    <td style="text-align:left; font-weight:600">$\delta$ channel?</td>
+    <td style="color:var(--text-muted)">Not separated</td>
+    <td class="delta">Explicit $\delta$ channel</td>
+  </tr>
+  <tr>
+    <td style="text-align:left; font-weight:600">Best for</td>
+    <td style="text-align:left">Planar molecules (PAHs, porphyrins)</td>
+    <td style="text-align:left">3D structures, metals, proteins</td>
+  </tr>
+  <tr>
+    <td style="text-align:left; font-weight:600">Sum rule</td>
+    <td>$G^{\text{XY}} + G^{\text{YZ}} + G^{\text{XZ}} = G_{\text{total}}$</td>
+    <td>$G^{\sigma} + G^{\pi} + G^{\delta} = G_{\text{total}}$</td>
+  </tr>
+</table>
+
+<p>For a planar PAH in the XY plane, the three-plane decomposition gives $G^{\text{XY}} \approx G^{\pi}$ &mdash; the $p_z$ orbitals perpendicular to the molecular plane are the $\pi$ system. But for a protein backbone, where the "molecular plane" is undefined, the axis-projected mode is the only meaningful decomposition.</p>
+
+
+<!-- ============================================================ -->
+<!-- 11. SUMMARY -->
+<!-- ============================================================ -->
+<h2>11. Summary</h2>
+
+<div class="concept-box">
+  <div class="box-title">What We Learned</div>
+  <ol>
+    <li><strong>$p$-orbitals are vectors</strong>: a dot product with the bond axis separates $\sigma$ from $\pi$. $d$-orbitals are rank-2 tensors: you need the $5\times 5$ Wigner $D^{(2)}$ matrix.</li>
+    <li><strong>$D^{(2)}$ elements are bilinear products</strong> of the $3\times 3$ rotation matrix that maps lab coordinates to bond-frame coordinates.</li>
+    <li><strong>In the bond frame</strong>, $\sigma/\pi/\delta$ classification is just the magnetic quantum number: $m = 0$ ($\sigma$), $|m| = 1$ ($\pi$), $|m| = 2$ ($\delta$).</li>
+    <li><strong>The decomposition is exact</strong> ($D^{(2)}$ is orthogonal) and <strong>rotation-invariant</strong> (depends only on the bond direction, not on perpendicular axis choice or lab orientation).</li>
+    <li><strong>For organic molecules</strong>, $\delta \equiv 0$ and the decomposition simplifies to $\sigma + \pi$. For transition-metal pairs, $\delta$ can dominate &mdash; it's the face-on $d$&ndash;$d$ overlap that $p$-only analysis completely misses.</li>
+    <li><strong>HERMES composes</strong> $s$ ($\to \sigma$), $p$ ($\to \sigma + \pi$ via dot product), and $d$ ($\to \sigma + \pi + \delta$ via $D^{(2)}$) into a single coherent $\sigma/\pi/\delta$ decomposition of $G_{rs}$.</li>
+  </ol>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- REFERENCES -->
+<!-- ============================================================ -->
+<h2>References</h2>
+
+<ol>
+  <li>Wigner, E. P. <em>Group Theory and its Application to the Quantum Mechanics of Atomic Spectra</em>, Academic Press (1959)</li>
+  <li>Zare, R. N. <em>Angular Momentum: Understanding Spatial Aspects in Chemistry and Physics</em>, Wiley (1988)</li>
+  <li>Yoshizawa, K.; Tada, T.; Staykov, A. &ldquo;Orbital views of the electron transport in molecular devices&rdquo;, J. Am. Chem. Soc. <strong>130</strong>, 9406&ndash;9413 (2008)</li>
+  <li>Reed, A. E.; Weinstock, R. B.; Weinhold, F. &ldquo;Natural population analysis&rdquo;, J. Chem. Phys. <strong>83</strong>, 735&ndash;746 (1985)</li>
+  <li>Cotton, F. A.; Murillo, C. A.; Walton, R. A. <em>Multiple Bonds Between Metal Atoms</em>, 3rd ed., Springer (2005)</li>
+</ol>
+
+
+<!-- ============================================================ -->
+<!-- NAVIGATION -->
+<!-- ============================================================ -->
+<div class="nav-footer">
+  <a href="02_owso.html">&larr; Lesson 2: Occupancy-Weighted Symmetric Orthogonalisation</a>
+  <a href="04_beta_distance_decay.html">Lesson 4: Measuring &beta; &rarr;</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+$title
+$symmetry c1
+$user-defined bonds    file=coord
+$coord    file=coord
+$optimize
+ internal   off
+ redundant  off
+ cartesian  on
+ global     off
+ basis      off
+$atoms
+n  1                                                                           \
+   basis =n def2-SVP
+c  2-3,5                                                                       \
+   basis =c def2-SVP
+s  4                                                                           \
+   basis =s def2-SVP
+o  6-7                                                                         \
+   basis =o def2-SVP
+h  8-13                                                                        \
+   basis =h def2-SVP
+$basis    file=basis
+$scfmo    file=mos
+$closed shells
+ a       1-32                                   ( 2 )
+$scfiterlimit      500
+$thize     0.10000000E-04
+$thime        5
+$scfdamp   start=0.300  step=0.050  min=0.100
+$scfintunit
+ unit=30       size=0        file=twoint
+$scfdiis
+$maxcor    500 MiB  per_core
+$scforbitalshift  automatic=.1
+$drvopt
+   cartesian  on
+   basis      off
+   global     off
+   hessian    on
+   dipole     on
+   nuclear polarizability
+$interconversion  off
+   qconv=1.d-7
+   maxiter=25
+$coordinateupdate
+   dqmax=0.3
+   interpolate  on
+   statistics    5
+$forceupdate
+   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
+   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
+$forceinit on
+   diag=default
+$energy    file=energy
+$grad    file=gradient
+$forceapprox    file=forceapprox
+$dft
+    functional   libxc 401
+    gridsize   m4
+$scfconv        7
+$rundimensions
+   natoms=13
+   nbf(CAO)=139
+   nbf(AO)=132
+$last step     force
+$xctype hybrid-GGA X= 0.20000 (not to be modified here)
+$last SCF energy change = -.23484131E-06
+$charge from dscf
+         -1.000 (not to be modified here)
+$dipole from force
+  x    -5.32776434540676    y     2.35496099848312    z    -0.26044820953467    a.u.
+   | dipole | =   14.8206404162  debye
+$optinfo       file=optinfo
+$hessapprox   file=hessapprox
+$orbital_max_rnorm 0.31753224795921E-04
+$dipgrad    file=dipgrad
+$hessian (projected)    file=hessian
+$vibrational normal modes    file=vib_normal_modes
+$vibrational reduced masses
+   8.8426918114   9.6222912369  11.0202635619  10.2294260911   8.1194964312
+   5.7883874253   6.7391890679   3.5714346021   6.8055494728  10.1604744841
+   1.6206492078   1.9297153075   2.1612022236   6.6962246850   3.8508675875
+   5.6468637284   5.7800273790   2.3291526290   2.2946847552   1.8855649126
+   1.2018117839   1.0901972990   2.9885471800   1.3821645413   1.5030279772
+   1.8208694685   1.7952052185   1.6512847624   1.3052621274   1.1076651373
+   1.4389522632   1.0762375737   9.6953885244   1.0708996088   1.0819686981
+   1.0926990186   1.0645567040   1.0670390988   1.0735350869
+$nvibro       39
+$vibrational spectrum    file=vibspectrum
+$end

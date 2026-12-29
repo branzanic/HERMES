@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 13: Where the Weight Goes</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style>
+<style>
+  /* lesson 13: glossary + weight widget */
+  dl.gloss { margin: 0.6rem 0 0; }
+  dl.gloss dt { font-weight: 700; color: var(--accent); margin-top: 0.85rem;
+                font-size: 0.95rem; }
+  dl.gloss dt .alt { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  dl.gloss dd { margin: 0.15rem 0 0 0; color: var(--text); }
+  dl.gloss dd .trap { color: var(--warn); }
+  .gcol { columns: 2; column-gap: 2.2rem; }
+  @media (max-width: 760px) { .gcol { columns: 1; } }
+  .gcol dt { break-after: avoid; } .gcol dd { break-inside: avoid; margin-bottom: 0.2rem; }
+  .wgt { background: var(--surface); border: 1px solid var(--border);
+         border-radius: 6px; padding: 1.15rem; margin: 1.4rem 0; }
+  .ctl { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+         margin-bottom: 1rem; }
+  .ctl label { font-family: ui-monospace, monospace; font-size: 0.85rem; color: var(--text-muted); }
+  input[type=range] { width: 230px; accent-color: var(--accent); }
+  .gval { font-family: ui-monospace, monospace; font-size: 1.05rem; font-weight: 700;
+          color: var(--accent); min-width: 3.6rem; }
+  .presets { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+  .presets button { font-family: inherit; font-size: 0.76rem; font-weight: 600;
+          background: var(--bg); color: var(--text); border: 1px solid var(--border);
+          border-radius: 4px; padding: 0.25rem 0.5rem; cursor: pointer; }
+  .presets button:hover { border-color: var(--accent); }
+  .spectrum { display: flex; align-items: flex-end; gap: 3px; height: 130px;
+              border-bottom: 1px solid var(--border); padding-bottom: 0; margin-bottom: 0.4rem; }
+  .pk { display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+        flex: 0 0 auto; }
+  .pk .stem { width: 26px; border-radius: 2px 2px 0 0; }
+  .pk .qp { background: var(--accent); }
+  .pk .sat { background: var(--warn); }
+  .pk .tag { font-family: ui-monospace, monospace; font-size: 0.62rem; color: var(--text-muted);
+             margin-top: 0.25rem; white-space: nowrap; }
+  .pk .amt { font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 700;
+             margin-bottom: 0.2rem; }
+  .axlab { font-family: ui-monospace, monospace; font-size: 0.68rem; color: var(--text-muted); }
+  .rows { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.8rem;
+          font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.85rem;
+          margin-top: 1rem; }
+  .rows .k { color: var(--text-muted); }
+  .flag { font-weight: 700; padding: 0.3rem 0.55rem; border-radius: 3px; display: inline-block;
+          border: 1px solid var(--border); background: var(--bg); margin-top: 0.7rem; }
+  .flag.ok { color: var(--accent); border-color: var(--accent); }
+  .flag.no { color: var(--warn); border-color: var(--warn); }
+  table.cmp { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 0.8rem 0; }
+  table.cmp th, table.cmp td { text-align: left; padding: 0.4rem 0.6rem;
+                               border-bottom: 1px solid var(--border); }
+  table.cmp th { font-size: 0.73rem; text-transform: uppercase; color: var(--text-muted);
+                 font-weight: 600; }
+  table.cmp td.n { font-family: ui-monospace, monospace; text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Lesson 13</div>
+  <h1>Where the Weight Goes</h1>
+  <div class="subtitle">A single determinant gives every orbital a pole strength of exactly one.
+  The real spectrum does not &#8212; and benzene's textbook $\pi$ ionization is only 87&#8239;%
+  a one-electron process</div>
+</div>
+
+<h2>0. Index of terms</h2>
+
+<p class="subtitle" style="margin-bottom:0.8rem">The vocabulary of this subject is dense and
+much of it is borrowed from photoemission spectroscopy. Read this once; the rest of the lesson
+uses it without apology.</p>
+
+<div class="concept-box">
+<div class="gcol">
+<dl class="gloss">
+
+<dt>propagator <span class="alt">&#183; one-particle Green's function</span></dt>
+<dd>The object that answers: if an electron is added at atom $s$, with what amplitude does it
+appear at atom $r$, at energy $E$? Entirely characterised by its poles and residues.</dd>
+
+<dt>pole</dt>
+<dd>An energy at which the propagator diverges. Physically, an energy at which the system really
+can accept or release an electron &#8212; an ionization potential or an electron affinity.</dd>
+
+<dt>residue</dt>
+<dd>The numerator left at a pole: the matrix $\psi\psi^{\dagger}$, whose $(r,s)$ entry is
+$C_{rk}C_{sk}$. See <a href="12_residue_matrix.html">Lesson 12</a>.</dd>
+
+<dt>spectral function <span class="alt">&#183; spectral density, $\rho$, $A(\omega)$</span></dt>
+<dd>How much weight sits at each energy. A sum of spikes at the poles, each spike's area being
+that pole's share of the total.</dd>
+
+<dt>quasiparticle</dt>
+<dd>The pole that behaves most nearly like adding or removing one whole electron. <q>Quasi</q>
+because it is dressed: the other electrons shift in response, so it is not quite a bare
+particle. The term is imported from quantum field theory, where an electron is dressed by its
+photon cloud and virtual pairs &#8212; and it is the <em>same</em> object, not an analogy. See
+section 8.</dd>
+
+<dt>pole strength <span class="alt">&#183; quasiparticle weight, $Z$, $\gamma$, spectroscopic factor</span></dt>
+<dd>The fraction of the total intensity sitting in one pole, between 0 and 1.
+<span class="trap">$Z$ and $\gamma$ are the same quantity</span> &#8212; $Z$ is the
+solid-state and $GW$ notation, $\gamma$ the quantum-chemistry and Dyson-orbital one. This
+manuscript uses both, and says so.</dd>
+
+<dt>satellite</dt>
+<dd>Any pole beyond the quasiparticle one, carrying part of the deficit $1-Z$. A
+<em>peak</em> in a spectrum. The word is borrowed from X-ray spectroscopy, where a
+<em>satellite line</em> meant a faint line sitting beside a strong one &#8212; astronomy's
+older sense of an attendant, subordinate body. What it encodes is <em>weak and adjacent</em>,
+<span class="trap">not arranged around</span>: shake-up satellites appear on one side only, at
+<em>higher</em> binding energy, because the extra excitation is paid for out of the departing
+electron's kinetic energy. In benzene the main channels lie near 9.2 and 12.1&#8239;eV and every
+satellite is above 14&#8239;eV.</dd>
+
+<dt>shake-up</dt>
+<dd>The <em>process</em> that produces a satellite: one electron leaves and, in the same event,
+another is promoted, so the ion is left in an excited state.
+<span class="trap">Satellite is the peak, shake-up is the mechanism</span> &#8212; and the two
+words come from different metaphors, which is most of why they get swapped. <em>Satellite</em> is
+observational, what a spectroscopist sees on a plot; <em>shake-up</em> is mechanistic, the sudden
+departure having <q>shaken</q> the passive electrons. One names the picture, the other names the
+event.</dd>
+
+<dt>shake-off</dt>
+<dd>The same idea taken one step further: ionization accompanied by a <em>second</em> ionization
+rather than an excitation. Contributes to the continuum rather than a discrete satellite.</dd>
+
+<dt>relaxation</dt>
+<dd>The remaining electrons contracting toward the hole left behind, lowering the true ionization
+energy relative to the frozen estimate $-\varepsilon_k$.
+<span class="trap">Relaxation shifts the main line; it does not create a satellite.</span> See
+section 3 for why the two are nonetheless inseparable.</dd>
+
+<dt>frozen-orbital approximation <span class="alt">&#183; Koopmans</span></dt>
+<dd>Removing an electron and leaving every other orbital exactly as it was. Then the ionization
+energy is just $-\varepsilon_k$, and there is only one final state to reach.</dd>
+
+<dt>sudden approximation</dt>
+<dd>The removal is instantaneous, so the final state does not have time to follow the departing
+electron. Under it, the intensity of each channel is the squared overlap between the frozen
+hole state and that true final state &#8212; which is what makes $\gamma$ measurable.
+<span class="trap">This clock is removal vs. response</span>, and it governs whether the measured
+intensity <em>equals</em> $\gamma$. A different clock governs whether satellites exist at all;
+see <q>adiabatic limit</q> and section 7.</dd>
+
+<dt>adiabatic limit</dt>
+<dd>The opposite regime: the medium responds so quickly, relative to the charge's motion, that it
+is always fully relaxed around it. The cloud never lags, so the correction does not depend on
+energy &#8212; this is the limit in which $\Sigma$ is static, $Z = 1$, and no satellites exist.
+Real photoemission is <em>not</em> in this regime.</dd>
+
+<dt>self-energy <span class="alt">&#183; $\Sigma$</span></dt>
+<dd>Everything beyond the mean field, packaged as a correction to the one-particle Hamiltonian.
+The energy of interacting with the disturbance you yourself caused in the medium &#8212; hence
+<em>self</em>. Its dependence on energy is what moves weight out of the quasiparticle pole: a
+<em>static</em> $\Sigma$ gives $Z = 1$ and no satellites.
+<span class="trap">Two unrelated objects share the letter $\Sigma$</span> in this field; see
+<q>lead self-energy</q> below.</dd>
+
+<dt>lead self-energy <span class="alt">&#183; also $\mathbf{\Sigma}$</span></dt>
+<dd>A <em>different</em> quantity with the same symbol: in NEGF it encodes coupling to external
+electrodes, not correlation. Zero in the weak-coupling limit this work adopts. The manuscript
+flags the collision explicitly in Section&#8239;2.7.</dd>
+
+<dt>renormalization factor <span class="alt">&#183; $Z_k$</span></dt>
+<dd>$Z = [1 - \partial\Sigma/\partial\omega]^{-1}$, the slope of the self-energy turned into a
+number. <span class="trap">It is the same $Z$ as the pole strength</span> &#8212; not a second
+quantity that happens to share the letter. In Eq.&#8239;(18) it appears as a prefactor because
+that equation linearizes $\Sigma(\omega)$ about the Kohn&#8211;Sham eigenvalue.</dd>
+
+<dt>screened Coulomb interaction <span class="alt">&#183; $W$</span></dt>
+<dd>The bare Coulomb repulsion reduced by the medium's own polarization: other electrons move
+aside, weakening the interaction. In $G_0W_0$ the self-energy is built as
+$\Sigma \sim \mathrm{i}GW$ &#8212; one propagator and one screened interaction, which is where
+the name comes from.</dd>
+
+<dt>polarization cloud <span class="alt">&#183; dressing</span></dt>
+<dd>The rearrangement of the surrounding electrons around a moving charge. Because it takes time
+to form, the correction depends on how fast the charge is moving &#8212; which is exactly why
+$\Sigma$ depends on $\omega$.</dd>
+
+<dt>quasiparticle equation</dt>
+<dd>$\varepsilon^{\mathrm{QP}} = \varepsilon^{\mathrm{KS}} +
+Z[\Sigma(\varepsilon^{\mathrm{KS}}) - V_{\mathrm{xc}}]$, Eq.&#8239;(18) of the manuscript.
+Solved once, non-self-consistently, it is the $G_0W_0$ approximation.</dd>
+
+<dt>mean field <span class="alt">&#183; independent-particle approximation</span></dt>
+<dd>Each electron feels the <em>average</em> field of the others, frozen and unresponsive. Adding
+$\Sigma$ is what makes the medium respond.</dd>
+
+<dt>static vs dynamic</dt>
+<dd>Here <q>dynamic</q> means <em>energy-dependent</em>, $\Sigma(\omega)$.
+<span class="trap">Not the same sense as <q>dynamic correlation</q> in quantum chemistry</span>,
+which names the short-range correlation hole. Related in origin, different in definition.</dd>
+
+<dt>Dyson orbital</dt>
+<dd>$d^{\,n}_r = \langle\Psi^{N-1}_n|a_r|\Psi^N_0\rangle$ &#8212; the amplitude for one specific
+ionization channel. Not normalised to one: its squared norm <em>is</em> the pole strength,
+$\gamma_n = \lVert d^{\,n}\rVert^2$.</dd>
+
+<dt>single-determinant limit <span class="alt">&#183; Koopmans limit</span></dt>
+<dd>The approximation this lesson is about: as many poles as there are orbitals, each with
+weight exactly one, no satellites anywhere.</dd>
+
+<dt>sum rule</dt>
+<dd>The total weight is fixed, $\sum_n \gamma_n = 1$ per channel. Approximations redistribute
+intensity; they never create or destroy it.</dd>
+
+<dt>1h and 2h1p</dt>
+<dd>Configurations of the ion. <em>One hole</em> is the frozen picture. <em>Two holes, one
+particle</em> is a shake-up: an electron gone and another promoted.</dd>
+
+</dl>
+</div>
+</div>
+
+<div class="key-box">
+<div class="box-title">The short version</div>
+<p>A single determinant says an $N$-electron state is fully described by $N$ one-electron
+functions. That one assumption wears three costumes: the wavefunction is a single product, the
+self-energy is static, and <strong>every pole strength is one</strong>. They are the same
+statement.</p>
+<p>Remove an electron from an orbital and, under that assumption, the others sit frozen. There is
+exactly one final state to reach, so one pole takes all the intensity. In reality the remaining
+electrons relax and can be left excited, so the intensity is <em>shared</em> &#8212; and what
+$\gamma < 1$ measures is how much of it stayed in the one-electron channel.</p>
+</div>
+
+<h2>1. One omission, three faces</h2>
+
+<p>In a mean-field description each electron moves in the <em>average</em> field of the others.
+It never learns what any particular electron is doing at any instant. Everything below follows
+from that, and the three statements are equivalent rather than cumulative:</p>
+
+<table class="cmp">
+<tr><th>face</th><th>statement</th></tr>
+<tr><td>wavefunction</td><td>$\Psi$ is one product, or one determinant</td></tr>
+<tr><td>Hamiltonian</td><td>$\Sigma$ is static &#8212; no dependence on $\omega$</td></tr>
+<tr><td>spectral</td><td>$Z = 1$ for every orbital; no satellites</td></tr>
+</table>
+
+<p>The third is the one this paper has to care about, because $Z$ sits in the numerator of every
+$G_{rs}$.</p>
+
+<h2>2. Ionization with the other electrons frozen</h2>
+
+<p>Take an electron out of orbital $k$ and leave every other orbital untouched. The final state
+is then the same determinant with one row deleted. <strong>There is precisely one reachable final
+state</strong>, so the spectrum has one line, and that line carries everything.</p>
+
+<p>What $\gamma$ actually measures is how good that frozen determinant is as a description of the
+true $(N-1)$-electron state. The manuscript defines it exactly this way:</p>
+
+<div class="math-block">
+$$d^{\,n}_r = \langle \Psi_n^{N-1} |\, a_r \,| \Psi_0^N \rangle,
+\qquad \gamma_n = \lVert d^{\,n} \rVert^2 \le 1$$
+</div>
+
+<p>If the frozen determinant <em>is</em> the true final state, that overlap is $1$ and there is
+nothing else to find. Every pole strength being one is not a separate assumption bolted on; it is
+what the frozen picture forces.</p>
+
+<h2>3. What actually happens</h2>
+
+<p>Pulling the electron out leaves a hole &#8212; a positive charge appearing suddenly where
+there was none. The remaining electrons do two things the frozen picture forbids:</p>
+
+<ul>
+<li><strong>They relax.</strong> Orbitals contract toward the hole, which lowers the true
+ionization energy relative to $-\varepsilon_k$.</li>
+<li><strong>They can be left excited.</strong> The ion has excited states of its own, so sudden
+removal can deposit the system into one of them: an electron gone <em>and</em> another promoted.
+That is a shake-up, and the pole it produces is a satellite.</li>
+</ul>
+
+<p>So the true set of final states is a spectrum, not a single state, and the one removal operator
+reaches all of it. The intensity splits: $\gamma$ onto the mostly-one-hole state, $1-\gamma$ onto
+the 2h1p states above it.</p>
+
+<div class="concept-box">
+<div class="box-title">Relaxation and shake-up are one cause, two consequences</div>
+<p>It is tempting to read these as two separate things that happen, and the vocabulary encourages
+it. They are not. Both follow from a single fact: <strong>the frozen determinant is not an
+eigenstate of the ion.</strong></p>
+<p>Expand it in the ion's own eigenstates and it is a superposition &#8212; a large component on
+the ion ground state, smaller components on the ion's excited states. <em>Relaxation</em> is the
+energy shift of the dominant component, and it moves the main line. <em>Shake-up</em> is the
+subdominant components showing up as poles of their own, and those are the satellites.</p>
+<p>So you cannot have one without the other. If the frozen orbitals happened to be the ion's
+optimal ones, the frozen determinant would be an exact eigenstate: no relaxation, no satellites,
+and $\gamma = 1$ exactly. The pole strength is the squared overlap of that superposition with the
+ion ground state, which is why one number measures both effects at once.</p>
+</div>
+
+<div class="warning-box">
+<div class="box-title">A shake-up does not need a more energetic photon</div>
+<p>The photon energy is fixed. The promotion is paid for out of the <em>departing electron's
+kinetic energy</em>, so the photoelectron leaves more slowly. Binding energy is measured as
+(photon energy &#8722; kinetic energy), so a slower electron reads as a <em>higher</em> binding
+energy &#8212; which is why satellites sit on the high side of the main line and never below it.
+This is also what the <em>sudden approximation</em> buys: the event is fast enough that the ion
+has no time to relax during it, so the final-state distribution is just the overlap spectrum.</p>
+</div>
+
+<div class="key-box">
+<div class="box-title">Nothing is created &#8212; the sum rule</div>
+<div class="math-block">$$\sum_n \gamma_n = 1$$</div>
+<p>This is the same bookkeeping as the completeness relation of
+<a href="12_residue_matrix.html">Lesson 12</a>, $\sum_k \psi_k\psi_k^{\dagger} = \mathbf{I}$.
+$Z = 1$ does not mean <em>more</em> intensity than the correlated case. It means all of the
+intensity in one place. An approximation that sets $Z = 1$ has not added anything; it has
+declined to look for where the rest went.</p>
+</div>
+
+<h2>4. Benzene, measured</h2>
+
+<p>Section&#8239;7 of the manuscript computes these weights rather than assuming them. For
+benzene:</p>
+
+<p>All six ionization channels, every number from the calculation:</p>
+
+<table class="cmp">
+<tr><th>channel</th><th class="n">IP / eV</th><th class="n">$\gamma$</th><th>type</th></tr>
+<tr><td>$^2E_{1g}$ (a)</td><td class="n">9.225</td><td class="n">0.871</td>
+    <td>quasiparticle &#8212; the textbook $\pi$ ionization</td></tr>
+<tr><td>$^2E_{1g}$ (b)</td><td class="n">9.228</td><td class="n">0.870</td>
+    <td>quasiparticle, its degenerate partner</td></tr>
+<tr><td>third $\pi$ channel</td><td class="n">12.091</td><td class="n">0.632</td>
+    <td>quasiparticle, badly depleted</td></tr>
+<tr><td></td><td class="n">14.599</td><td class="n">0.031</td><td>shake-up satellite</td></tr>
+<tr><td></td><td class="n">14.603</td><td class="n">0.031</td><td>shake-up satellite</td></tr>
+<tr><td></td><td class="n">15.266</td><td class="n">0.001</td><td>shake-up satellite</td></tr>
+</table>
+
+<div class="figure">
+<svg viewBox="0 0 780 300" role="img" aria-label="Benzene CAS(6,6) photoelectron spectrum">
+<line x1="72" y1="250.0" x2="742" y2="250.0" stroke="#30363d" stroke-width="1.4" stroke-dasharray=""/>
+<text x="64" y="254.0" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">0.00</text>
+<line x1="72" y1="198.5" x2="742" y2="198.5" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="64" y="202.5" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">0.25</text>
+<line x1="72" y1="147.0" x2="742" y2="147.0" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="64" y="151.0" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">0.50</text>
+<line x1="72" y1="95.5" x2="742" y2="95.5" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="64" y="99.5" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">0.75</text>
+<line x1="72" y1="44.0" x2="742" y2="44.0" stroke="#30363d" stroke-width="1" stroke-dasharray=""/>
+<text x="64" y="48.0" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">1.00</text>
+<line x1="108.7" y1="250" x2="108.7" y2="255" stroke="#8b949e" stroke-width="1"/>
+<text x="108.7" y="268" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">9</text>
+<line x1="200.5" y1="250" x2="200.5" y2="255" stroke="#8b949e" stroke-width="1"/>
+<text x="200.5" y="268" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">10</text>
+<line x1="292.3" y1="250" x2="292.3" y2="255" stroke="#8b949e" stroke-width="1"/>
+<text x="292.3" y="268" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">11</text>
+<line x1="384.1" y1="250" x2="384.1" y2="255" stroke="#8b949e" stroke-width="1"/>
+<text x="384.1" y="268" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">12</text>
+<line x1="475.8" y1="250" x2="475.8" y2="255" stroke="#8b949e" stroke-width="1"/>
+<text x="475.8" y="268" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">13</text>
+<line x1="567.6" y1="250" x2="567.6" y2="255" stroke="#8b949e" stroke-width="1"/>
+<text x="567.6" y="268" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">14</text>
+<line x1="659.4" y1="250" x2="659.4" y2="255" stroke="#8b949e" stroke-width="1"/>
+<text x="659.4" y="268" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">15</text>
+<text x="407" y="286" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#8b949e">ionization potential / eV  (CASPT2)</text>
+<text x="18" y="147" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#8b949e" transform="rotate(-90 18 147)">pole strength &#947;</text>
+<line x1="126.4" y1="250" x2="126.4" y2="44.0" stroke="#6b7883" stroke-width="7" stroke-dasharray="4 3" opacity="0.5"/>
+<line x1="132.6" y1="250" x2="132.6" y2="44.0" stroke="#6b7883" stroke-width="7" stroke-dasharray="4 3" opacity="0.5"/>
+<line x1="392.4" y1="250" x2="392.4" y2="44.0" stroke="#6b7883" stroke-width="7" stroke-dasharray="4 3" opacity="0.5"/>
+<line x1="619.6" y1="250" x2="619.6" y2="44.0" stroke="#6b7883" stroke-width="7" stroke-dasharray="4 3" opacity="0.5"/>
+<line x1="626.0" y1="250" x2="626.0" y2="44.0" stroke="#6b7883" stroke-width="7" stroke-dasharray="4 3" opacity="0.5"/>
+<line x1="683.8" y1="250" x2="683.8" y2="44.0" stroke="#6b7883" stroke-width="7" stroke-dasharray="4 3" opacity="0.5"/>
+<line x1="126.4" y1="250" x2="126.4" y2="70.6" stroke="#58a6ff" stroke-width="7"/>
+<line x1="132.6" y1="250" x2="132.6" y2="70.8" stroke="#58a6ff" stroke-width="7"/>
+<line x1="392.4" y1="250" x2="392.4" y2="119.8" stroke="#58a6ff" stroke-width="7"/>
+<line x1="619.6" y1="250" x2="619.6" y2="243.6" stroke="#d29922" stroke-width="7"/>
+<line x1="626.0" y1="250" x2="626.0" y2="243.6" stroke="#d29922" stroke-width="7"/>
+<line x1="683.8" y1="250" x2="683.8" y2="248.5" stroke="#d29922" stroke-width="7"/>
+<text x="129.5" y="60.6" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="600" fill="#58a6ff">0.871 / 0.870</text>
+<text x="129.5" y="47.6" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="600" fill="#e6edf3">&#178;E&#8321;g  &#960; (HOMO pair)</text>
+<text x="129.5" y="34.6" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="400" fill="#8b949e">quasiparticle</text>
+<text x="392.4" y="109.8" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="600" fill="#58a6ff">0.632</text>
+<text x="392.4" y="96.8" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="600" fill="#e6edf3">third &#960; channel</text>
+<text x="392.4" y="83.8" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="400" fill="#8b949e">quasiparticle, depleted</text>
+<text x="654.8" y="211.6" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="600" fill="#d29922">0.031 / 0.031 / 0.001</text>
+<text x="654.8" y="224.6" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="400" fill="#d29922">shake-up satellites (2h1p)</text>
+<line x1="654.8" y1="229.6" x2="654.8" y2="239.6" stroke="#d29922" stroke-width="1"/>
+<line x1="546" y1="28" x2="566" y2="28" stroke="#6b7883" stroke-width="7" stroke-dasharray="4 3" opacity="0.5"/>
+<text x="572.0" y="32.0" text-anchor="start" font-family="ui-monospace,monospace" font-size="10" font-weight="400" fill="#8b949e">single determinant: &#947; = 1</text>
+</svg>
+<div class="figure-caption"><strong>Benzene, CAS(6,6).</strong> Solid bars are the computed pole
+strengths. The dashed grey bars at $\gamma = 1$ are what a single determinant asserts for the
+same six channels &#8212; the gap between dashed and solid is the whole content of the
+approximation. Blue marks quasiparticle channels, amber the shake-up satellites. The two
+$^2E_{1g}$ components are 0.003&#8239;eV apart and are drawn side by side so both are
+visible.</div>
+</div>
+
+<p>Three things the picture makes plain. Even the cleanest, most textbook $\pi$ ionization in
+organic chemistry is <strong>13&#8239;% not a one-electron event</strong>. The satellites are
+real but faint &#8212; 6&#8239;% of the total intensity between them, all of it above
+14&#8239;eV, none below the main lines. And the third $\pi$ channel is where the
+single-determinant form does actual damage: $1/0.632 = 1.6$, so Eq.&#8239;(6) credits it with
+60&#8239;% more weight than it has.</p>
+
+<h3>The weights converge; the positions do not</h3>
+
+<p>Repeat the calculation at three active spaces and the two halves of the result behave
+differently:</p>
+
+<div class="figure">
+<svg viewBox="0 0 780 250" role="img" aria-label="Active-space dependence of pole strength and position">
+<text x="222.0" y="26" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#e6edf3">pole strength &#947; &#183; monotonic, stable</text>
+<line x1="72" y1="190.0" x2="372" y2="190.0" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="65" y="194.0" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">0.60</text>
+<line x1="72" y1="143.3" x2="372" y2="143.3" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="65" y="147.3" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">0.70</text>
+<line x1="72" y1="96.7" x2="372" y2="96.7" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="65" y="100.7" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">0.80</text>
+<line x1="72" y1="50.0" x2="372" y2="50.0" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="65" y="54.0" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">0.90</text>
+<text x="112.0" y="208" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">&#178;E&#8321;g (a)</text>
+<circle cx="101.0" cy="63.5" r="4.5" fill="#58a6ff"/>
+<circle cx="112.0" cy="61.7" r="4.5" fill="#3fb950"/>
+<circle cx="123.0" cy="60.3" r="4.5" fill="#d2a8ff"/>
+<text x="207.8" y="208" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">&#178;E&#8321;g (b)</text>
+<circle cx="196.8" cy="64.0" r="4.5" fill="#58a6ff"/>
+<circle cx="207.8" cy="60.3" r="4.5" fill="#3fb950"/>
+<circle cx="218.8" cy="59.8" r="4.5" fill="#d2a8ff"/>
+<text x="303.7" y="208" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">3rd &#960;</text>
+<circle cx="292.7" cy="175.1" r="4.5" fill="#58a6ff"/>
+<circle cx="303.7" cy="168.1" r="4.5" fill="#3fb950"/>
+<circle cx="314.7" cy="163.9" r="4.5" fill="#d2a8ff"/>
+<text x="222.0" y="226" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">channel</text>
+<text x="602.0" y="26" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#e6edf3">position / eV &#183; non-monotonic</text>
+<line x1="452" y1="190.0" x2="752" y2="190.0" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="445" y="194.0" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">9.0</text>
+<line x1="452" y1="143.3" x2="752" y2="143.3" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="445" y="147.3" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">10.1</text>
+<line x1="452" y1="96.7" x2="752" y2="96.7" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="445" y="100.7" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">11.1</text>
+<line x1="452" y1="50.0" x2="752" y2="50.0" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="445" y="54.0" text-anchor="end" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">12.2</text>
+<text x="492.0" y="208" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">&#178;E&#8321;g (a)</text>
+<circle cx="481.0" cy="180.2" r="4.5" fill="#58a6ff"/>
+<circle cx="492.0" cy="185.9" r="4.5" fill="#3fb950"/>
+<circle cx="503.0" cy="180.1" r="4.5" fill="#d2a8ff"/>
+<text x="587.8" y="208" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">&#178;E&#8321;g (b)</text>
+<circle cx="576.8" cy="180.0" r="4.5" fill="#58a6ff"/>
+<circle cx="587.8" cy="188.7" r="4.5" fill="#3fb950"/>
+<circle cx="598.8" cy="181.3" r="4.5" fill="#d2a8ff"/>
+<text x="683.7" y="208" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#8b949e">3rd &#960;</text>
+<circle cx="672.7" cy="54.8" r="4.5" fill="#58a6ff"/>
+<circle cx="683.7" cy="58.4" r="4.5" fill="#3fb950"/>
+<circle cx="694.7" cy="56.1" r="4.5" fill="#d2a8ff"/>
+<text x="602.0" y="226" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">channel</text>
+<circle cx="250" cy="236" r="4.5" fill="#58a6ff"/>
+<text x="259" y="240" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">CAS(6,6)</text>
+<circle cx="354" cy="236" r="4.5" fill="#3fb950"/>
+<text x="363" y="240" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">CAS(10,10)</text>
+<circle cx="458" cy="236" r="4.5" fill="#d2a8ff"/>
+<text x="467" y="240" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">CAS(12,12)</text>
+</svg>
+<div class="figure-caption"><strong>Active-space dependence.</strong> Pole strengths move
+monotonically and barely at all &#8212; the $^2E_{1g}$ weight runs 0.871, 0.875, 0.878, a spread
+of 0.8&#8239;%. The positions wander: 9.225, 9.094, 9.227&#8239;eV. CAS(12,12) lands within
+<strong>0.002&#8239;eV</strong> of CAS(6,6) after CAS(10,10) had moved 0.131&#8239;eV away.</div>
+</div>
+
+<p>That return is worth seeing clearly, because it is the reason the manuscript treats the
+agreement with experiment as coincidental rather than converged. CAS(6,6) reproduces the
+experimental ionization potential to 0.015&#8239;eV. Enlarging the active space moves the pole
+0.131&#8239;eV <em>away</em>, and enlarging it again brings it back to 0.002&#8239;eV of where it
+started. A quantity that wanders out and returns has not converged; it has coincided. The pole
+<em>strengths</em>, meanwhile, climb steadily and settle &#8212; so the weight is the trustworthy
+half of this calculation and the position is not.</p>
+
+<div class="derivation-box">
+<div class="box-title">Where these numbers come from</div>
+<p>Both columns are from <code>Benchmark/CASSCF/benzene/benzene_dyson.output</code>, a CAS(6,6)
+run with 18 inactive orbitals. They are two different quantities from the same file and it is
+worth knowing which is which.</p>
+<p>The <strong>pole strengths</strong> are the RASSI Dyson intensities, printed directly as
+<code>Dyson amplitudes (spin-free states)</code>. The <strong>ionization potentials</strong> are
+<em>not</em> the <code>BE (eV)</code> column of that table, which is a CASSCF-level estimate and
+reads 8.629, 8.646 and 11.431&#8239;eV. They are CASPT2 energy differences between the neutral
+root and each cation root, which is the quantity the manuscript quotes. The two differ by about
+0.6&#8239;eV, and the CASPT2 values are the ones to use.</p>
+</div>
+
+<h2>5. The cost in the residue: $\mathbf{M}^2 = \gamma\mathbf{M}$</h2>
+
+<p>The manuscript notes that a Dyson orbital <q>is normalized to $\gamma_n$ rather than to
+unity</q>. So the pole strength is literally the <em>length</em> of the coefficient vector &#8212;
+and that has a consequence for everything in Lesson&#8239;12.</p>
+
+<p>Square the residue built from a Dyson orbital and the inner product in the middle is now
+$\gamma$ rather than $1$:</p>
+
+<div class="math-block">
+$$\mathbf{M}^2 = \mathbf{d}\bigl(\mathbf{d}^{\dagger}\mathbf{d}\bigr)\mathbf{d}^{\dagger}
+= \gamma\,\mathbf{M}$$
+</div>
+
+<p>So a correlated residue is <strong>$\gamma$ times a projector</strong>, not a projector. The
+single-determinant limit is exactly the condition under which each residue is idempotent.</p>
+
+<div class="wgt">
+  <div class="ctl">
+    <label for="g">pole strength $\gamma$</label>
+    <input type="range" id="g" min="0" max="1" step="0.001" value="0.871">
+    <span class="gval" id="gv"></span>
+    <span class="presets" id="pre"></span>
+  </div>
+  <div class="spectrum" id="spec"></div>
+  <div class="axlab">binding energy &#8594;</div>
+  <div class="rows" id="rows"></div>
+  <div id="flag"></div>
+</div>
+
+<p>Drag it to $1$ and the satellite block vanishes, the trace reaches one, and the residue becomes
+a projector. That single value is the whole content of the single-determinant approximation.</p>
+
+<h2>6. Where the family sits</h2>
+
+<table class="cmp">
+<tr><th>level</th><th>what it omits</th><th>spectral consequence</th></tr>
+<tr><td>Hartree product</td><td>antisymmetry <em>and</em> correlation</td>
+    <td>no exchange, no Pauli</td></tr>
+<tr><td>Hartree&#8211;Fock / Koopmans</td><td>correlation only</td>
+    <td><strong>$Z = 1$, no satellites</strong></td></tr>
+<tr><td>Kohn&#8211;Sham</td><td>correlation, differently</td>
+    <td>$Z = 1$ by construction; a surrogate for Koopmans</td></tr>
+<tr><td>Dyson / CASPT2</td><td>&#8212;</td><td>$Z &lt; 1$; satellites appear</td></tr>
+</table>
+
+<p>The resemblance across the first three is the <strong>factorisation</strong>: an $N$-body
+problem rewritten as $N$ one-body problems. That is what forces $Z = 1$, and it is why
+Hartree&#8211;Fock gives the same pole strength as a Hartree product despite having repaired
+exchange. Antisymmetry and correlation are different omissions, and only the second one moves
+spectral weight.</p>
+
+<div class="warning-box">
+<div class="box-title">A Hartree product is not the right analogy, phenomenologically it is</div>
+<p>The precise statement is that $Z = 1$ is the spectral face of the <em>independent-particle</em>
+approximation, and Hartree&#8211;Fock is its proper representative. But the intuition that
+<q>treating electrons as independent is what puts all the weight in one pole</q> is exactly
+right, and the Hartree product is the crudest member of the same family.</p>
+</div>
+
+<h2>7. The self-energy, which is the cause of all of it</h2>
+
+<p>Everything above has described <em>consequences</em>. This section is the cause, and it reduces
+the whole lesson to one derivative.</p>
+
+<h3>What $\Sigma$ is</h3>
+
+<p>An electron moving through the others is not moving through a fixed background. It pushes them
+aside, creating a polarization cloud around itself, and then feels its own cloud pushing back.
+<strong>$\Sigma$ is that self-interaction</strong> &#8212; the energy of interacting with the
+disturbance you yourself caused. Hence <em>self</em>-energy.</p>
+
+<p>A mean field also has each electron feel the others, but as a <em>frozen average</em> that
+does not respond. $\Sigma$ is precisely what you add to make the medium responsive. And the
+response <strong>takes time</strong>: move slowly and the cloud follows, move quickly and it lags
+behind. So the correction depends on how fast the electron is going &#8212; that is, on energy.
+That is $\Sigma(\omega)$, and that single fact is the origin of everything in this lesson.</p>
+
+<h3>Which is slow, the electron or the medium?</h3>
+
+<p>A static $\Sigma$ is the <strong>adiabatic</strong> limit: the medium keeps up perfectly, the
+electron always sits inside a fully relaxed cloud, and the correction therefore does not depend on
+its energy. Two equivalent readings:</p>
+
+<ul>
+<li><em>From the electron's side</em> &#8212; it moves slowly enough that the cloud follows it
+exactly.</li>
+<li><em>From the medium's side</em> &#8212; the medium's own excitation energies lie far above the
+energy scale of interest, so its response looks instantaneous.</li>
+</ul>
+
+<p>The second reading is the more useful one, because what matters is the <strong>ratio</strong>
+of timescales and the medium's excitation spectrum is the fixed thing. Note also that $\omega$ in
+$\Sigma(\omega)$ is not literally the electron's speed: it is the energy at which the propagator
+is probed, and $\partial\Sigma/\partial\omega$ measures how much the response varies across
+that range. If the medium's plasmons and particle&#8211;hole excitations sit far above it, nothing
+varies and $\Sigma$ is flat. This is exactly why taking the screened interaction at zero
+frequency, $W(\omega)\to W(0)$, is the standard way to make $\Sigma$ static: the static
+screening limit <em>is</em> the assumption that the medium screens instantaneously.</p>
+
+<div class="warning-box">
+<div class="box-title">There are two <q>suddens</q> here, on different clocks</div>
+<table class="cmp">
+<tr><th>clock</th><th>what it governs</th></tr>
+<tr><td>the medium's response vs. the electron's motion</td>
+    <td>whether $\Sigma$ is static &#8212; and so whether satellites <strong>exist</strong></td></tr>
+<tr><td>the removal vs. the medium's response<br><span style="color:var(--text-muted)">(the sudden approximation)</span></td>
+    <td>whether the measured intensity <strong>equals</strong> $\gamma$</td></tr>
+</table>
+<p>These are different statements, and the manuscript uses only the second: <q>within the sudden
+approximation</q> is what licenses reading $\gamma$ as a photoemission intensity. It says nothing
+about whether $\Sigma$ is static.</p>
+<p>The consequence is worth stating plainly. <strong>Real photoemission is in the sudden regime,
+not the adiabatic one.</strong> The photoelectron leaves faster than the remaining electrons can
+relax, so they are shaken and satellites appear &#8212; which is why the benzene calculation
+returns $\gamma = 0.871$ and not $1$. The static-$\Sigma$ picture is the adiabatic fiction; the
+experiment is the other limit.</p>
+</div>
+
+<p>So the chain runs: the medium has a finite response time, therefore $\Sigma$ varies with
+$\omega$, therefore $\partial\Sigma/\partial\omega = -0.148$, therefore $Z = 0.871$, therefore
+satellites exist in the spectrum. The sudden approximation then, separately, is what lets a
+measurement see those weights.</p>
+
+<div class="key-box">
+<div class="box-title">One derivative closes the whole lesson</div>
+<div class="math-block">
+$$Z = \Bigl[\,1 - \frac{\partial\Sigma}{\partial\omega}\,\Bigr]^{-1}$$
+</div>
+<table class="cmp">
+<tr><th>if</th><th>then</th></tr>
+<tr><td>$\Sigma$ independent of $\omega$</td>
+    <td>$\partial\Sigma/\partial\omega = 0$ &#8594; $Z = 1$ &#8594; no satellites, and the
+        residue is a projector</td></tr>
+<tr><td>$\Sigma$ varies with $\omega$</td>
+    <td>$Z &lt; 1$ &#8594; satellites appear, and the residue is $\gamma$ times a
+        projector</td></tr>
+</table>
+<p>So the pole strength is not an independent fact about spectra. <strong>It is the slope of the
+self-energy.</strong> <q>No satellites</q>, <q>$Z = 1$</q>, <q>a single determinant</q>, <q>a
+static self-energy</q> and <q>the residue is idempotent</q> are five descriptions of
+$\partial\Sigma/\partial\omega = 0$.</p>
+</div>
+
+<h3>The benzene numbers, run backwards</h3>
+
+<p>Invert the relation and the computed pole strengths report how steep the self-energy is at each
+channel:</p>
+
+<table class="cmp">
+<tr><th>channel</th><th class="n">$\gamma$</th><th class="n">$\partial\Sigma/\partial\omega$</th></tr>
+<tr><td>$^2E_{1g}$ (a)</td><td class="n">0.871</td><td class="n">&#8722;0.148</td></tr>
+<tr><td>$^2E_{1g}$ (b)</td><td class="n">0.870</td><td class="n">&#8722;0.149</td></tr>
+<tr><td>third $\pi$ channel</td><td class="n">0.632</td><td class="n">&#8722;0.582</td></tr>
+</table>
+
+<p>The third $\pi$ channel's self-energy is roughly <strong>four times steeper</strong> than the
+frontier pair's, which is the entire reason it loses so much more weight. Same mechanism,
+different slope; nothing else distinguishes them.</p>
+
+<p>Every slope above is <strong>negative</strong>, and that is required rather than incidental: a
+self-energy falling with $\omega$ gives $Z &lt; 1$, while a rising one would give $Z &gt; 1$,
+which is unphysical &#8212; more intensity in one pole than the sum rule allows. That makes the
+sign a cheap diagnostic. Two of the benzene runs in the benchmark tree,
+<code>benzene_ms66.output</code> and <code>benzene_xms66.output</code>, report $\gamma = 1.712$
+and $1.679$; both are above unity, so both are broken, and the manuscript correctly uses
+<code>benzene_dyson.output</code> instead.</p>
+
+<div class="warning-box">
+<div class="box-title">Do not run this inversion on a satellite</div>
+<p>$Z = [1-\partial\Sigma/\partial\omega]^{-1}$ holds at a <em>quasiparticle</em> solution.
+Applying it to the 2h1p poles at $\gamma = 0.031$ returns
+$\partial\Sigma/\partial\omega \approx -31$, which is arithmetic rather than physics: a
+satellite is not a weakly dressed single particle, it is a genuinely multi-particle final state.
+The slope picture describes where weight <em>went from</em>, not where it went to.</p>
+</div>
+
+<h3>Why it appears as a prefactor in Eq. (18)</h3>
+
+<p>The manuscript's quasiparticle equation reads</p>
+
+<div class="math-block">
+$$\varepsilon_k^{\mathrm{QP}} = \varepsilon_k^{\mathrm{KS}}
+ + Z_k\bigl[\Sigma^{GW}(\varepsilon_k^{\mathrm{KS}}) - V_{\mathrm{xc}}\bigr]_{kk}$$
+</div>
+
+<p>and that $Z_k$ is the same quantity as the pole strength, not a second object sharing a letter.
+It sits there as a multiplier because the equation <em>linearizes</em> $\Sigma(\omega)$ about the
+Kohn&#8211;Sham eigenvalue rather than solving for the pole self-consistently: the correction one
+would get from a straight evaluation is scaled by $Z_k$ to account for the self-energy's slope
+over the interval. When $\Sigma$ is energy independent, $Z_k = 1$ and the scaling disappears.</p>
+
+<div class="warning-box">
+<div class="box-title">Two unrelated objects called $\Sigma$</div>
+<p>$\Sigma^{GW}$ above is the <em>electronic</em> self-energy of an isolated molecule: correlation.
+The $\mathbf{\Sigma}$ of NEGF is the <em>lead</em> self-energy: coupling to electrodes. The
+manuscript states the distinction explicitly in Section&#8239;2.7, and the second is zero
+throughout this work, because a protein has no leads. Same letter, different physics.</p>
+</div>
+
+<h2>8. Two readings that are easy to get slightly wrong</h2>
+
+<h3>One outer product is <em>one</em> projection</h3>
+
+<p>It is tempting to read the grid as a table of many projections, one per cell. It is not. As an
+operator it has rank one: its eigenvalues are $1$ once and $0$ five times, so it keeps a single
+direction and annihilates everything else.</p>
+
+<p>The 36 entries are therefore not 36 projections. They are <strong>one projection resolved by
+atom pair</strong>. The matrix is large because it is indexed by atoms, not because it holds many
+operators &#8212; and that is exactly why it is useful here. As an <em>operator</em> the grid is a
+single rank-one projection; as a <em>table</em> it carries all 36 atom-pair products.
+$G_{rs}$ reads the table.</p>
+
+<div class="key-box">
+<div class="box-title">The object that does hold every projection is the whole set</div>
+<div class="math-block">$$\sum_k \psi_k\psi_k^{\dagger} = \mathbf{I}$$</div>
+<p>Six projectors, each keeping its own direction, together keeping everything &#8212; which is
+why they sum to <q>do nothing</q>. One of them is one projection; all of them are the identity.
+Acting on a vector, a single one gives
+$\mathbf{P}\mathbf{v} = \langle\psi_k|\mathbf{v}\rangle\,\psi_k$: only the component along
+$\psi_k$ survives.</p>
+</div>
+
+<h3>The quasiparticle is the field-theory one</h3>
+
+<p>If the word arrives from quantum electrodynamics &#8212; an electron dressed by its cloud of
+virtual particles &#8212; that is not a loose analogy for what happens here. It is the same
+construction, and the same $Z$. In QED the dressing is by photons and virtual pairs and $Z$ is
+the field-strength renormalization: the overlap between the dressed state and the bare particle.
+In a molecule the dressing is the response of the other electrons, and $\gamma$ is the overlap
+between the frozen-orbital hole and the true ion state.</p>
+
+<table class="cmp">
+<tr><th>quantum field theory</th><th>molecule</th></tr>
+<tr><td>bare electron</td><td>frozen orbital (Koopmans)</td></tr>
+<tr><td>dressing by virtual particles</td><td>relaxation and shake-up</td></tr>
+<tr><td>$Z$, field-strength renormalization</td><td>pole strength $\gamma$</td></tr>
+<tr><td>multi-particle continuum</td><td>2h1p satellites</td></tr>
+</table>
+
+<p>The lineage is explicit in the manuscript rather than implied: the introduction derives the
+structure of the spectral sum from the K&#228;ll&#233;n&#8211;Lehmann representation, citing the
+1952 and 1954 field-theory papers, and states that passing from relativistic field theory to a
+molecular system replaces the continuum with a discrete set of eigenstates. Everything else
+carries over unchanged. <q>Quasi</q> means the same thing in both: not a bare particle, because
+the medium responded.</p>
+
+<h2>9. Where this lands in the paper</h2>
+
+<p>Equation&#8239;(6) assigns unit weight to every orbital. That is not a defect to be apologised
+for &#8212; it is the definition of the level of theory, and the manuscript says so: the products
+$C_{rk}C_{sk}$ are the K&#228;ll&#233;n&#8211;Lehmann residues <em>in the single-determinant
+limit</em>.</p>
+
+<p>What Section&#8239;2.8 adds is that the limit can be left. With Dyson orbitals the products
+$d_r d_s$ are <q>not an approximation to spectral weights &#8212; they <em>are</em> the spectral
+weights, by definition, with the pole strength already folded into their magnitude.</q> The
+numerator stops being assumed and starts being computed.</p>
+
+<p>And one honest limitation, which Section&#8239;7 states plainly: a Dyson spectrum built from
+ionized states supplies only the <em>removal</em> half of the K&#228;ll&#233;n&#8211;Lehmann sum.
+Exactness in the weights and completeness of the sum are independent properties, and an
+exact-weight treatment summing half the spectrum can be less informative than an approximate one
+summing all of it.</p>
+
+<div class="nav-footer">
+<a href="12_residue_matrix.html">&#8592; Lesson 12: One Vector, Twice</a>
+<a href="14_lowdin_partitioning.html">Lesson 14: Eliminating the Bridge &#8594;</a>
+</div>
+
+<script>
+(function(){
+  var g=0.871;
+  var PRE=[{v:1.000,l:'1.000 · single determinant'},
+           {v:0.871,l:'0.871 · benzene ²E₁g'},
+           {v:0.632,l:'0.632 · 12.091 eV'},
+           {v:0.031,l:'0.031 · satellite'}];
+
+  function f(v,d){ return v.toFixed(d===undefined?3:d); }
+
+  function draw(){
+    document.getElementById('gv').textContent=f(g);
+    // spectrum: quasiparticle pole of height g, then the deficit split over three satellites
+    var def=1-g, sats=[def*0.55, def*0.30, def*0.15], H=118;
+    var o='<div class="pk">'+
+          '<span class="amt" style="color:var(--accent)">'+f(g)+'</span>'+
+          '<span class="stem qp" style="height:'+Math.max(2,g*H).toFixed(1)+'px"></span>'+
+          '<span class="tag">quasiparticle</span></div>';
+    for(var i=0;i<3;i++){
+      var h=Math.max(def>0.002?2:0, sats[i]*H);
+      o+='<div class="pk" style="margin-left:14px">'+
+         '<span class="amt" style="color:var(--warn)">'+(sats[i]>0.0005?f(sats[i]):'')+'</span>'+
+         '<span class="stem sat" style="height:'+h.toFixed(1)+'px"></span>'+
+         '<span class="tag">'+(i===1?'satellites (2h1p)':'')+'</span></div>';
+    }
+    document.getElementById('spec').innerHTML=o;
+
+    var sq=g*g, dev=Math.abs(sq-g);
+    var r='';
+    r+='<span class="k">in the quasiparticle pole</span><span>'+f(g)+'</span>';
+    r+='<span class="k">in satellites, 1 − γ</span><span>'+f(1-g)+'</span>';
+    r+='<span class="k">sum rule Σγ</span><span>1.000</span>';
+    r+='<span class="k">‖d‖² = trace M</span><span>'+f(g)+'</span>';
+    r+='<span class="k">max |M² − M|</span><span>'+f(dev)+'</span>';
+    r+='<span class="k">M² = γM</span><span>exact, for every γ</span>';
+    if(g<0.999){
+      r+='<span class="k">weight error if γ is ignored</span><span>×'+
+         (1/Math.max(g,1e-6)).toFixed(2)+' overstated</span>';
+    }
+    document.getElementById('rows').innerHTML=r;
+
+    var idem=dev<5e-4;
+    document.getElementById('flag').innerHTML='<span class="flag '+(idem?'ok':'no')+'">'+
+      (idem?'γ = 1 · the residue is idempotent · a projector'
+           :'γ < 1 · the residue is γ times a projector, not a projector')+'</span>';
+  }
+
+  var pr='';
+  PRE.forEach(function(p,i){ pr+='<button type="button" data-v="'+p.v+'">'+p.l+'</button>'; });
+  document.getElementById('pre').innerHTML=pr;
+  Array.prototype.forEach.call(document.querySelectorAll('#pre button'),function(b){
+    b.onclick=function(){ g=parseFloat(b.dataset.v);
+      document.getElementById('g').value=g; draw(); };
+  });
+  document.getElementById('g').addEventListener('input',function(e){
+    g=parseFloat(e.target.value); draw(); });
+  draw();
+})();
+</script>
+
+</body>
+</html>

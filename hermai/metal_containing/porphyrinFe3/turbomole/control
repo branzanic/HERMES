@@ -1,0 +1,78 @@
+$title
+$symmetry c1
+$user-defined bonds    file=coord
+$coord    file=coord
+$optimize
+ internal   off
+ redundant  off
+ cartesian  on
+ global     off
+ basis      off
+$atoms
+h  1,26-36                                                                     \
+   basis =h def2-SVP
+c  2-4,6-11,13-17,19-23,25                                                     \
+   basis =c def2-SVP
+n  5,12,18,24                                                                  \
+   basis =n def2-SVP
+fe 37                                                                          \
+   basis =fe def2-SVP
+$basis    file=basis
+$uhfmo_alpha    file=alpha
+$uhfmo_beta    file=beta
+$uhf
+$alpha shells
+ a       1-94                                   ( 1 )
+$beta shells
+ a       1-91                                   ( 1 )
+$scfiterlimit    500
+$scfconv   7
+$thize     0.10000000E-04
+$thime        5
+$scfdamp   start=1.000  step=0.050  min=0.100
+$scfintunit
+ unit=30       size=0        file=twoint
+$scfdiis
+$maxcor    500 MiB  per_core
+$scforbitalshift  automatic=.1
+$drvopt
+   cartesian  on
+   basis      off
+   global     off
+   hessian    on
+   dipole     on
+   nuclear polarizability
+$interconversion  off
+   qconv=1.d-7
+   maxiter=25
+$coordinateupdate
+   dqmax=0.3
+   interpolate  on
+   statistics    5
+$forceupdate
+   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
+   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
+$forceinit on
+   diag=default
+$energy    file=energy
+$grad    file=gradient
+$forceapprox    file=forceapprox
+$rundimensions
+   natoms=37
+   nbf(CAO)=456
+   nbf(AO)=427
+$last step     dscf
+$dft
+   functional libxc 401
+   gridsize   m4
+$xctype hybrid-GGA X= 0.20000 (not to be modified here)
+$orbital_max_rnorm 0.44850758252850E-04
+$last SCF energy change = -2250.6723
+$ssquare from dscf
+          3.810 (not to be modified here)
+$charge from dscf
+          1.000 (not to be modified here)
+$dipole from dscf
+  x    -0.00106970107416    y    -0.00141992136429    z     0.00006285588305    a.u.
+   | dipole | =    0.0045214775  debye
+$end

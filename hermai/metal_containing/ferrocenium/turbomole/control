@@ -1,0 +1,77 @@
+$title
+$symmetry c1
+$user-defined bonds    file=coord
+$coord    file=coord
+$optimize
+ internal   off
+ redundant  off
+ cartesian  on
+ global     off
+ basis      off
+$atoms
+fe 1                                                                           \
+   basis =fe def2-SVP
+c  2-6,12-16                                                                   \
+   basis =c def2-SVP
+h  7-11,17-21                                                                  \
+   basis =h def2-SVP
+$basis    file=basis
+$uhfmo_alpha    file=alpha
+$uhfmo_beta    file=beta
+$uhf
+$alpha shells
+ a       1-48                                   ( 1 )
+$beta shells
+ a       1-47                                   ( 1 )
+$thize     0.10000000E-04
+$thime        5
+$scfdamp   start=1.000  step=0.050  min=0.100
+$scfintunit
+ unit=30       size=0        file=twoint
+$scfdiis
+$maxcor    500 MiB  per_core
+$scforbitalshift  automatic=.1
+$drvopt
+   cartesian  on
+   basis      off
+   global     off
+   hessian    on
+   dipole     on
+   nuclear polarizability
+$interconversion  off
+   qconv=1.d-7
+   maxiter=25
+$coordinateupdate
+   dqmax=0.3
+   interpolate  on
+   statistics    5
+$forceupdate
+   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
+   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
+$forceinit on
+   diag=default
+$energy    file=energy
+$grad    file=gradient
+$forceapprox    file=forceapprox
+$rundimensions
+   natoms=21
+   nbf(CAO)=236
+   nbf(AO)=221
+$last step     dscf
+$dft
+   functional libxc 401
+   gridsize   m4
+$scfconv   7
+$scfiterlimit    500
+$scforbitalshift  automatic=.1
+$xctype hybrid-GGA X= 0.20000 (not to be modified here)
+$orbital_max_rnorm 0.25254253709062E-04
+$last SCF energy change = -1649.9935
+$ssquare from dscf
+          0.787 (not to be modified here)
+$charge from dscf
+          1.000 (not to be modified here)
+$dipole from dscf
+  x     0.00002720916159    y     0.08722628457802    z     0.05649333400253    a.u.
+   | dipole | =    0.2641470871  debye
+$end

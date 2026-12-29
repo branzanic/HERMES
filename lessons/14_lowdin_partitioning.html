@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 14: Eliminating the Bridge</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style><style>
+  /* lesson 14: glossary (shared with lesson 13) + partition diagram */
+  dl.gloss { margin: 0.6rem 0 0; }
+  dl.gloss dt { font-weight: 700; color: var(--accent); margin-top: 0.85rem;
+                font-size: 0.95rem; }
+  dl.gloss dt .alt { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  dl.gloss dd { margin: 0.15rem 0 0 0; color: var(--text); }
+  dl.gloss dd .trap { color: var(--warn); }
+  .gcol { columns: 2; column-gap: 2.2rem; }
+  @media (max-width: 760px) { .gcol { columns: 1; } }
+  .gcol dt { break-after: avoid; } .gcol dd { break-inside: avoid; margin-bottom: 0.2rem; }
+  table.num { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 0.9rem 0; }
+  table.num th, table.num td { padding: 0.38rem 0.6rem; border-bottom: 1px solid var(--border); }
+  table.num th { font-size: 0.73rem; text-transform: uppercase; color: var(--text-muted);
+                 font-weight: 600; text-align: left; }
+  table.num td { text-align: left; }
+  table.num td.n { font-family: ui-monospace, 'SF Mono', monospace; text-align: right; }
+  table.num tr.hi td { background: rgba(88,166,255,0.08); }
+  .runlabel { font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--text-muted);
+              text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+  .pbox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin: 1.1rem 0; }
+  @media (max-width: 760px) { .pbox { grid-template-columns: 1fr; } }
+  .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+           padding: 0.85rem 0.95rem; }
+  .pcard .tag { font-family: ui-monospace, monospace; font-size: 0.72rem; font-weight: 700;
+                letter-spacing: 0.05em; }
+  .pcard.ok  { border-left: 3px solid var(--accent2); }
+  .pcard.mid { border-left: 3px solid var(--warn); }
+  .pcard.bad { border-left: 3px solid var(--red); }
+  .pcard.ok  .tag { color: var(--accent2); }
+  .pcard.mid .tag { color: var(--warn); }
+  .pcard.bad .tag { color: var(--red); }
+  .pcard p { font-size: 0.88rem; margin: 0.35rem 0 0; }
+</style>
+</head>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Lesson 14</div>
+  <h1>Eliminating the Bridge</h1>
+  <div class="subtitle">L&#246;wdin partitioning turns a whole molecule into a
+  2&#215;2 problem without dropping a single term. The price is a Hamiltonian that
+  depends on its own eigenvalue &#8212; and nearly every condition in HERMES's
+  domain of validity is that price, itemised</div>
+</div>
+
+<div class="key-box">
+<div class="box-title">The short version</div>
+<p>Split the orbital space in two: the donor/acceptor block $P$ you care about, and
+everything else, $Q$. The bottom row of the eigenvalue problem lets you solve for
+$\mathbf{c}_Q$ and substitute it into the top row. $Q$ disappears, exactly, leaving</p>
+<div class="math-block">
+$$\mathbf{H}^{\text{eff}}_{P}(E) \;=\; \mathbf{H}_{PP} \;+\;
+\underbrace{\mathbf{H}_{PQ}\,\mathbf{G}_Q(E)\,\mathbf{H}_{QP}}_{\textstyle \boldsymbol{\Sigma}_P(E)},
+\qquad \mathbf{G}_Q(E) = (E\mathbf{I}-\mathbf{H}_{QQ})^{-1}$$
+</div>
+<p>Its off-diagonal element is $T_{DA}$, Eq.&#8239;(2) of the paper. Three things follow,
+and they are the whole lesson: the result is <em>exact but energy-dependent</em>, so you
+must supply $E$ and the answer moves when you change it; expanding
+$\mathbf{G}_Q$ in powers of the hopping turns it into <em>a sum over walks</em>, which is
+where McConnell and the Beratan pathways come from; and the norm that leaks out of $P$ is
+<em>exactly the pole strength</em> of <a href="13_pole_strength.html">Lesson&#8239;13</a>.</p>
+</div>
+
+<h2>0. Index of terms</h2>
+
+<p class="subtitle" style="margin-bottom:0.8rem">Partitioning is old, and its vocabulary comes
+from three fields that each renamed everything. Read this once.</p>
+
+<div class="concept-box">
+<div class="gcol">
+<dl class="gloss">
+
+<dt>partitioning <span class="alt">&#183; Feshbach projection, downfolding, L&#246;wdin reduction</span></dt>
+<dd>Splitting a basis into a block you keep and a block you eliminate, then eliminating the
+second one exactly. L&#246;wdin's 1962 paper is the chemistry reference; nuclear physics calls
+the same move Feshbach projection, condensed matter calls it downfolding.</dd>
+
+<dt>model space <span class="alt">&#183; the $P$ block, the active space</span></dt>
+<dd>What you keep. Here: the donor and acceptor states, $P=\{|D\rangle,|A\rangle\}$.
+<span class="trap">You choose it</span> &#8212; nothing in the physics tells you where to cut.</dd>
+
+<dt>the $Q$ block <span class="alt">&#183; the bridge, the complement</span></dt>
+<dd>What you eliminate. In ET this is the bridge, but note that <span class="trap">&#8220;bridge&#8221;
+here means <em>whatever you put in $Q$</em></span>, not a chemically obvious set of atoms.</dd>
+
+<dt>resolvent <span class="alt">&#183; $\mathbf{G}_Q(E)$, the bridge Green's function</span></dt>
+<dd>$(E\mathbf{I}-\mathbf{H}_{QQ})^{-1}$. A matrix inverse, one per energy. Its poles are the
+eigenvalues of $\mathbf{H}_{QQ}$, i.e. the bridge levels.</dd>
+
+<dt>self-energy <span class="alt">&#183; $\boldsymbol{\Sigma}_P(E)$, level shift</span></dt>
+<dd>$\mathbf{H}_{PQ}\mathbf{G}_Q(E)\mathbf{H}_{QP}$: what the eliminated block does to the
+block you kept. <span class="trap">Not the same object as $GW$'s $\Sigma^{GW}$</span>
+(<a href="05_gw_quasiparticle.html">Lesson&#8239;5</a>), which comes from electron&#8211;electron interaction. This one comes from
+eliminating basis functions. Same name, same algebraic role, different origin &#8212; the
+manuscript flags the clash explicitly in Section&#8239;2.</dd>
+
+<dt>tunnelling energy <span class="alt">&#183; $E$, $E_{\mathrm{tun}}$, $E_\mathrm{F}$</span></dt>
+<dd>The argument of the resolvent. In the two-state picture it is fixed by a resonance
+condition: the energy at which the donor and acceptor diagonal elements coincide. In HERMES
+it is $E_\mathrm{F}$, and <span class="trap">choosing it is a modelling decision, not a
+convention</span>.</dd>
+
+<dt>superexchange</dt>
+<dd>Coupling between two sites that have no direct matrix element, carried by virtual
+occupation of states in between. The name is Kramers' and Anderson's, from magnetism.
+What $T_{DA}=\langle D|\mathbf{H}_{PQ}\mathbf{G}_Q\mathbf{H}_{QP}|A\rangle$ describes.</dd>
+
+<dt>Neumann series <span class="alt">&#183; Born series, Dyson series, geometric expansion</span></dt>
+<dd>$(\mathbf{1}-\mathbf{X})^{-1}=\sum_n \mathbf{X}^n$, applied to a matrix. Expanding
+$\mathbf{G}_Q$ this way turns one inverse into a sum over paths. Converges only when the
+spectral radius of $\mathbf{X}$ is below one &#8212; which here means
+<em>off resonance</em>.</dd>
+
+<dt>pole strength <span class="alt">&#183; $Z$, quasiparticle weight</span></dt>
+<dd>$Z=[1-\partial\Sigma/\partial E]^{-1}$. In <a href="13_pole_strength.html">Lesson&#8239;13</a> it was the fraction of spectral
+intensity in one ionization channel. In this lesson it reappears as
+<em>the norm of $\mathbf{c}_P$</em>. Section&#8239;7 shows they are the same number.</dd>
+
+<dt>Condon approximation</dt>
+<dd>That the electronic coupling may be factored out of the nuclear average &#8212; i.e. that
+$T_{DA}$ does not vary over the geometries that contribute. The first thing to fail when
+$T_{DA}$ depends sharply on $E$.</dd>
+
+</dl>
+</div>
+</div>
+
+<h2>1. What problem this solves</h2>
+
+<p>Marcus theory wants one number, $|T_{DA}|$. A quantum-chemical calculation gives you a
+matrix of dimension equal to the basis &#8212; 13&#8239;810 for the cytochrome&#8239;$c$ run in
+the paper. Partitioning is the bridge between those two facts, and the surprising part is
+that it costs nothing in rigour.</p>
+
+<p>The naive route would be perturbation theory: treat the donor&#8211;bridge coupling as
+small, expand, truncate at second order. That works, and it is where McConnell's result comes
+from, but it leaves you unable to say how good the truncation was. Partitioning instead
+performs the elimination <em>exactly</em> and then shows you where the approximations have to
+enter. That is a better place to stand, because the approximations become visible and
+auditable rather than assumed.</p>
+
+<div class="concept-box">
+<div class="box-title">Why this lesson exists</div>
+<p>Equation&#8239;(2) of the manuscript appears with one sentence of introduction and no
+derivation. Everything downstream &#8212; why $E_\mathrm{F}$ needs an argument, why the NAO
+basis is mandatory rather than convenient, why the siroheme Fe&#8211;Fe element cannot be
+read as a $T_{DA}$, why a near-degenerate frontier invalidates the formalism rather than
+indicating strong coupling &#8212; is a consequence of that one equation's structure. This
+lesson derives it and then follows each consequence to the place in the paper where it
+surfaces.</p>
+</div>
+
+<h2>2. The algebra, in full</h2>
+
+<p>Order the basis so the states you keep come first. The eigenvalue problem blocks:</p>
+
+<div class="math-block">
+$$\begin{pmatrix} \mathbf{H}_{PP} &amp; \mathbf{H}_{PQ} \\[2pt]
+\mathbf{H}_{QP} &amp; \mathbf{H}_{QQ}\end{pmatrix}
+\begin{pmatrix}\mathbf{c}_P\\[2pt] \mathbf{c}_Q\end{pmatrix}
+= E \begin{pmatrix}\mathbf{c}_P\\[2pt] \mathbf{c}_Q\end{pmatrix}$$
+</div>
+
+<div class="derivation-box">
+<div class="box-title">Three lines</div>
+<p><strong>The bottom row</strong> is an equation for $\mathbf{c}_Q$ alone:</p>
+<div class="math-block">
+$$\mathbf{H}_{QP}\mathbf{c}_P + \mathbf{H}_{QQ}\mathbf{c}_Q = E\,\mathbf{c}_Q
+\;\;\Longrightarrow\;\;
+(E\mathbf{I}-\mathbf{H}_{QQ})\,\mathbf{c}_Q = \mathbf{H}_{QP}\mathbf{c}_P$$
+</div>
+<p>Invert, and name the inverse:</p>
+<div class="math-block">
+$$\mathbf{c}_Q = \mathbf{G}_Q(E)\,\mathbf{H}_{QP}\,\mathbf{c}_P,
+\qquad \mathbf{G}_Q(E) \equiv (E\mathbf{I}-\mathbf{H}_{QQ})^{-1}$$
+</div>
+<p><strong>Substitute into the top row.</strong> $\mathbf{c}_Q$ is gone:</p>
+<div class="math-block">
+$$\bigl[\,\mathbf{H}_{PP} + \mathbf{H}_{PQ}\mathbf{G}_Q(E)\mathbf{H}_{QP}\,\bigr]\,
+\mathbf{c}_P = E\,\mathbf{c}_P$$
+</div>
+<p>That is the whole derivation. No term was dropped, no smallness assumed, no ordering of
+magnitudes invoked. It holds for any $E$ and any partition &#8212; which is a strong enough
+claim that it should be tested rather than believed, and &#167;2.1 tests it.</p>
+</div>
+
+<h3>2.1 What &#8220;without approximation&#8221; actually claims</h3>
+
+<p>The phrase is easy to read past, and it is the load-bearing phrase in the whole paragraph
+of the manuscript that introduces Eq.&#8239;(2). Here is what it asserts, stated as a
+falsifiable claim: <strong>throw away most of your basis functions, and the surviving
+$2\times2$ object still knows every eigenvalue of the original problem.</strong></p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; 6 eigenvalues out of a $2\times2$ matrix</div>
+<div class="runlabel">$N=4$ bridge, $v=t=0.15$: a $6\times6$ problem, with $P$ two-dimensional</div>
+<table class="num">
+<tr><th>source</th><th colspan="6">eigenvalues</th></tr>
+<tr><td>full $6\times6$ diagonalisation</td>
+    <td class="n">&#8722;1.022573</td><td class="n">&#8722;1.022427</td><td class="n">&#8722;0.235071</td>
+    <td class="n">&#8722;0.075460</td><td class="n">&#43;0.107643</td><td class="n">&#43;0.247887</td></tr>
+<tr class="hi"><td>$2\times2$, solving $\mathrm{eig}[\mathbf{H}^{\text{eff}}_P(E)]=E$</td>
+    <td class="n">&#8722;1.022573</td><td class="n">&#8722;1.022427</td><td class="n">&#8722;0.235071</td>
+    <td class="n">&#8722;0.075460</td><td class="n">&#43;0.107643</td><td class="n">&#43;0.247887</td></tr>
+</table>
+<p>Six roots found out of six, agreeing to $4.7\times10^{-11}$ &#8212; which is the root
+finder's tolerance, not a physical discrepancy. Four of the six basis functions were
+eliminated and <em>nothing was lost</em>.</p>
+</div>
+
+<h4>How can that possibly be?</h4>
+
+<p>A fixed $2\times2$ matrix has exactly two eigenvalues. So if the reduced object were an
+ordinary matrix, four of those six would have had to vanish &#8212; and that
+<em>would</em> be an approximation.</p>
+
+<p>They do not vanish, because what you are solving is not
+$\mathbf{H}^{\text{eff}}\mathbf{c}=E\mathbf{c}$ but the <em>self-consistency</em> condition</p>
+
+<div class="math-block">
+$$\mathrm{eig}\bigl[\mathbf{H}^{\text{eff}}_P(E)\bigr] \;=\; E$$
+</div>
+
+<p>and because $\mathbf{H}^{\text{eff}}_P$ moves as $E$ moves, that equation has six solutions
+rather than two. The eliminated block's degrees of freedom are still present: they are the
+four poles of $\mathbf{G}_Q(E)$, here at
+$\{-0.2427,\,-0.0927,\,+0.0927,\,+0.2427\}$, and it is those poles that make the
+$2\times2$ wander far enough to cross $E$ six times.</p>
+
+<div class="key-box">
+<div class="box-title">The one sentence</div>
+<p>The bridge was not deleted. <strong>It was re-encoded as the energy dependence of the
+coupling.</strong> That is the entire content of &#8220;without approximation&#8221;, and it is
+why the price listed in &#167;3 is exactly one item long: a Hamiltonian that depends on its own
+eigenvalue.</p>
+</div>
+
+<h4>What an <em>approximate</em> elimination looks like</h4>
+
+<p>Treat $\mathbf{H}_{PQ}$ as small, expand, keep a few terms, freeze $E$ at one value. Then
+the energy dependence is truncated, the reduced problem no longer reproduces the full
+spectrum, and eigenvalues really are lost. That is the ordinary perturbative route &#8212; and
+it is where McConnell's formula comes from (&#167;6). The manuscript's point in saying both
+classic results &#8220;follow from&#8221; the partitioning is that the partitioning itself is
+<em>not</em> of that kind: it is a change of variables, and the approximations enter
+afterwards, when $E$ and $P$ are chosen.</p>
+
+<div class="warning-box">
+<div class="box-title">The honest limit of that demonstration</div>
+<p>All six eigenstates above carry <em>some</em> amplitude on $P$ &#8212; between
+$0.43\,\%$ and $97.8\,\%$ &#8212; which is why all six were recoverable. A state with
+<em>exactly zero</em> amplitude on $P$, forced by symmetry say, is invisible to the reduced
+problem however exactly you eliminate.</p>
+<p>So &#8220;without approximation&#8221; means <strong>no term was dropped in the
+elimination</strong>. It does not mean $P$ can see parts of the spectrum it has no overlap
+with. The two largest amplitudes in that list, $0.97722$ and $0.97778$, are the donor/acceptor
+pair &#8212; and the second of them is the state whose norm leakage &#167;7 measures.</p>
+</div>
+
+<p>Now specialise. Take $P$ two-dimensional, $P=\{|D\rangle,|A\rangle\}$, and suppose the
+donor and acceptor have no direct matrix element &#8212; they are far apart, which is the
+situation the whole subject is about. Then $\mathbf{H}_{PP}$ is diagonal, every off-diagonal
+element of $\mathbf{H}^{\text{eff}}_P$ comes from the self-energy, and</p>
+
+<div class="math-block">
+$$\boxed{\;T_{DA} \;=\; \langle D \,|\, \mathbf{H}_{PQ}\,\mathbf{G}_Q(E)\,\mathbf{H}_{QP}
+\,|\, A \rangle\;}$$
+</div>
+
+<p>which is Eq.&#8239;(2) of the manuscript, with $\mathbf{H}_{PQ}$ the donor/acceptor coupling
+to the bridge and $\mathbf{G}_Q$ the bridge resolvent at the tunnelling energy.</p>
+
+<div class="warning-box">
+<div class="box-title">The dimensions tell you what is and is not a coupling</div>
+<p>$\mathbf{H}_{PQ}$ is a block of a Hamiltonian, so it carries <strong>energy</strong>.
+$\mathbf{G}_Q$ is the inverse of an energy, so it carries <strong>inverse energy</strong> &#8212;
+which is why every $G_{rs}$ in the paper is quoted in Ha$^{-1}$. The product $VGV$ is an
+energy, as $T_{DA}$ must be.</p>
+<p>So the propagator element carries none of the dimensions of a coupling. A bare
+$G_{rs}$ <em>cannot</em> be a $T_{DA}$, whatever its magnitude, and this is the formal
+content of the manuscript's standing claim that <em>a single element is a descriptor, not a
+coupling</em>. The contact couplings supply the energy; HERMES does not compute them.</p>
+</div>
+
+<h2>3. What &#8220;exact&#8221; bought, and what it cost</h2>
+
+<p>Look again at the result. $E$ appears on the left, inside $\mathbf{G}_Q$, and on the right
+as the eigenvalue. This is no longer a linear eigenvalue problem; it is a
+<em>nonlinear</em> one, and that single fact generates the entire list of conditions in
+Section&#8239;S1.6 of the SI.</p>
+
+<table class="num">
+<tr><th style="width:34%">What you gained</th><th>What it cost</th></tr>
+<tr><td>$Q$ eliminated with no approximation, for any $E$</td>
+    <td>$\mathbf{H}^{\text{eff}}_P$ depends on its own eigenvalue, so it must be solved
+    self-consistently &#8212; and in practice nobody does; $E$ is supplied</td></tr>
+<tr><td>A $2\times2$ problem from an arbitrarily large one</td>
+    <td>The answer depends on the supplied $E$, by orders of magnitude
+    (Section&#8239;5)</td></tr>
+<tr><td>The bridge enters only through one resolvent</td>
+    <td>$\mathbf{G}_Q$ diverges whenever $E$ hits an eigenvalue of $\mathbf{H}_{QQ}$: at
+    resonance the construction is not approximate, it is undefined</td></tr>
+<tr><td>$\mathbf{c}_P$ describes the donor/acceptor amplitudes</td>
+    <td>$\mathbf{c}_P$ is not normalised &#8212; norm leaks into $Q$ (Section&#8239;7)</td></tr>
+<tr><td>No perturbative ordering required</td>
+    <td>&#8220;Exact&#8221; is relative to the model Hamiltonian and to <em>your</em> choice
+    of $P$. Neither is given by nature</td></tr>
+</table>
+
+<div class="concept-box">
+<div class="box-title">The sentence to keep</div>
+<p>Partitioning does not remove approximations; it <strong>relocates</strong> them. They move
+out of the elimination, where they would be invisible, and into two places where they can be
+audited: the choice of $E$, and the choice of $P$. That relocation is the reason the paper
+can state a <em>domain of validity</em> at all.</p>
+</div>
+
+<h2>4. Two faces of the same resolvent</h2>
+
+<p>$\mathbf{G}_Q$ has been written as a matrix inverse. Diagonalise the bridge instead,
+$\mathbf{H}_{QQ}|m\rangle = \varepsilon_m|m\rangle$, and the inverse becomes a sum:</p>
+
+<div class="math-block">
+$$\mathbf{G}_Q(E) = (E\mathbf{I}-\mathbf{H}_{QQ})^{-1}
+= \sum_m \frac{|m\rangle\langle m|}{E-\varepsilon_m}
+\qquad\Longrightarrow\qquad
+T_{DA} = \sum_m \frac{\langle D|\mathbf{H}_{PQ}|m\rangle\,
+\langle m|\mathbf{H}_{QP}|A\rangle}{E-\varepsilon_m}$$
+</div>
+
+<p>This is <strong>exact</strong>. It is a change of basis inside the inverse, not a
+truncation &#8212; nothing was expanded and nothing dropped. Three readings of it matter here.</p>
+
+<h3>It is Larsson's form</h3>
+<p>A second-order interaction mediated by the full molecular-orbital spectrum of the bridge
+is precisely the right-hand sum. &#8220;Second order&#8221; refers to the two powers of
+$\mathbf{H}_{PQ}$, and the exact partitioned result is <em>already</em> exactly second order
+in $\mathbf{H}_{PQ}$, because every higher power has been resummed inside $\mathbf{G}_Q$.
+Larsson's expression is therefore not an approximation to Eq.&#8239;(2) &#8212; it is
+Eq.&#8239;(2), written in the bridge eigenbasis.</p>
+
+<h3>It is the shape of $G_{rs}$</h3>
+<p>Compare the numerator structure with the quantity HERMES actually evaluates:</p>
+<div class="math-block">
+$$G_{rs} = \sum_k \frac{C_{rk}\,C_{sk}}{E_\mathrm{F}-\varepsilon_k}$$
+</div>
+<p>One residue matrix per pole, divided by a denominator, summed. The numerator
+$C_{rk}C_{sk}$ is the $(r,s)$ entry of $\psi_k\psi_k^{\dagger}$ &#8212; the rank-one residue
+of <a href="12_residue_matrix.html">Lesson&#8239;12</a> &#8212; and $|m\rangle\langle m|$ above is the same object for the bridge
+block. The two expressions have identical shape. <span class="trap">They are not identical
+quantities</span>, because the sums run over different manifolds: $m$ over the eigenstates of
+the <em>isolated bridge</em>, $k$ over the eigenstates of the <em>whole computed system</em>.
+Section&#8239;9 is about exactly that gap.</p>
+
+<h3>It says where the coupling comes from</h3>
+<p>Each term is a numerator weight over an energy denominator. A bridge level close to $E$
+contributes strongly; a level far away contributes little. The sum is not dominated by one
+term unless a denominator is small &#8212; which is the benzene observation in the paper, where
+the factors $1/(E_\mathrm{F}-\varepsilon_k)$ lie between 3 and 11 at every level, so the
+coupling is a genuine sum over the $\pi$ manifold rather than one near-singular term.</p>
+
+<h2>5. The Neumann series is a sum over walks</h2>
+
+<p>Split the bridge Hamiltonian into its diagonal and its hopping, $\mathbf{H}_{QQ} =
+\mathbf{D}+\mathbf{W}$, and factor the diagonal part out of the inverse:</p>
+
+<div class="math-block">
+$$\mathbf{G}_Q(E) = \bigl[(E\mathbf{I}-\mathbf{D}) - \mathbf{W}\bigr]^{-1}
+= \sum_{n=0}^{\infty}\Bigl[(E\mathbf{I}-\mathbf{D})^{-1}\mathbf{W}\Bigr]^{n}
+(E\mathbf{I}-\mathbf{D})^{-1}$$
+</div>
+
+<p>Every power of $\mathbf{W}$ is one hop. The term with $n$ powers is a sum over all walks
+of exactly $n$ steps on the graph whose edges are the non-zero elements of
+$\mathbf{H}_{QQ}$, each walk weighted by its hoppings divided by its energy denominators.
+<strong>One matrix inverse has become a sum over paths.</strong></p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; a four-site bridge</div>
+<div class="runlabel">tight binding, $N=4$ bridge sites, $\varepsilon_B=0$, $t=0.05$, $E=-1$ &#8658; $\Delta=-1$</div>
+<table class="num">
+<tr><th>$n$ (hops)</th><th>term in $G_Q(1,4)$</th><th>partial sum</th><th>% of exact</th></tr>
+<tr><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td class="n">2</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr class="hi"><td class="n">3</td><td class="n">1.250000e&#8722;04</td><td class="n">1.250000e&#8722;04</td><td class="n">99.2506</td></tr>
+<tr><td class="n">4</td><td class="n">0</td><td class="n">0 (unchanged)</td><td class="n">99.2506</td></tr>
+<tr><td class="n">5</td><td class="n">9.375000e&#8722;07</td><td class="n">1.259375e&#8722;04</td><td class="n">99.9950</td></tr>
+<tr><td class="n">7</td><td class="n">6.250000e&#8722;09</td><td class="n">1.259438e&#8722;04</td><td class="n">100.0000</td></tr>
+</table>
+<p>The first three terms vanish identically: <strong>you cannot get from site 1 to site 4 in
+fewer than three hops</strong>, so the series cannot begin before $n=N-1$. The even terms
+vanish too, because a walk from one end of a chain to the other takes an odd number of steps.
+The three-hop walk &#8212; the direct traverse &#8212; carries 99.25&#8239;% of the answer; the
+five-hop walks, which double back once, carry the remaining 0.74&#8239;%.</p>
+</div>
+
+<div class="concept-box">
+<div class="box-title">Where this lands: Beratan&#8211;Onuchic, and Psychopompos</div>
+<p>The tunnelling-pathway model is a truncation of this sum. Beratan, Onuchic and Hopfield
+kept a small set of walks &#8212; sequences of covalent, hydrogen-bonded and through-space
+steps, each contributing a multiplicative decay &#8212; and discarded the rest. The paper's
+remark that <em>a single pathway truncates the full propagator, so nearly degenerate routes
+interfere</em> is a statement about this series: the walks are added <em>with sign</em>, and
+dropping some of them loses the cancellations. Psychopompos (<a href="11_psychopompos.html">Lesson&#8239;11</a>) scores individual
+walks on the $G_{rs}$ graph and is in the same family.</p>
+<p><span class="trap">One trap, and the paper is careful about it.</span> These are walks on
+the graph of the Hamiltonian, not trajectories through space. The expansion says the
+amplitude accumulates through chains of matrix elements; it does not say the electron visits
+those atoms in that order. That is why the manuscript insists a large $G_{rs}$ is not
+evidence of a route, and why the siroheme section draws no conclusion about direct versus
+bridged transfer.</p>
+</div>
+
+<h2>6. McConnell, measured against the exact result</h2>
+
+<p>Keep only the first surviving term, $n=N-1$, and specialise: all bridge sites at the same
+energy, so every denominator is the same $\Delta = E-\varepsilon_B$; nearest-neighbour hopping
+only, all equal to $t$. The single $N-1$-hop walk gives</p>
+
+<div class="math-block">
+$$G_Q(1,N) \;\approx\; \frac{t^{\,N-1}}{\Delta^{N}}
+\qquad\Longrightarrow\qquad
+T_{DA} \;\approx\; \frac{v^2}{\Delta}\left(\frac{t}{\Delta}\right)^{N-1}
+\;\propto\; \left(\frac{t}{\Delta}\right)^{N}$$
+</div>
+
+<p>which is McConnell's geometric decay. So it rests on three assumptions, all of them
+visible now: a uniform chain, nearest neighbours only, and $|t|\ll|\Delta|$ so that the
+longer walks are negligible. Here is how good that is.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; exact partitioning vs McConnell</div>
+<div class="runlabel">$\varepsilon_D=\varepsilon_A=-1$, $\varepsilon_B=0$, $v=t=0.05$, $E=\varepsilon_D$ &#8658; $t/\Delta=-0.05$</div>
+<table class="num">
+<tr><th>$N$</th><th>exact $T_{DA}$</th><th>McConnell</th><th>exact / McConnell</th><th>decay per added unit</th></tr>
+<tr><td class="n">1</td><td class="n">&#8722;2.500000e&#8722;03</td><td class="n">&#8722;2.500000e&#8722;03</td><td class="n">1.00000</td><td class="n">&#8212;</td></tr>
+<tr><td class="n">2</td><td class="n">&#43;1.253133e&#8722;04</td><td class="n">&#43;1.250000e&#8722;04</td><td class="n">1.00251</td><td class="n">&#8722;0.05013</td></tr>
+<tr><td class="n">4</td><td class="n">&#43;3.148595e&#8722;07</td><td class="n">&#43;3.125000e&#8722;07</td><td class="n">1.00755</td><td class="n">&#8722;0.05013</td></tr>
+<tr><td class="n">6</td><td class="n">&#43;7.911092e&#8722;10</td><td class="n">&#43;7.812500e&#8722;10</td><td class="n">1.01262</td><td class="n">&#8722;0.05013</td></tr>
+<tr class="hi"><td class="n">8</td><td class="n">&#43;1.987724e&#8722;12</td><td class="n">&#43;1.953125e&#8722;12</td><td class="n">1.01771</td><td class="n">&#8722;0.05013</td></tr>
+</table>
+<p>At $|t/\Delta| = 0.05$ McConnell is good to better than 2&#8239;% out to eight bridge units,
+and the error grows smoothly with $N$ &#8212; each added unit admits more doubling-back walks
+that the single-path formula omits. The measured per-step decay is $-0.05013$ against the
+predicted $t/\Delta = -0.05000$: the extra $0.03$&#8239;% is the back-and-forth walks.</p>
+<p>Note the <strong>sign alternation</strong>. $\Delta<0$ here, so $(t/\Delta)^N$ flips sign
+with every added unit. That is not cosmetic: signs are what make interference possible
+(<a href="12_residue_matrix.html">Lesson&#8239;12</a>, &#167;7), and the paper's benzene result &#8212; a $\sigma$ and a $\pi$ channel
+of opposite sign partially cancelling &#8212; is the same arithmetic.</p>
+</div>
+
+<div class="warning-box">
+<div class="box-title">What happens as $|t/\Delta| \to 1$</div>
+<p>The Neumann series converges only while the spectral radius of
+$(E\mathbf{I}-\mathbf{D})^{-1}\mathbf{W}$ stays below one. Push $E$ towards the bridge levels
+and that radius passes one, the series diverges, and McConnell's formula stops being an
+approximation to anything. The exact partitioned expression survives &#8212; the inverse still
+exists &#8212; right up until $E$ hits an eigenvalue of $\mathbf{H}_{QQ}$, at which point
+nothing survives. This is the <em>&#8220;$E_{\mathrm{tun}}$ within the bridge gap&#8221;</em>
+condition in the SI's table, and the next section measures it.</p>
+</div>
+
+<h2>7. The norm that leaks out of $P$ is the pole strength</h2>
+
+<p>$\mathbf{c}_P$ is an eigenvector of $\mathbf{H}^{\text{eff}}_P$, but it is not a normalised
+state: the full eigenvector is $(\mathbf{c}_P,\mathbf{c}_Q)$, and if that is normalised then
+$\mathbf{c}_P$ alone has norm less than one. How much less is not a detail &#8212; it is a
+quantity met already in two other lessons.</p>
+
+<div class="derivation-box">
+<div class="box-title">Four lines</div>
+<p>From the bottom row, $\mathbf{c}_Q = \mathbf{G}_Q\mathbf{H}_{QP}\mathbf{c}_P$, so the norm
+sitting in $Q$ is</p>
+<div class="math-block">
+$$\langle \mathbf{c}_Q|\mathbf{c}_Q\rangle
+= \mathbf{c}_P^{\dagger}\,\mathbf{H}_{PQ}\,\mathbf{G}_Q^{2}\,\mathbf{H}_{QP}\,\mathbf{c}_P$$
+</div>
+<p>Now differentiate the resolvent: $\partial\mathbf{G}_Q/\partial E = -\mathbf{G}_Q^{2}$, so
+$\partial\boldsymbol{\Sigma}_P/\partial E = -\mathbf{H}_{PQ}\mathbf{G}_Q^{2}\mathbf{H}_{QP}$,
+and the line above <em>is</em> that derivative:</p>
+<div class="math-block">
+$$\langle \mathbf{c}_Q|\mathbf{c}_Q\rangle
+= -\,\mathbf{c}_P^{\dagger}\,\frac{\partial\boldsymbol{\Sigma}_P}{\partial E}\,\mathbf{c}_P$$
+</div>
+<p>Impose $\langle\mathbf{c}_P|\mathbf{c}_P\rangle + \langle\mathbf{c}_Q|\mathbf{c}_Q\rangle = 1$:</p>
+<div class="math-block">
+$$\langle\mathbf{c}_P|\mathbf{c}_P\rangle
+= \left[\,1 - \frac{\partial\Sigma}{\partial E}\,\right]^{-1} \;\equiv\; Z$$
+</div>
+</div>
+
+<p>That is the quasiparticle weight. The same expression, symbol for symbol, as the $Z_k$ in
+the paper's $GW$ equation and the $\gamma_n$ of the Dyson-orbital section &#8212;
+Lesson&#8239;13's pole strength and Lesson&#8239;5's $Z$.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; the identity holds to 10$^{-12}$</div>
+<div class="runlabel">$N=4$, $v=t=0.15$ (strong enough that $Z$ departs from 1 visibly)</div>
+<table class="num">
+<tr><th>quantity</th><th>value</th></tr>
+<tr><td>eigenvalue, full $6\times6$ diagonalisation</td><td class="n">&#8722;1.02242741</td></tr>
+<tr><td>eigenvalue of $\mathbf{H}^{\text{eff}}_P$ at that $E$</td><td class="n">&#8722;1.02242741</td></tr>
+<tr><td>$\|\mathbf{c}_P\|^2$ from the full eigenvector</td><td class="n">0.97778379</td></tr>
+<tr class="hi"><td>$Z=[1-\langle u|\partial\Sigma/\partial E|u\rangle]^{-1}$</td><td class="n">0.97778379</td></tr>
+<tr><td>difference</td><td class="n">1.51e&#8722;12</td></tr>
+</table>
+<p>2.22&#8239;% of the norm has leaked into the bridge, and the self-energy derivative predicts
+it exactly.</p>
+</div>
+
+<div class="concept-box">
+<div class="box-title">This explains a formula the manuscript states without motivating</div>
+<p>The SI gives the self-energy-renormalised coupling as</p>
+<div class="math-block">
+$$T_{DA} = \frac{T_{DA}^{(0)}}{\sqrt{(1-\Sigma'_{aa})(1-\Sigma'_{dd})}}$$
+</div>
+<p>and calls the primes derivatives with respect to energy. With the identity above, those
+two factors are $\sqrt{Z_d}$ and $\sqrt{Z_a}$: <strong>$T_{DA}$ is an off-diagonal element
+between two states that have each lost norm to the bridge, so it carries one square root of
+the weight at each end.</strong> It is the same bookkeeping as a transition amplitude between
+two quasiparticles. Written that way the formula stops looking arbitrary.</p>
+<p>And it says which direction the neglect goes: $Z \le 1$, so dropping the renormalisation
+<em>underestimates</em> $|T_{DA}|$, always. A systematic bias in one direction, not a random
+error &#8212; which is what the SI claims for the dressed-propagator case and is worth
+knowing when an absolute number is wanted.</p>
+</div>
+
+<h2>8. Non-orthogonality, and why the NAO basis is not a convenience</h2>
+
+<p>Everything so far assumed an orthonormal basis. Atomic orbitals are not orthonormal, so
+redo the derivation on the generalised problem $\mathbf{H}\mathbf{c} = E\mathbf{S}\mathbf{c}$.
+The bottom row becomes $(\mathbf{H}_{QP}-E\mathbf{S}_{QP})\mathbf{c}_P +
+(\mathbf{H}_{QQ}-E\mathbf{S}_{QQ})\mathbf{c}_Q = 0$, and eliminating as before:</p>
+
+<div class="math-block">
+$$T_{DA} =
+\bigl(\mathbf{H}_{DB} - E\,\mathbf{S}_{DB}\bigr)\,
+\bigl[\, E\,\mathbf{S}_{BB} - \mathbf{H}_{BB} \,\bigr]^{-1}\,
+\bigl(\mathbf{H}_{BA} - E\,\mathbf{S}_{BA}\bigr)$$
+</div>
+
+<p>Exactly two things changed, and the SI makes a point of saying only two. The resolvent
+picks up $\mathbf{S}_{BB}$ inside the inverse, and each bare coupling $\mathbf{H}$ becomes
+the energy-shifted $\mathbf{H}-E\mathbf{S}$. <strong>There is no extra multiplicative
+renormalisation</strong>, and every $\mathbf{S}$-dependent term vanishes identically when
+$\mathbf{S}=\mathbf{I}$ off the diagonal. The orthonormal expression is therefore the special
+case, not an independent approximation.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; the cost of dropping the $-E\mathbf{S}$ terms</div>
+<div class="runlabel">$N=4$, $E=-0.5$, nearest-neighbour overlap $s$ varied</div>
+<table class="num">
+<tr><th>$s$</th><th>exact, with $\mathbf{H}-E\mathbf{S}$</th><th>naive, $\mathbf{S}$ ignored</th><th>factor low by</th><th>after $\mathbf{S}^{-1/2}$</th></tr>
+<tr><td class="n">0.00</td><td class="n">5.154108e&#8722;06</td><td class="n">5.154108e&#8722;06</td><td class="n">1.0</td><td class="n">5.154108e&#8722;06</td></tr>
+<tr><td class="n">0.05</td><td class="n">4.069507e&#8722;05</td><td class="n">5.154108e&#8722;06</td><td class="n">7.90</td><td class="n">5.757139e&#8722;05</td></tr>
+<tr><td class="n">0.10</td><td class="n">1.814882e&#8722;04</td><td class="n">5.154108e&#8722;06</td><td class="n">35.2</td><td class="n">3.095613e&#8722;04</td></tr>
+<tr class="hi"><td class="n">0.20</td><td class="n">1.646118e&#8722;03</td><td class="n">5.154108e&#8722;06</td><td class="n">319</td><td class="n">3.742845e&#8722;03</td></tr>
+<tr><td class="n">0.30</td><td class="n">9.384164e&#8722;03</td><td class="n">5.154108e&#8722;06</td><td class="n">1821</td><td class="n">3.202962e&#8722;02</td></tr>
+</table>
+<p>Column 3 is what you get by using the orthonormal formula in a non-orthogonal basis. At a
+nearest-neighbour overlap of 0.2 &#8212; unremarkable for a real AO basis &#8212; it is low by a
+factor of 319, and the coupling enters the rate <em>squared</em>, so that is five orders of
+magnitude in $k_{\mathrm{et}}$. This is the effect Priyadarshy, Skourtis, Risser and Beratan
+quantified, and it is why the manuscript calls orthonormality a condition rather than a
+preference.</p>
+</div>
+
+<div class="warning-box">
+<div class="box-title">The last column is the subtle one, and it is not a validation</div>
+<p>Column 5 orthogonalises the whole basis first, $\mathbf{S}^{-1/2}$, then applies the plain
+formula. It does <strong>not</strong> reproduce column 2 &#8212; and it should not. After
+orthogonalisation, &#8220;$D$&#8221; and &#8220;$A$&#8221; are different functions: each has
+been mixed with its neighbours. $T_{DA}$ between them is a different quantity, correctly
+computed. Both columns are right for their own definitions of the two states.</p>
+<p>So orthogonality validates the <em>formula</em> and does not by itself fix the
+<em>assignment</em> of a coupling to an atom pair. That is precisely the SI's caveat, and it
+is why HERMES uses NAOs rather than plain L&#246;wdin orthogonalisation: NAOs are orthonormal
+<em>and</em> atom-centred <em>and</em> tier-separated, so a core orbital cannot pick up
+character on a neighbour. The SI's LiH case is the demonstration &#8212; a Li&#8239;$1s$ to
+H&#8239;$1s$ element of $-0.493$ under symmetric orthogonalisation against $+0.008$ in the NAO
+basis, disagreeing about whether the coupling exists at all. See <a href="02_owso.html">Lesson&#8239;2</a> for the
+three-tier construction that prevents it.</p>
+</div>
+
+<h2>9. Which partition HERMES is actually in</h2>
+
+<p>Here is the gap flagged in Section&#8239;4. Eq.&#8239;(2) needs
+$\mathbf{G}_Q$ &#8212; the resolvent of the <em>isolated bridge</em>, with the donor and
+acceptor removed from the Hamiltonian. What HERMES evaluates is a matrix element of the
+resolvent of the <em>whole computed system</em>. Whether those are the same object depends
+entirely on where the donor and acceptor sit relative to the quantum region, and there are
+three cases.</p>
+
+<div class="pbox">
+<div class="pcard ok">
+<div class="tag">CASE A &#183; EXACT</div>
+<p><strong>D and A outside the computed system.</strong> The calculated molecule <em>is</em>
+the bridge; donor and acceptor are external contacts. Then $G_{rs}$ is precisely the object
+in Eq.&#8239;(2) and the chain $T_{DA}=V_D G_{rs} V_A$ applies without qualification.</p>
+</div>
+<div class="pcard mid">
+<div class="tag">CASE B &#183; A BIAS</div>
+<p><strong>D and A inside, but $r,s$ at the bridge-terminal atoms.</strong> $G_{rs}$ is the
+whole-system propagator. Partitioning relates the two exactly: the bridge block of the full
+resolvent is the isolated-bridge propagator <em>dressed</em> by the donor and acceptor
+self-energies. Same functional form, shifted.</p>
+</div>
+<div class="pcard bad">
+<div class="tag">CASE C &#183; DIFFERENT OBJECT</div>
+<p><strong>$r$ and $s$ are the redox centres themselves.</strong> $G_{rs}$ is not a dressed
+bridge propagator at all. The exact two-level relation reduces the D/A block against the
+bridge, not the bridge against the D/A block &#8212; a change of structure, with no prefactor
+to absorb it. <strong>Siroheme is here.</strong></p>
+</div>
+</div>
+
+<p>Case B's dressing is the manuscript's $\mathbf{G}^{\text{whole}}_{BB}(E) = [\,E\mathbf{I} -
+\mathbf{H}_B - \boldsymbol{\Sigma}_D - \boldsymbol{\Sigma}_A\,]^{-1}$, which is the
+self-energy formula of Section&#8239;7 read in the other direction. Case C has no such
+relation. The numbers below separate them.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; the three cases on one tight-binding model</div>
+<div class="runlabel">$N=4$, $v=t=0.05$, $\varepsilon_D=\varepsilon_A=-1$; full spectrum
+$\{-1.0025,-1.0025,-0.0802,-0.0291,0.0327,0.0816\}$</div>
+<table class="num">
+<tr><th>$E$</th><th colspan="2">case C: redox centres</th><th colspan="2">case B: bridge-terminal</th></tr>
+<tr><th></th><th>$G_{\text{full}}(D,A)\,/\,T_{DA}$</th><th></th>
+    <th>$G_{\text{full}}(B_1,B_N)\,/\,G_Q(B_1,B_N)$</th><th></th></tr>
+<tr><td class="n">&#8722;0.80</td><td class="n">24.23</td><td></td><td class="n">0.9694</td><td></td></tr>
+<tr><td class="n">&#8722;0.70</td><td class="n">10.85</td><td></td><td class="n">0.9765</td><td></td></tr>
+<tr><td class="n">&#8722;0.60</td><td class="n">6.12</td><td></td><td class="n">0.9793</td><td></td></tr>
+<tr><td class="n">&#8722;0.50</td><td class="n">3.92</td><td></td><td class="n">0.9801</td><td></td></tr>
+<tr class="hi"><td class="n">&#8722;0.40</td><td class="n">2.72</td><td></td><td class="n">0.9792</td><td></td></tr>
+</table>
+<p><strong>Case B</strong> sits at 0.969&#8211;0.980 across the whole window: an order-one
+factor, drifting only slightly. That is a bias of the expected size, exactly as the SI
+claims, and a reader who ignored the dressing would be wrong by 2&#8211;3&#8239;%.</p>
+<p><strong>Case C</strong> runs from 2.7 to 24 over the same five energies &#8212; roughly an
+order of magnitude, and <em>varying by a factor of nine across the window</em>. That is the
+operative point: if the discrepancy were constant you could absorb it into $V_DV_A$ and
+relative comparisons would survive. It is not constant, so no prefactor exists that could.
+Hence the manuscript's refusal to read the siroheme Fe&#8211;Fe element as a $T_{DA}$, and its
+fallback to statements that compare $|G_{rs}|$ against $|G_{rs}|$ within one window.</p>
+</div>
+
+<div class="warning-box">
+<div class="box-title">A trap I walked into while generating that table</div>
+<p>The first version of this experiment evaluated everything at $E=\varepsilon_D=-1$, which is
+the tunnelling energy Eq.&#8239;(2) actually wants. The case-C ratio came out as
+$1.6\times10^{5}$ &#8212; five orders of magnitude, which looked like a dramatic result and was
+nothing of the kind.</p>
+<p>The reason is in the spectrum above: the full system has two states at $-1.0025$. At
+$E=-1$ the whole-system resolvent is sitting essentially <em>on its own pole</em>, so the
+ratio was measuring a near-divergence, not a structural difference. And this is not an
+artifact of my toy model &#8212; it is generic. The resonance condition that fixes the
+tunnelling energy puts $E$ at the donor/acceptor level, which is exactly where the full
+system has its donor/acceptor states. <strong>The whole-system resolvent can never be a
+drop-in substitute for the bridge resolvent at the energy the theory wants.</strong> The table
+above is detuned into the gap for that reason, with the distance to the nearest pole reported
+alongside every number.</p>
+</div>
+
+<h3>And the argument matters as much as the partition</h3>
+
+<p>Even in case A, with the partition correct, the answer depends on where you put $E$.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; sweeping $E$ towards a bridge level</div>
+<div class="runlabel">$N=4$, $v=t=0.05$; bridge levels at $\{-0.0809,-0.0309,0.0309,0.0809\}$</div>
+<table class="num">
+<tr><th>$E$</th><th>$\min_m|E-\varepsilon_m|$</th><th>$T_{DA}$</th><th>relative to $E=-1$</th></tr>
+<tr><td class="n">&#8722;1.000</td><td class="n">0.91910</td><td class="n">3.148595e&#8722;07</td><td class="n">1.0&#215;</td></tr>
+<tr><td class="n">&#8722;0.500</td><td class="n">0.41910</td><td class="n">5.154108e&#8722;06</td><td class="n">16.4&#215;</td></tr>
+<tr><td class="n">&#8722;0.300</td><td class="n">0.21910</td><td class="n">4.205214e&#8722;05</td><td class="n">133.6&#215;</td></tr>
+<tr><td class="n">&#8722;0.200</td><td class="n">0.11910</td><td class="n">2.392344e&#8722;04</td><td class="n">759.8&#215;</td></tr>
+<tr class="hi"><td class="n">&#8722;0.100</td><td class="n">0.01910</td><td class="n">1.000000e&#8722;02</td><td class="n">31760&#215;</td></tr>
+</table>
+<p>Same molecule, same geometry, same Hamiltonian, same partition. <strong>Only the argument
+moved, and the coupling changed by four and a half orders of magnitude.</strong></p>
+<p>The second column is the diagnostic the SI asks to be reported alongside any truncated
+coupling: $\min_k |E_\mathrm{F}-\varepsilon_k|$ over the summed window. The paper uses it in
+anger on the rooted TD-DFT results, where the Fe(II) porphyrin's smallest denominator of
+$1.9\times10^{-3}$&#8239;Ha inflates a $0.07$&#8239;Ha$^{-1}$ reader difference into
+$92$&#8239;Ha$^{-1}$ &#8212; the same mechanism as this table, met in a real calculation.</p>
+</div>
+
+<div class="concept-box">
+<div class="box-title">Why &#8220;a very large $|G_{rs}|$&#8221; is bad news, not good news</div>
+<p>Read the two tables together. A coupling that is large <em>because a denominator is
+small</em> is a coupling evaluated near a pole of the resolvent, and near a pole the
+expansion that justifies the whole superexchange picture has already diverged. The
+non-adiabatic limit has also gone: a very large $T_{DA}$ means donor and acceptor are
+strongly mixed, the two parabolas merge, and the golden rule does not apply.</p>
+<p>So the first and fourth conditions in the SI's validity table collapse into one practical
+criterion, and it is counter-intuitive enough to be worth stating twice: <strong>a large
+computed element is an indication that the formalism does not apply, not evidence of strong
+transfer.</strong></p>
+</div>
+
+<h2>10. Traps</h2>
+
+<table class="num">
+<tr><th style="width:30%">Trap</th><th>What is actually true</th></tr>
+<tr><td>&#8220;Partitioning is exact, so the number is right&#8221;</td>
+    <td>Exact relative to the model Hamiltonian, the chosen $P$, and the supplied $E$.
+    Section&#8239;9 shows $E$ alone moving the answer by $10^{4.5}$.</td></tr>
+<tr><td>&#8220;$Q$ is the bridge&#8221;</td>
+    <td>$Q$ is whatever you put in it. The algebra has no idea which atoms are
+    chemically a bridge, and case C above is what happens when the labelling and the
+    algebra disagree.</td></tr>
+<tr><td>&#8220;The walk expansion shows the electron's route&#8221;</td>
+    <td>It is a walk on the graph of the Hamiltonian, not through space. A large element is
+    not evidence of a route.</td></tr>
+<tr><td>&#8220;$\Sigma$ here is the $GW$ self-energy&#8221;</td>
+    <td>Same name and same algebraic role, different origin: this one comes from eliminating
+    basis functions, $\Sigma^{GW}$ from electron&#8211;electron interaction. The manuscript
+    flags the clash in Section&#8239;2.</td></tr>
+<tr><td>&#8220;Larsson's form is second-order perturbation theory&#8221;</td>
+    <td>It is the exact partitioned result in the bridge eigenbasis. The exact result is
+    <em>already</em> exactly second order in $\mathbf{H}_{PQ}$, because the higher powers are
+    resummed inside $\mathbf{G}_Q$.</td></tr>
+<tr><td>&#8220;McConnell descends from L&#246;wdin partitioning&#8221;</td>
+    <td>Logically yes, historically no &#8212; McConnell is 1961, L&#246;wdin's partitioning
+    paper 1962. Say &#8220;is recovered as a limit of&#8221;, not &#8220;derives from&#8221;.</td></tr>
+<tr><td>&#8220;An orthonormal basis makes the atom-pair assignment well defined&#8221;</td>
+    <td>It makes the <em>formula</em> valid. The assignment still depends on which
+    orthonormalisation: &#167;8's last column differs from the correct non-orthogonal answer
+    because the states themselves differ.</td></tr>
+<tr><td>&#8220;$G_{rs}$ is a coupling&#8221;</td>
+    <td>It carries inverse energy. The contact couplings carry the energy and are not computed.
+    Every quantitative claim in the paper is a ratio at fixed contacts.</td></tr>
+</table>
+
+<h2>11. Where this lands in the paper</h2>
+
+<table class="num">
+<tr><th style="width:30%">Place</th><th>What of this lesson is in play</th></tr>
+<tr><td>Introduction, Eq.&#8239;(2) <code>eq:lowdin</code></td>
+    <td>The result derived in &#167;2, cited to Newton's review and now also to
+    L&#246;wdin&#8239;1962 directly. The sentence after it &#8212; every propagator-based method
+    is at root an approximation to this matrix element &#8212; is &#167;5 and &#167;6.</td></tr>
+<tr><td>Theory, <code>sec:grs_theory</code></td>
+    <td>The argument of the propagator, and the distinction between a Fermi level and a
+    tunnelling energy. &#167;9's second table is why that distinction is not pedantry.</td></tr>
+<tr><td>SI &#167;S1.3, <code>eq:tda_VGV</code>, <code>eq:tda_Gdef</code></td>
+    <td>The bridge-mediated form, its dimensional argument, and the Born series
+    <code>eq:tda_born</code> &#8212; which is &#167;5's Neumann series.</td></tr>
+<tr><td>SI &#167;S1.3, <code>eq:tda_selfenergy</code></td>
+    <td>The $\sqrt{(1-\Sigma')}$ renormalisation, explained in &#167;7 as one $\sqrt{Z}$ per
+    end.</td></tr>
+<tr><td>SI &#167;S1.5, <code>eq:tda_nonorth</code></td>
+    <td>&#167;8 in full: exactly two changes, no extra renormalisation, and the LiH case for
+    why NAOs rather than plain L&#246;wdin.</td></tr>
+<tr><td>SI &#167;S1.6, <code>tab:si_tda_validity</code></td>
+    <td>Every row of that table is a cost in &#167;3's right-hand column. The non-adiabatic
+    row and the bridge-gap row are the pair that collapse into one criterion.</td></tr>
+<tr><td>SI &#167;S1.7, <code>eq:tda_dressed</code></td>
+    <td>&#167;9's three cases. The paper's &#8220;both readings are legitimate; what is not
+    legitimate is to leave the partition unstated&#8221; is the conclusion of that section.</td></tr>
+<tr><td>Siroheme, <code>sec:siro_validity</code></td>
+    <td>Case C. Both irons inside the quantum region, so Eq.&#8239;(2) does not apply in the
+    form written, and the tight-binding discrepancy quoted there is &#167;9's first table.</td></tr>
+<tr><td>Benzene, <code>sec:benzene_coupling</code></td>
+    <td>No pole near the argument &#8212; denominators between 3 and 11 &#8212; so the coupling
+    is a genuine sum over the manifold. The counter-example to &#167;9.</td></tr>
+<tr><td>Metals, <code>sec:td_rooted</code></td>
+    <td>The rooted $E_\mathrm{F}$ sits $\omega_1/2$ from a pole it sums over. &#167;9's
+    second table, in a production calculation.</td></tr>
+</table>
+
+<div class="key-box">
+<div class="box-title">Four sentences to take away</div>
+<ol>
+<li>Partitioning eliminates the bridge <em>exactly</em>, and pays for it with an
+energy-dependent effective Hamiltonian &#8212; so the approximations move out of the algebra
+and into two auditable choices, $P$ and $E$.</li>
+<li>Expanding the bridge resolvent in powers of the hopping turns one matrix inverse into a
+signed sum over walks; McConnell keeps the shortest walk, Beratan&#8211;Onuchic keeps a few
+more, and the signs are where interference lives.</li>
+<li>The norm the donor/acceptor block loses to the bridge is exactly the pole strength $Z$,
+which is why the renormalised coupling carries $\sqrt{Z}$ at each end and why neglecting it
+always underestimates.</li>
+<li>HERMES computes a whole-system propagator element, which equals the bridge propagator of
+Eq.&#8239;(2) only when the donor and acceptor lie outside the quantum region &#8212; and the
+siroheme case does not, by a factor that varies across the window and so cannot be absorbed
+into any prefactor.</li>
+</ol>
+</div>
+
+<div class="nav-footer">
+<a href="13_pole_strength.html">&#8592; Lesson 13: Where the Weight Goes</a>
+<a href="15_tunneling_currents.html">Lesson 15: A Flux, Not an Amplitude &#8594;</a>
+</div>
+
+</body>
+</html>

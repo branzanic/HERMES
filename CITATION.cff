@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+title: "HERMES: Hierarchical Electronic Route Mapping via Eigenstate Summation"
+message: "If you use this software, please cite both the software and the accompanying paper."
+type: software
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/branzanic/HERMES"
+abstract: >-
+  Computes the zeroth-order Green's function electronic coupling G_rs for
+  electron transfer in the Natural Atomic Orbital basis, reading Gaussian,
+  ORCA, Turbomole and (Open)Molcas output through a common internal representation,
+  with spectral input from Kohn-Sham, TD-DFT, GW, BSE and CASSCF/CASPT2 Dyson orbitals.
+authors:
+  - family-names: Brânzanic
+    given-names: Adrian M. V.
+    orcid: "https://orcid.org/0000-0002-4166-0131"
+    affiliation: >-
+      "Raluca Ripan" Institute for Research in Chemistry,
+      Babeș-Bolyai University, Cluj-Napoca, Romania
+  - family-names: Ryde
+    given-names: Ulf
+    orcid: "https://orcid.org/0000-0001-7653-8489"
+    affiliation: >-
+      Division of Computational Chemistry, Department of Chemistry,
+      Lund University, Lund, Sweden
+keywords:
+  - electron transfer
+  - electronic coupling
+  - Green's function
+  - natural atomic orbitals
+  - superexchange
+preferred-citation:
+  type: article
+  title: "HERMES: A Cross-Framework Green's Function Analyzer for Electron-Transfer Propagator Elements"
+  authors:
+    - family-names: Brânzanic
+      given-names: Adrian M. V.
+    - family-names: Ryde
+      given-names: Ulf
+  journal: "Journal of Chemical Theory and Computation"
+  year: 2026
+  notes: "Submitted"

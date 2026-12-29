@@ -1,0 +1,72 @@
+$title
+$symmetry c1
+$user-defined bonds    file=coord
+$coord    file=coord
+$optimize
+ internal   off
+ redundant  off
+ cartesian  on
+ global     off
+ basis      off
+$atoms
+h  1,26-36,38,44-46,52-55                                                      \
+   basis =h def2-SVP
+c  2-4,6-11,13-17,19-23,25,39,42-43,47,50-51                                   \
+   basis =c def2-SVP
+n  5,12,18,24,40-41,48-49                                                      \
+   basis =n def2-SVP
+fe 37                                                                          \
+   basis =fe def2-SVP
+$basis    file=basis
+$scfmo    file=mos
+$closed shells
+ a       1-129                                  ( 2 )
+$scfiterlimit    500
+$scfconv   7
+$thize     0.10000000E-04
+$thime        5
+$scfdamp   start=1.000  step=0.050  min=0.100
+$scfintunit
+ unit=30       size=0        file=twoint
+$scfdiis
+$maxcor    500 MiB  per_core
+$scforbitalshift  automatic=.1
+$drvopt
+   cartesian  on
+   basis      off
+   global     off
+   hessian    on
+   dipole     on
+   nuclear polarizability
+$interconversion  off
+   qconv=1.d-7
+   maxiter=25
+$coordinateupdate
+   dqmax=0.3
+   interpolate  on
+   statistics    5
+$forceupdate
+   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
+   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
+$forceinit on
+   diag=default
+$energy    file=energy
+$grad    file=gradient
+$forceapprox    file=forceapprox
+$rundimensions
+   natoms=55
+   nbf(CAO)=646
+   nbf(AO)=607
+$last step     dscf
+$dft
+   functional libxc 401
+   gridsize   m4
+$xctype hybrid-GGA X= 0.20000 (not to be modified here)
+$orbital_max_rnorm 0.60510209064276E-05
+$last SCF energy change = -2702.9107
+$charge from dscf
+         -0.000 (not to be modified here)
+$dipole from dscf
+  x    -0.00272901522369    y     0.57790358388624    z     0.00018287302375    a.u.
+   | dipole | =    1.4689119474  debye
+$end

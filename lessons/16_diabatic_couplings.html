@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 16: A Scalar and a Matrix</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: { ready: () => { MathJax.startup.defaultReady();
+      document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3'); } }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+<style>
+  img { max-width:100%; height:auto; display:block; margin:1.6em auto; border:1px solid var(--border); border-radius:6px; }
+</style><style>
+  dl.gloss { margin: 0.6rem 0 0; }
+  dl.gloss dt { font-weight: 700; color: var(--accent); margin-top: 0.85rem; font-size: 0.95rem; }
+  dl.gloss dt .alt { color: var(--text-muted); font-weight: 400; font-size: 0.85rem; }
+  dl.gloss dd { margin: 0.15rem 0 0 0; color: var(--text); }
+  dl.gloss dd .trap { color: var(--warn); }
+  .gcol { columns: 2; column-gap: 2.2rem; }
+  @media (max-width: 760px) { .gcol { columns: 1; } }
+  .gcol dt { break-after: avoid; } .gcol dd { break-inside: avoid; margin-bottom: 0.2rem; }
+  table.num { border-collapse: collapse; width: 100%; font-size: 0.86rem; margin: 0.9rem 0; }
+  table.num th, table.num td { padding: 0.38rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+  table.num th { font-size: 0.73rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+  table.num td.n { font-family: ui-monospace, 'SF Mono', monospace; text-align: right; }
+  table.num tr.hi td { background: rgba(88,166,255,0.08); }
+  table.num tr.bad td { background: rgba(248,81,73,0.07); }
+  .runlabel { font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--text-muted);
+              text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+  .three { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.7rem; margin: 1.1rem 0; }
+  @media (max-width: 820px) { .three { grid-template-columns: 1fr; } }
+  .three > div { background: var(--surface); border: 1px solid var(--border);
+                 border-radius: 6px; padding: 0.85rem 0.95rem; border-left: 3px solid var(--accent); }
+  .three .tag { font-family: ui-monospace, monospace; font-weight: 700; font-size: 0.74rem;
+                letter-spacing: 0.05em; color: var(--accent); }
+  .three p { font-size: 0.86rem; margin: 0.3rem 0 0; }
+</style>
+</head>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Lesson 16</div>
+  <h1>A Scalar and a Matrix</h1>
+  <div class="subtitle">GMH, CDFT and FODFT get $T_{DA}$ without ever forming the bridge
+  propagator. They are robust, they scale, and two of them will hand you an absolute coupling
+  that HERMES cannot &#8212; at a price that is easy to miss: the answer is one number</div>
+</div>
+
+<div class="key-box">
+<div class="box-title">The short version</div>
+<p>Three ways to reach $T_{DA}$ that never build $\mathbf{G}_Q(E)$:</p>
+<div class="three">
+<div><div class="tag">GMH</div><p>Diagonalise the <em>dipole</em> operator in the two-state
+adiabatic subspace. Works far from resonance, which is where half-the-splitting
+fails.</p></div>
+<div><div class="tag">CDFT</div><p>Impose a Lagrange constraint on the fragment charge to
+build localised states, then read the coupling between them.</p></div>
+<div><div class="tag">FODFT</div><p>Take the matrix element between <em>isolated-fragment</em>
+Kohn&#8211;Sham orbitals. Cheapest of the three.</p></div>
+</div>
+<p>Measured on models where the exact answer is known: GMH tracks it to
+<strong>0.6&#8239;%</strong> while half-the-splitting is off by up to
+<strong>610&#215;</strong>; fragment-orbital coupling is <strong>exact to
+1.000000</strong> for a directly contacting dimer and <strong>identically zero</strong> for
+anything bridge-mediated. All three then share one limitation, and it is the reason this
+family and $G_{rs}$ are complementary rather than competing: <strong>$T_{DA}$ is a scalar.
+There is nowhere in it to put an atom pair.</strong></p>
+</div>
+
+<h2>0. Index of terms</h2>
+
+<div class="concept-box">
+<div class="gcol">
+<dl class="gloss">
+
+<dt>diabatic states <span class="alt">&#183; charge-localised states</span></dt>
+<dd>States in which the electron sits on the donor, or on the acceptor, rather than being
+smeared over both. Not eigenstates. <span class="trap">All three methods are really
+<em>recipes for constructing these</em></span> &#8212; the coupling is a by-product.</dd>
+
+<dt>adiabatic states</dt>
+<dd>The actual eigenstates. Near resonance they are the symmetric and antisymmetric mixtures
+of the diabatic pair, split by $2T_{DA}$.</dd>
+
+<dt>diabatisation</dt>
+<dd>The transformation from adiabatic to diabatic. There is no unique answer, which is why
+there are several methods: each one picks a different property to make diagonal.</dd>
+
+<dt>GMH <span class="alt">&#183; generalized Mulliken&#8211;Hush</span></dt>
+<dd>Diabatisation by diagonalising the dipole-moment operator along the charge-transfer axis.
+Its two-state formula uses only adiabatic quantities &#8212; the gap, the transition dipole,
+and the difference of state dipoles.</dd>
+
+<dt>CDFT <span class="alt">&#183; constrained DFT</span></dt>
+<dd>Diabatisation by constraint: add a Lagrange term that forces a chosen fragment charge, and
+solve self-consistently. The constraint strength is a choice, and &#167;4 shows it
+matters.</dd>
+
+<dt>FODFT <span class="alt">&#183; fragment-orbital DFT, transfer integral</span></dt>
+<dd>Coupling taken as $\langle \varphi_D|\hat H|\varphi_A\rangle$ between orbitals of the
+<em>separately computed</em> fragments. <span class="trap">Sees only direct contact</span>
+&#8212; &#167;3.</dd>
+
+<dt>half-the-splitting <span class="alt">&#183; avoided crossing, $\Delta E/2$</span></dt>
+<dd>The oldest estimate: $T_{DA} = \Delta E/2$ at resonance. Exact there, and
+<em>catastrophically</em> wrong away from it, which is the whole motivation for GMH.</dd>
+
+<dt>spatial decomposition</dt>
+<dd>Splitting a coupling into contributions labelled by atoms or atom pairs. What $G_{rs}$
+provides and what a scalar cannot.</dd>
+
+</dl>
+</div>
+</div>
+
+<h2>1. What these methods are for</h2>
+
+<p>Lessons&#8239;14 and&#8239;15 both went through the bridge propagator: partition, invert,
+and read off a matrix element. This family does not. It goes after the two diabatic states
+directly, and once you have $|D\rangle$ and $|A\rangle$ the coupling is just a matrix element
+between them. No resolvent, no tunnelling energy to argue about, no window.</p>
+
+<p>That is a real advantage, and it comes with a real cost, and the manuscript's word for the
+relationship &#8212; <em>complementary</em> &#8212; is the right one. These methods will give
+you an absolute number in energy units that you can put into a Marcus rate. HERMES will not;
+it reports ratios. In exchange, they give you one number for the whole assembly, and HERMES
+gives you a matrix over atom pairs. Neither is a better version of the other.</p>
+
+<h2>2. GMH, and the failure it was built to fix</h2>
+
+<p>At resonance the two adiabatic states are split by exactly $2T_{DA}$, so $\Delta E/2$ is
+the coupling. Move off resonance &#8212; detune the donor and acceptor site energies by
+$\Delta\varepsilon$ &#8212; and the splitting becomes
+$\Delta E = \sqrt{\Delta\varepsilon^{2} + 4T_{DA}^{2}}$, which is dominated by the detuning
+as soon as $\Delta\varepsilon$ exceeds the coupling. For long-range transfer $T_{DA}$ is tiny,
+so that happens almost immediately.</p>
+
+<p>GMH removes the detuning by diabatising on the dipole instead of the energy. Its two-state
+expression uses adiabatic quantities only:</p>
+
+<div class="math-block">
+$$T_{DA} \;=\; \frac{\bigl|\mu_{12}\bigr|\,\Delta E_{12}}
+{\sqrt{\bigl(\mu_{11}-\mu_{22}\bigr)^{2} + 4\mu_{12}^{2}}}$$
+</div>
+
+<p>with $\mu_{12}$ the transition dipole between the two adiabatic states and
+$\mu_{11},\mu_{22}$ their own dipole moments. The denominator is the diabatic dipole
+difference, reconstructed from adiabatic data &#8212; and it is what divides the detuning
+back out.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; detuning a D&#8211;B$_3$&#8211;A chain</div>
+<div class="runlabel">$t = v = 0.08$, donor and acceptor pulled apart by $\Delta\varepsilon$;
+reference is the off-diagonal of the exact L&#246;wdin 2&#215;2</div>
+<table class="num">
+<tr><th>$\Delta\varepsilon$</th><th>exact $T_{DA}$</th><th>$\Delta E/2$</th><th>GMH</th>
+    <th>$\Delta E/2$ error</th><th>GMH error</th></tr>
+<tr><td class="n">0.000</td><td class="n">4.069786e&#8722;05</td><td class="n">4.043739e&#8722;05</td><td class="n">4.043739e&#8722;05</td><td class="n">0.99&#215;</td><td class="n">0.9936&#215;</td></tr>
+<tr class="bad"><td class="n">0.002</td><td class="n">4.069786e&#8722;05</td><td class="n">9.944225e&#8722;04</td><td class="n">4.043755e&#8722;05</td><td class="n">24.4&#215;</td><td class="n">0.9936&#215;</td></tr>
+<tr class="bad"><td class="n">0.010</td><td class="n">4.069784e&#8722;05</td><td class="n">4.968164e&#8722;03</td><td class="n">4.044138e&#8722;05</td><td class="n">122&#215;</td><td class="n">0.9937&#215;</td></tr>
+<tr class="bad"><td class="n">0.050</td><td class="n">4.069737e&#8722;05</td><td class="n">2.483993e&#8722;02</td><td class="n">4.053732e&#8722;05</td><td class="n">610&#215;</td><td class="n">0.9961&#215;</td></tr>
+</table>
+<p>A detuning of $0.002$ &#8212; fifty times smaller than the hopping, and utterly
+unremarkable &#8212; already makes half-the-splitting <strong>24&#215; too large</strong>. By
+$0.05$ it is <strong>610&#215;</strong> too large. GMH sits at $0.994$&#8211;$0.996$ of the
+exact value across the whole range, a steady $0.4$&#8211;$0.6\%$ underestimate.</p>
+<p>That residual is not noise: it is the gap between a strict two-state treatment and a
+reference that keeps the bridge dressing at the evaluation energy. It is the price of
+compressing a seven-site problem into two states, and it is small.</p>
+</div>
+
+<h2>3. Fragment orbitals see contact, not superexchange</h2>
+
+<p>FODFT takes the coupling as the matrix element between orbitals of the separately computed
+fragments. On a bridge-mediated system there is a structural problem: the donor and acceptor
+have no direct matrix element at all.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; fragment coupling against the exact answer</div>
+<table class="num">
+<tr><th>bridge sites</th><th>exact $T_{DA}$</th><th>fragment $\langle D|\hat H|A\rangle$</th><th>ratio</th></tr>
+<tr><td class="n">1</td><td class="n">6.359805e&#8722;03</td><td class="n">0.000000e&#43;00</td><td class="n">0.0000</td></tr>
+<tr><td class="n">2</td><td class="n">5.087241e&#8722;04</td><td class="n">0.000000e&#43;00</td><td class="n">0.0000</td></tr>
+<tr><td class="n">3</td><td class="n">4.069786e&#8722;05</td><td class="n">0.000000e&#43;00</td><td class="n">0.0000</td></tr>
+<tr class="bad"><td class="n">5</td><td class="n">2.604663e&#8722;07</td><td class="n">0.000000e&#43;00</td><td class="n">0.0000</td></tr>
+<tr><td colspan="4" style="border:none;height:0.5rem"></td></tr>
+<tr class="hi"><td>direct dimer, no bridge</td><td class="n">8.000000e&#8722;02</td><td class="n">8.000000e&#8722;02</td><td class="n">1.000000</td></tr>
+</table>
+<p><strong>Identically zero for every bridge length, and exact to 1.000000 for direct
+contact.</strong> That is not a defect, it is a domain: the fragment-orbital transfer
+integral is the right object when donor and acceptor touch, and it is blind to coupling that
+has to pass through something.</p>
+<p>Which is exactly the setting the method was built for. The paper the manuscript cites for
+it is about charge transfer in <em>columnar stacked</em> triphenylenes &#8212; &#960;-stacked
+neighbours in direct contact, where the transfer integral is the physics. Using it on a
+superexchange problem is a category error, not a bad approximation.</p>
+</div>
+
+<h2>4. Constrained diabatisation, and why the constraint strength is not free</h2>
+
+<p>CDFT adds a Lagrange term that forces a chosen fragment charge, then reads the coupling
+between the two constrained states. I implemented a deliberately simplified sketch of this
+&#8212; $\hat H(\lambda) = \hat H + \lambda(\hat P_A - \hat P_D)$, solved for the constrained
+ground state, coupling taken from the overlap-corrected 2&#215;2 &#8212; and the result is
+instructive precisely because it is <em>not</em> uniformly good.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; sweeping the constraint strength</div>
+<div class="runlabel">D&#8211;B$_3$&#8211;A, $t=v=0.08$; exact $T_{DA} = 4.069786$e&#8722;05</div>
+<table class="num">
+<tr><th>$\lambda$</th><th>charge on donor</th><th>$S_{DA}$</th><th>$T_{DA}$ (sketch)</th><th>ratio to exact</th></tr>
+<tr class="hi"><td class="n">0.02</td><td class="n">0.99385</td><td class="n">2.03e&#8722;03</td><td class="n">4.035746e&#8722;05</td><td class="n">0.9916</td></tr>
+<tr><td class="n">0.05</td><td class="n">0.99419</td><td class="n">8.04e&#8722;04</td><td class="n">3.994991e&#8722;05</td><td class="n">0.9816</td></tr>
+<tr><td class="n">0.10</td><td class="n">0.99471</td><td class="n">3.89e&#8722;04</td><td class="n">3.872406e&#8722;05</td><td class="n">0.9515</td></tr>
+<tr><td class="n">0.30</td><td class="n">0.99621</td><td class="n">1.05e&#8722;04</td><td class="n">3.127974e&#8722;05</td><td class="n">0.7686</td></tr>
+<tr class="bad"><td class="n">1.00</td><td class="n">0.99840</td><td class="n">1.28e&#8722;05</td><td class="n">1.275089e&#8722;05</td><td class="n">0.3133</td></tr>
+<tr class="bad"><td class="n">3.00</td><td class="n">0.99960</td><td class="n">6.93e&#8722;07</td><td class="n">2.077952e&#8722;06</td><td class="n">0.0511</td></tr>
+</table>
+<p>Weak constraint, $\lambda = 0.02$: within $0.8\%$. Strong constraint, $\lambda = 3$: low by
+a factor of twenty. And look at the charge column &#8212; it barely moves, from $0.9939$ to
+$0.9996$. <strong>The constraint is buying almost no additional localisation while
+destroying the answer.</strong></p>
+<p>The mechanism is the one Lesson&#8239;15 &#167;2 named: the coupling in a bridge-mediated
+system lives in the <em>exponential tails</em> of the donor and acceptor amplitudes on the
+bridge. Over-constraining crushes those tails &#8212; visible as $S_{DA}$ collapsing by four
+orders of magnitude &#8212; and the coupling goes with them.</p>
+</div>
+
+<div class="warning-box">
+<div class="box-title">What this does and does not say about CDFT</div>
+<p><strong>It is not a result about CDFT.</strong> My sketch omits the part that makes the real
+method work: the Wu&#8211;Van Voorhis expression builds the coupling using the constraint
+potentials and their Lagrange multipliers, not a bare $\langle D|\hat H|A\rangle$, precisely
+so that the answer does not drift with constraint strength. I did not implement that, and
+nothing above should be read as a benchmark of the published method.</p>
+<p>What the table legitimately shows is the <em>shape of the difficulty</em> any
+constraint-based diabatisation has to handle, and why the choice of constraint is a reported
+modelling decision rather than a detail. Treat it as a demonstration of the problem, not a
+measurement of the solution.</p>
+</div>
+
+<h2>5. The limitation all three share</h2>
+
+<p>Whatever diabatisation you choose, the output has the same shape: one number for the whole
+assembly. There is no index in $T_{DA}$ where an atom pair could go.</p>
+
+<div class="example-box">
+<div class="box-title">Measured &#8212; two systems a scalar cannot tell apart</div>
+<div class="runlabel">D &#8594; two parallel two-site branches &#8594; A; $v = 0.08$</div>
+<table class="num">
+<tr><th>system</th><th>upper branch $t_u$</th><th>lower branch $t_\ell$</th><th>$T_{DA}$</th></tr>
+<tr><td>A &#8212; coupling split over two routes</td><td class="n">0.08000</td><td class="n">0.08000</td><td class="n">1.004714e&#8722;03</td></tr>
+<tr class="hi"><td>B &#8212; all of it through one route</td><td class="n">0.15715</td><td class="n">0</td><td class="n">1.004714e&#8722;03</td></tr>
+<tr><td colspan="4">difference in $T_{DA}$: <strong>0.0000&#8239;%</strong></td></tr>
+</table>
+<p>I tuned $t_u$ in system B until the couplings matched, and they match to every digit
+computed. A method that returns $T_{DA}$ returns the same answer for a bridge whose coupling
+runs equally through two routes and for one where a single route carries all of it. The
+question &#8220;which branch?&#8221; is not answered badly &#8212; it is not representable.</p>
+<p>In fairness to the toy: the propagator elements between the bridge sites also differ only
+modestly here, $-6.5163$ against $-6.2481$ on the upper branch, because on a small graph the
+propagator connects everything to everything whether or not a given edge exists. The
+<em>structural</em> point is the robust one: $T_{DA}$ is one number, $G_{rs}$ on the same
+six-site system is fifteen distinct atom pairs. For the dramatic version of this contrast
+see <a href="15_tunneling_currents.html">Lesson 15</a> &#167;5, where two branches carry
+$\mp 4.96\times10^{-4}$ of conserved flux while the total coupling is $2\times10^{-16}$.</p>
+</div>
+
+<div class="concept-box">
+<div class="box-title">Reading the benchmark, and the squaring trap</div>
+<p>The manuscript reports these methods as &#8220;benchmarked to within a factor of two to
+three of high-level reference couplings&#8221;, citing the CDFT/FODFT/FODFTB benchmark study.
+Worth stating what that means downstream, because it is the same arithmetic that caught two
+other sentences in this manuscript: the coupling enters the rate <strong>squared</strong>.</p>
+<table class="num">
+<tr><th></th><th>coupling</th><th>rate</th></tr>
+<tr><td>factor of 2</td><td class="n">2&#215;</td><td class="n">4&#215;</td></tr>
+<tr><td>factor of 3</td><td class="n">3&#215;</td><td class="n">9&#215;</td></tr>
+</table>
+<p>So &#8220;within a factor of two to three&#8221; is a rate uncertain by
+<strong>four to nine</strong>. That is still a genuinely useful level of accuracy for a method
+that runs on systems of real size &#8212; but it is the number to quote if anyone asks what
+the coupling buys in kinetics.</p>
+</div>
+
+<h2>6. Where this family sits relative to $G_{rs}$</h2>
+
+<table class="num">
+<tr><th style="width:24%"></th><th>GMH / CDFT / FODFT</th><th>$G_{rs}$</th></tr>
+<tr><td>target</td><td>$T_{DA}$ directly</td><td>a propagator element</td></tr>
+<tr><td>needs</td><td>two diabatic states</td><td>one converged ground state</td></tr>
+<tr><td>bridge propagator</td><td>never formed</td><td>is the object</td></tr>
+<tr><td>tunnelling energy</td><td>not required</td><td>required, and must be argued for</td></tr>
+<tr><td>output</td><td>a scalar, in energy units</td><td>a matrix over atom pairs, in Ha$^{-1}$</td></tr>
+<tr><td>absolute values</td><td><strong>yes</strong> &#8212; can enter a Marcus rate</td><td>no; ratios only</td></tr>
+<tr><td>spatial resolution</td><td>none</td><td>per atom pair, per orbital channel, per spin</td></tr>
+<tr><td>blind spot</td><td>FODFT: superexchange entirely (&#167;3)</td><td>direction and conservation (Lesson&#8239;15 &#167;6)</td></tr>
+</table>
+
+<p>The two middle rows are the trade in both directions, and it is worth being explicit that
+<strong>this family can do something HERMES cannot</strong>. They produce a coupling in
+energy units that goes straight into a rate expression. HERMES produces a quantity carrying
+inverse energy whose absolute value is not a coupling at all &#8212; the contact couplings
+$V_D$ and $V_A$ are not computed, which is why every quantitative claim in the manuscript is
+a ratio at fixed contacts. So the manuscript's &#8220;complementary&#8221; is doing real
+work: each family is the only one of the two that can answer its own question.</p>
+
+<h2>7. Traps</h2>
+
+<table class="num">
+<tr><th style="width:32%">Trap</th><th>What is actually true</th></tr>
+<tr><td>&#8220;$T_{DA} = \Delta E/2$&#8221;</td>
+    <td>Only at resonance. A detuning of $0.002$ in a model with hopping $0.08$ already makes
+    it $24\times$ too large; at $0.05$, $610\times$.</td></tr>
+<tr><td>&#8220;FODFT is a cheap approximation to the coupling&#8221;</td>
+    <td>For direct contact it is <em>exact</em> (1.000000). For bridge-mediated transfer it is
+    identically zero. It is a different question, not a looser answer.</td></tr>
+<tr><td>&#8220;A stronger charge constraint gives better localisation&#8221;</td>
+    <td>In &#167;4 the donor charge moves from $0.9939$ to $0.9996$ while the coupling falls
+    by $20\times$ &#8212; the constraint destroys the bridge tails that carry the
+    coupling.</td></tr>
+<tr><td>&#8220;Diabatic states are well defined&#8221;</td>
+    <td>They are not unique. Each method diagonalises a different operator &#8212; dipole,
+    constraint potential, fragment identity &#8212; and they agree only when the states are
+    well separated.</td></tr>
+<tr><td>&#8220;Within a factor of 2&#8211;3 is good to a factor of 2&#8211;3&#8221;</td>
+    <td>In the rate it is a factor of 4&#8211;9, because the coupling is squared.</td></tr>
+<tr><td>&#8220;These methods could replace $G_{rs}$&#8221;</td>
+    <td>They return a scalar. &#167;5 shows two systems with identical $T_{DA}$ and different
+    coupling distributions; no diabatisation can separate them.</td></tr>
+<tr><td>&#8220;$G_{rs}$ could replace these methods&#8221;</td>
+    <td>Equally wrong in the other direction: $G_{rs}$ has no absolute scale and cannot be put
+    into a rate.</td></tr>
+</table>
+
+<h2>8. Where this lands in the paper</h2>
+
+<table class="num">
+<tr><th style="width:30%">Place</th><th>What of this lesson is in play</th></tr>
+<tr><td>Introduction, the GMH/CDFT/FODFT paragraph</td>
+    <td>The whole lesson. The paragraph's final clause &#8212; that they yield $T_{DA}$
+    &#8220;without spatial decomposition into atom-pair contributions&#8221; &#8212; is
+    &#167;5, and it is the sentence that sets up the paper's own contribution.</td></tr>
+<tr><td>The same paragraph, &#8220;factor of two to three&#8221;</td>
+    <td>&#167;5's squaring box. Accurate as written for the <em>coupling</em>; if you ever
+    restate it at the rate level it becomes four to nine.</td></tr>
+<tr><td>Theory, <code>sec:theory_marcus</code></td>
+    <td>&#167;6. These methods supply the $|T_{DA}|$ that Marcus leaves undetermined; HERMES
+    supplies its distribution. The two halves of the golden rule, divided differently.</td></tr>
+<tr><td>SI &#167;S1.3, dimensional argument</td>
+    <td>&#167;6's &#8220;absolute values&#8221; row. $VGV$ carries the energy; the contact
+    couplings are what this family effectively bundles in and HERMES leaves out.</td></tr>
+<tr><td><a href="15_tunneling_currents.html">Lesson 15</a> &#167;7</td>
+    <td>Tunnelling currents need diabatic states too &#8212; so they sit on this side of the
+    divide for cost, and on the $G_{rs}$ side for spatial resolution. They are the one method
+    that gets both, and they pay for it.</td></tr>
+<tr><td><a href="14_lowdin_partitioning.html">Lesson 14</a> &#167;3</td>
+    <td>&#167;6's &#8220;tunnelling energy not required&#8221; row. Avoiding the propagator
+    means avoiding the argument $E$, which is the single largest source of ambiguity in the
+    partitioned route.</td></tr>
+</table>
+
+<div class="key-box">
+<div class="box-title">Four sentences to take away</div>
+<ol>
+<li>All three methods are recipes for diabatic states; the coupling is what falls out once you
+have them, and no resolvent is ever built.</li>
+<li>GMH exists because $\Delta E/2$ is the coupling only at resonance &#8212; measured here as
+$610\times$ wrong at a detuning of $0.05$, where GMH stays within $0.6\%$.</li>
+<li>Fragment-orbital coupling is exact for a touching dimer and identically zero through any
+bridge, so it answers a different question rather than answering this one loosely.</li>
+<li>All three return a scalar, and two systems with identical $T_{DA}$ can distribute that
+coupling completely differently &#8212; which is the gap the atom-pair propagator exists to
+fill, and why the manuscript calls the families complementary.</li>
+</ol>
+</div>
+
+<div class="nav-footer">
+<a href="15_tunneling_currents.html">&#8592; Lesson 15: A Flux, Not an Amplitude</a>
+<a href="17_born_series.html">Lesson 17: The Born Series &#8594;</a>
+</div>
+
+</body>
+</html>

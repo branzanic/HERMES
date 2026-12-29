@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6: What a TD-DFT Calculation Actually Contributes</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+    svg: { fontCache: 'global' },
+    startup: {
+      ready: () => {
+        MathJax.startup.defaultReady();
+        document.querySelectorAll('mjx-container svg').forEach(s => s.style.color = '#e6edf3');
+      }
+    }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d2a8ff;
+    --warn: #d29922;
+    --red: #f85149;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .lesson-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header .series {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .lesson-header h1 {
+    font-size: 2rem;
+    margin: 0.3rem 0 0.5rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .lesson-header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 0.6rem;
+    color: var(--accent);
+  }
+  h4 {
+    font-size: 1rem;
+    margin: 1.2rem 0 0.4rem;
+    color: var(--accent3);
+  }
+
+  p { margin: 0.6rem 0; }
+
+  .concept-box, .example-box, .warning-box, .key-box, .derivation-box {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border-left: 4px solid;
+  }
+  .concept-box { background: #161b22; border-color: var(--accent); }
+  .example-box { background: #0d2818; border-color: var(--accent2); }
+  .warning-box { background: #2a1f00; border-color: var(--warn); }
+  .key-box { background: #1a0d2e; border-color: var(--accent3); }
+  .derivation-box { background: #161b22; border-color: var(--text-muted); }
+  .box-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+  .concept-box .box-title { color: var(--accent); }
+  .example-box .box-title { color: var(--accent2); }
+  .warning-box .box-title { color: var(--warn); }
+  .key-box .box-title { color: var(--accent3); }
+  .derivation-box .box-title { color: var(--text-muted); }
+
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    overflow-x: auto;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88em;
+    color: var(--accent2);
+    line-height: 1.5;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { color: var(--text); }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+
+  ul, ol { margin: 0.5rem 0 0.5rem 1.5rem; }
+  li { margin: 0.3rem 0; }
+
+  .figure { text-align: center; margin: 1.5rem 0; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  .nav-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  .nav-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .nav-footer a:hover { text-decoration: underline; }
+
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="lesson-header">
+  <div class="series">HERMES &#183; Lesson 6</div>
+  <h1>What a TD-DFT Calculation Actually Contributes</h1>
+  <div class="subtitle">Kohn&#8211;Sham, Phase&nbsp;I and the rooted substitution &#8212; why two of them share a spectrum, and what breaks when the frontier is degenerate</div>
+</div>
+
+<p>HERMES can evaluate the Green&#8217;s function coupling at five levels of theory: Kohn&#8211;Sham, TD-DFT Phase&nbsp;I, rooted TD-DFT, $GW$, and BSE-rooted. Line them up in a table of frontier energies and something odd happens &#8212; the Kohn&#8211;Sham and Phase&nbsp;I rows come out <em>identical</em>. Same HOMO, same LUMO, same gap, same Fermi level.</p>
+
+<p>That is not a bug, and it is not a coincidence. It follows from what a TD-DFT calculation does and does not produce. This lesson works through it with real numbers from the benzene reference calculation, and ends at a trap that catches symmetric molecules.</p>
+
+<div class="key-box">
+  <div class="box-title">The one-sentence answer</div>
+  <p>A TD-DFT calculation does not give you a new HOMO or a new LUMO. Its ground state <em>is</em> the Kohn&#8211;Sham ground state. What it adds is a ladder of excited-state total energies, and those only become orbital energies if you deliberately promote them &#8212; which is what the rooted substitution does.</p>
+</div>
+
+<h2>1. Two ground states that are the same ground state</h2>
+
+<p>Benzene, B3PW91/def2-SVP, 114 basis functions, 21 occupied orbitals. Two Turbomole directories: one plain ground-state <code>dscf</code> run, one <code>dscf</code>&nbsp;+&nbsp;<code>escf</code> run with <code>$soes a 10</code>. Compare them.</p>
+
+<table>
+<tr><th>quantity</th><th>KS directory</th><th>TD directory</th></tr>
+<tr><td>total energy (Ha)</td><td>&#8722;231.99693929936</td><td>&#8722;231.99693932403</td></tr>
+<tr><td>HOMO, MO&nbsp;21 (Ha)</td><td>&#8722;0.260165497066</td><td>&#8722;0.260165497066</td></tr>
+<tr><td>LUMO, MO&nbsp;22 (Ha)</td><td>&#8722;0.011383563919</td><td>&#8722;0.011383563919</td></tr>
+<tr><td>LUMO (eV)</td><td>&#8722;0.3098</td><td>&#8722;0.3098</td></tr>
+</table>
+
+<p>The orbital eigenvalues are not merely close. Across all 114 orbitals the maximum difference is <strong>0.000&times;10<sup>0</sup>&nbsp;Ha</strong> &#8212; bit-identical. The total energies differ by</p>
+
+<div class="math-block">
+$$\Delta E = -2.467\times10^{-8}\ \text{Ha} = -0.671\ \mu\text{eV}$$
+</div>
+
+<p>which is one SCF re-converging onto the same minimum from a different starting guess. For scale, that is seven orders of magnitude below the smallest physical quantity this system will produce, and ten million times smaller than the 6.77&nbsp;eV gap.</p>
+
+<div class="warning-box">
+  <div class="box-title">A trap in the file tree</div>
+  <p>The <code>mos</code> files of the two directories have <em>different</em> checksums, which looks alarming. They are not different orbitals. Benzene&#8217;s frontier orbitals come in degenerate pairs ($e_{1g}$ occupied, $e_{2u}$ virtual), and any unitary rotation within a degenerate pair is an equally valid eigenvector set. The coefficients differ; the eigenvalues do not. Always compare eigenvalues, not file hashes.</p>
+</div>
+
+<h2>2. So where did $\omega$ come from?</h2>
+
+<p>If the two ground states are the same, the excitation energies must be a difference of something else. They are &#8212; a difference taken <em>inside</em> the TD run, between the excited states and the ground state:</p>
+
+<table>
+<tr><th>state</th><th>total energy (Ha)</th><th>$E(S_i)-E(S_0)$</th><th>reported $\omega_i$</th></tr>
+<tr><td>$S_0$</td><td>&#8722;231.9969393240</td><td>0.0000 eV</td><td>&#8212;</td></tr>
+<tr><td>$S_1$</td><td>&#8722;231.7941329571</td><td>5.5186 eV</td><td>5.5186 eV</td></tr>
+<tr><td>$S_2$</td><td>&#8722;231.7660921250</td><td>6.2817 eV</td><td>6.2817 eV</td></tr>
+<tr><td>$S_3$</td><td>&#8722;231.7279399207</td><td>7.3198 eV</td><td>7.3198 eV</td></tr>
+<tr><td>$S_4$</td><td>&#8722;231.7279375582</td><td>7.3199 eV</td><td>7.3199 eV</td></tr>
+<tr><td>$S_5$</td><td>&#8722;231.7146948833</td><td>7.6803 eV</td><td>7.6803 eV</td></tr>
+</table>
+
+<p>The ladder is reproduced exactly, to $10^{-9}$&nbsp;eV. So $\omega$ <em>is</em> a total-energy difference &#8212; it is just not a difference between two ground-state calculations, which is the only kind that could appear beside Kohn&#8211;Sham in a table of orbital energies.</p>
+
+<div class="concept-box">
+  <div class="box-title">Why this settles the question</div>
+  <p>Everything that distinguishes a TD-DFT calculation lives in states that are <em>not the ground state</em>. A table column headed &#8220;HOMO&#8221; or &#8220;LUMO&#8221; can only report ground-state orbital data, and on that data the TD calculation has nothing of its own to say.</p>
+</div>
+
+<h2>3. Phase&nbsp;I is a window, not an energy treatment</h2>
+
+<p>Phase&nbsp;I keeps the canonical Kohn&#8211;Sham eigenvalues and extends the summation in</p>
+
+<div class="math-block">
+$$G_{rs} = \sum_{k} \frac{C_{rk}\,C_{sk}}{E_\mathrm{F}-\varepsilon_k}$$
+</div>
+
+<p>into the virtual manifold, with the upper edge taken from the excitation manifold: run the sum to the highest virtual appearing in any computed excited state. The Fermi level stays at the ground-state midgap value.</p>
+
+<p>In the HERMES engine, orbital energies are written in exactly three places: the initial load from the checkpoint, the $GW$ substitution (guarded by <code>--qpenergies</code>), and the rooted substitution (guarded by <code>--no-rooted</code>). A Phase&nbsp;I run supplies neither flag, so the energies are the checkpoint values, untouched.</p>
+
+<p>The consequence is testable, and it holds: running a Kohn&#8211;Sham calculation and a Phase&nbsp;I calculation at the <em>same</em> window produces output files that are byte-identical &#8212; same MD5, same Fermi energy to ten digits, same pair list.</p>
+
+<div class="key-box">
+  <div class="box-title">The distinction that does exist</div>
+  <p>Kohn&#8211;Sham and Phase&nbsp;I are separated by their <em>window</em>, and by nothing else. Traditionally a ground-state calculation stops at the HOMO; Phase&nbsp;I runs into the virtuals. Fix both to the same window and they collapse into one calculation.</p>
+</div>
+
+<p>For benzene the difference is large. The occupied-only window gives ortho/meta/para couplings of $+2.037$, $-0.638$, $-1.976$&nbsp;a.u.; extending to LUMO$+$7 gives $+3.855$, $+0.114$, $-4.013$&nbsp;a.u. The meta coupling collapses by a factor of six and drops an order of magnitude below the other two &#8212; the destructive interference that makes meta-linked benzene a poor conductor is a cancellation <em>between</em> occupied and virtual contributions, and a sum over occupied orbitals alone will not reproduce it.</p>
+
+<div class="warning-box">
+  <div class="box-title">Phase&nbsp;I&#8217;s own prescription can truncate the manifold</div>
+  <p>Benzene&#8217;s ten singlet roots involve only MOs 22&#8211;24, i.e. LUMO through LUMO$+$2. Taking the window from the excitation manifold therefore stops five orbitals short of $b_{2g}$ at LUMO$+$7 &#8212; the orbital that closes the $\pi$ system &#8212; and returns a para coupling of $-4.546$ instead of $-4.013$&nbsp;a.u. The low-lying excitations simply do not know about the highest $\pi^*$. This is an argument for fixing the window by orbital <em>character</em> rather than from the excitation list.</p>
+</div>
+
+<h2>4. The rooted substitution: promoting $\omega$ to an orbital energy</h2>
+
+<p>The rooted approach is the operation that moves the excited-state information into the one place $G_{rs}$ can use it. Each virtual in the window is re-anchored on the HOMO and displaced by its own state&#8217;s excitation energy:</p>
+
+<div class="math-block">
+$$\varepsilon_\mathrm{eff}(\text{LUMO}+i) \;=\; \varepsilon_\mathrm{HOMO} + \omega_{i+1}$$
+</div>
+
+<p>For benzene, with $\varepsilon_\mathrm{HOMO}=-7.0795$&nbsp;eV:</p>
+
+<table>
+<tr><th>orbital</th><th>canonical $\varepsilon$</th><th>$\omega$ used</th><th>$\varepsilon_\mathrm{eff}$</th></tr>
+<tr><td>LUMO</td><td>&#8722;0.3098 eV</td><td>$\omega_1$ = 5.5186 eV</td><td>&#8722;1.5608 eV</td></tr>
+<tr><td>LUMO$+$1</td><td>&#8722;0.3098 eV</td><td>$\omega_2$ = 6.2817 eV</td><td>&#8722;0.7978 eV</td></tr>
+<tr><td>LUMO$+$2</td><td>&#8722;0.3098 eV</td><td>$\omega_3$ = 7.3198 eV</td><td>+0.2404 eV</td></tr>
+</table>
+
+<p>This is the row that finally differs from Kohn&#8211;Sham in every column: the LUMO moves to $-1.561$&nbsp;eV, the gap becomes 5.519&nbsp;eV &#8212; which is exactly $\omega_1$, the optical gap &#8212; and $E_\mathrm{F}$ shifts from $-3.695$ to $-4.320$&nbsp;eV.</p>
+
+<div class="concept-box">
+  <div class="box-title">The window is part of the Hamiltonian here</div>
+  <p>At the Kohn&#8211;Sham and $GW$ levels the window merely truncates a sum. At the rooted levels it also sets <em>how many</em> virtuals get re-anchored, and through $\omega_1$ at the LUMO it fixes $E_\mathrm{F}$. Two rooted calculations on the same molecule with different windows are not the same Hamiltonian, and the window must be reported with the result.</p>
+</div>
+
+<h2>5. The degeneracy trap</h2>
+
+<p>Look again at the table above. LUMO and LUMO$+$1 are the $e_{2u}$ pair. They are <em>exactly</em> degenerate &#8212; $-0.3098$ and $-0.3095$&nbsp;eV &#8212; and the rooted substitution hands them $\omega_1$ and $\omega_2$, which are not equal: $^1B_{2u}$ at 5.5186&nbsp;eV and $^1B_{1u}$ at 6.2817&nbsp;eV.</p>
+
+<div class="math-block">
+$$\Delta_{\text{split}} = \omega_2 - \omega_1 = 0.763\ \text{eV}$$
+</div>
+
+<p>A degenerate pair has been split by three quarters of an electronvolt, and <em>which</em> component received which $\omega$ was decided by the arbitrary order in which the eigensolver returned them.</p>
+
+<div class="figure">
+<svg viewBox="0 0 640 250" width="100%" role="img" aria-label="Level diagram comparing Kohn-Sham and rooted virtual energies">
+  <text x="110" y="20" fill="#8b949e" font-size="13" text-anchor="middle" font-family="sans-serif">Kohn&#8211;Sham</text>
+  <text x="380" y="20" fill="#8b949e" font-size="13" text-anchor="middle" font-family="sans-serif">Rooted TD-DFT</text>
+
+  <line x1="40" y1="70" x2="180" y2="70" stroke="#58a6ff" stroke-width="4"/>
+  <text x="192" y="75" fill="#e6edf3" font-size="12" font-family="sans-serif">LUMO, LUMO+1 &#8212; degenerate, &#8722;0.310 eV</text>
+
+  <line x1="310" y1="45" x2="450" y2="45" stroke="#d2a8ff" stroke-width="4"/>
+  <text x="462" y="50" fill="#e6edf3" font-size="12" font-family="sans-serif">LUMO+1, &#8722;0.798 eV</text>
+  <line x1="310" y1="150" x2="450" y2="150" stroke="#d2a8ff" stroke-width="4"/>
+  <text x="462" y="155" fill="#e6edf3" font-size="12" font-family="sans-serif">LUMO, &#8722;1.561 eV</text>
+
+  <line x1="180" y1="70" x2="310" y2="45" stroke="#30363d" stroke-width="1" stroke-dasharray="4 3"/>
+  <line x1="180" y1="70" x2="310" y2="150" stroke="#30363d" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <line x1="290" y1="45" x2="290" y2="150" stroke="#d29922" stroke-width="1"/>
+  <line x1="285" y1="45" x2="295" y2="45" stroke="#d29922" stroke-width="1"/>
+  <line x1="285" y1="150" x2="295" y2="150" stroke="#d29922" stroke-width="1"/>
+  <text x="282" y="102" fill="#d29922" font-size="12" text-anchor="end" font-family="sans-serif">0.763 eV</text>
+
+  <text x="320" y="205" fill="#8b949e" font-size="12" font-family="sans-serif">one degenerate level in, two levels out</text>
+</svg>
+<div class="figure-caption">The rooted substitution lifts an exact degeneracy because it assigns non-degenerate excitation energies to degenerate orbitals.</div>
+</div>
+
+<p>The consequence propagates straight into the coupling. For a $D_{6h}$ molecule, symmetry-equivalent atom pairs must give equal $G_{rs}$. At the levels that leave the degeneracies intact, they do. At the rooted levels they do not:</p>
+
+<table>
+<tr><th>level</th><th>ortho</th><th>meta</th><th>para</th><th>spread within class</th></tr>
+<tr><td>Kohn&#8211;Sham</td><td>+3.855</td><td>+0.114</td><td>&#8722;4.013</td><td>0.002</td></tr>
+<tr><td>TD-DFT Phase&nbsp;I</td><td>+3.855</td><td>+0.114</td><td>&#8722;4.013</td><td>0.002</td></tr>
+<tr><td>Rooted TD-DFT</td><td>+4.639</td><td>&#8722;0.278</td><td>&#8722;4.502</td><td><strong>0.593</strong></td></tr>
+<tr><td>$GW$</td><td>+2.627</td><td>+0.062</td><td>&#8722;2.240</td><td>0.001</td></tr>
+<tr><td>BSE-rooted</td><td>+5.061</td><td>&#8722;0.244</td><td>&#8722;5.141</td><td><strong>0.877</strong></td></tr>
+</table>
+
+<p>The spread at the rooted levels is comparable to the meta coupling itself. Concretely: measured from atom&nbsp;2, the ortho coupling is $+4.335$ through atom&nbsp;4 but $+4.923$ through atom&nbsp;12. Both are equally &#8220;the ortho coupling&#8221;.</p>
+
+<div class="warning-box">
+  <div class="box-title">Practical rule</div>
+  <p>For a molecule with degenerate frontier orbitals, a rooted coupling quoted for one specific atom pair is <strong>not reproducible</strong> &#8212; rerun with a different eigensolver ordering and you may get the other value. Report the mean over the symmetry class together with its spread. The spread is a diagnostic: if it is large, the rooted prescription is straining against a degeneracy. Non-degenerate frontier orbitals do not have this problem.</p>
+</div>
+
+<h2>6. What the Root directories are &#8212; and are not</h2>
+
+<p>The rooted workflow conventionally stores per-state calculations in <code>Root1_</code>, <code>Root2_</code>, &#8230; directories, which invites the assumption that the data for LUMO$+i$ comes from the <code>Root(i+1)</code> calculation. It is worth checking that assumption against the files, because in the benzene tree it does not hold.</p>
+
+<table>
+<tr><th>framework</th><th>state-specific flag</th><th>does it change the output?</th></tr>
+<tr><td>Turbomole</td><td>none &#8212; the Root dirs differ only in <code>$rpacor</code> 1/2/3</td><td>No. <code>$rpacor</code> is the RPA core-memory allocation in MB, not a state selector.</td></tr>
+<tr><td>ORCA</td><td><code>%tddft iroot N</code>, correctly incremented</td><td>No. Without a gradient or relaxed-density request, <code>iroot</code> changes nothing that is printed.</td></tr>
+<tr><td>Gaussian</td><td><code>TD(nstates=10,root=N)</code></td><td>Partly. The excited-state total energy differs and the relaxed density is built &#8212; but the route lacks <code>Density=Current</code>, so the population analysis still uses the SCF density.</td></tr>
+</table>
+
+<p>All three Turbomole Root directories report the same total energy to eleven digits, the same $\omega$ ladder to thirteen decimals, and eigenvalues identical to the ground state.</p>
+
+<div class="key-box">
+  <div class="box-title">Where the state-specificity actually lives</div>
+  <p>It is in the <em>assignment</em> $\omega_i \rightarrow \text{LUMO}+i$, not in the directories. Each virtual receives its own state&#8217;s excitation energy, and that is what makes the rooted row differ from Kohn&#8211;Sham. A single TD output containing all the roots supplies every $\omega$ that is needed; per-root directories would only matter if each carried a genuinely relaxed excited-state density, and using a $\text{Root}_i$ LUMO <em>coefficient</em> in place of the ground-state one would be physically wrong, since the ground-state Kohn&#8211;Sham coefficients are what the sum is built from.</p>
+</div>
+
+<h2>7. Summary</h2>
+
+<table>
+<tr><th>level</th><th>energies used</th><th>window</th><th>distinct spectrum?</th></tr>
+<tr><td>Kohn&#8211;Sham</td><td>canonical $\varepsilon_k$</td><td>occupied, or as chosen</td><td>reference</td></tr>
+<tr><td>TD-DFT Phase&nbsp;I</td><td>canonical $\varepsilon_k$</td><td>from excitation manifold</td><td><strong>no</strong> &#8212; same as KS</td></tr>
+<tr><td>Rooted TD-DFT</td><td>$\varepsilon_\mathrm{HOMO}+\omega_i^{\mathrm{TD}}$</td><td>sets the substitution count</td><td>yes</td></tr>
+<tr><td>$GW$</td><td>$\varepsilon_k^{\mathrm{QP}}$</td><td>truncation only</td><td>yes</td></tr>
+<tr><td>BSE-rooted</td><td>$\varepsilon_\mathrm{HOMO}^{\mathrm{QP}}+\omega_i^{\mathrm{BSE}}$</td><td>sets the substitution count</td><td>yes</td></tr>
+</table>
+
+<ol>
+<li>A TD-DFT calculation leaves the ground state alone. Its total energy and orbital eigenvalues are the Kohn&#8211;Sham ones.</li>
+<li>$\omega$ is a total-energy difference between an excited state and the ground state <em>within the same calculation</em>, not between two calculations.</li>
+<li>Phase&nbsp;I is a prescription for choosing the summation window. At a fixed window it is a Kohn&#8211;Sham calculation, exactly.</li>
+<li>The rooted substitution is what turns $\omega$ into an orbital energy, and it is the first level in the ladder with a genuinely different spectrum.</li>
+<li>On degenerate frontier orbitals the rooted substitution breaks the molecular symmetry. Report class means and spreads, and treat a large spread as a warning.</li>
+<li>Check what the Root directories actually contain before assuming they are state-specific.</li>
+</ol>
+
+<h2>References</h2>
+<ol>
+<li>Runge, E.; Gross, E. K. U. &#8220;Density-Functional Theory for Time-Dependent Systems&#8221;, Phys. Rev. Lett. <strong>52</strong>, 997&#8211;1000 (1984)</li>
+<li>Casida, M. E. &#8220;Time-Dependent Density Functional Response Theory for Molecules&#8221;, in <em>Recent Advances in Density Functional Methods</em>, World Scientific (1995), pp. 155&#8211;192</li>
+<li>Dreuw, A.; Head-Gordon, M. &#8220;Single-Reference ab Initio Methods for the Calculation of Excited States of Large Molecules&#8221;, Chem. Rev. <strong>105</strong>, 4009&#8211;4037 (2005)</li>
+<li>Yoshizawa, K.; Tada, T.; Staykov, A. &#8220;Orbital Views of the Electron Transport in Molecular Devices&#8221;, J. Am. Chem. Soc. <strong>130</strong>, 9406&#8211;9413 (2008)</li>
+<li>Furche, F.; Ahlrichs, R. &#8220;Adiabatic time-dependent density functional methods for excited state properties&#8221;, J. Chem. Phys. <strong>117</strong>, 7433&#8211;7447 (2002)</li>
+</ol>
+
+<!-- ============================================================ -->
+<!-- NAVIGATION -->
+<!-- ============================================================ -->
+<div class="nav-footer">
+<a href="05_gw_quasiparticle.html">&#8592; Lesson 5: Beyond Kohn&#8211;Sham &#8212; $GW$ Quasiparticle Energies</a>
+<span></span>
+</div>
+
+</body>
+</html>
