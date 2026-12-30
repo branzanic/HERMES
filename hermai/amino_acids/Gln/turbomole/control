@@ -1,13 +1,6 @@
 $title
 $symmetry c1
-$user-defined bonds    file=coord
 $coord    file=coord
-$optimize
- internal   off
- redundant  off
- cartesian  on
- global     off
- basis      off
 $atoms
 n  1,7                                                                         \
    basis =n def2-SVP
@@ -18,7 +11,11 @@ o  6,9-10                                                                      \
 h  11-20                                                                       \
    basis =h def2-SVP
 $basis    file=basis
+$scfmo    file=mos
+$closed shells
+ a       1-39                                   ( 2 )
 $scfiterlimit      500
+$scfconv        7
 $thize     0.10000000E-04
 $thime        5
 $scfdamp   start=0.300  step=0.050  min=0.100
@@ -27,49 +24,22 @@ $scfintunit
 $scfdiis
 $maxcor    500 MiB  per_core
 $scforbitalshift  automatic=.1
-$drvopt
-   cartesian  on
-   basis      off
-   global     off
-   hessian    on
-   dipole     on
-   nuclear polarizability
-$interconversion  off
-   qconv=1.d-7
-   maxiter=25
-$coordinateupdate
-   dqmax=0.3
-   interpolate  on
-   statistics    5
-$forceupdate
-   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
-   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
-$forceinit on
-   diag=default
 $energy    file=energy
-$grad    file=gradient
-$forceapprox    file=forceapprox
-$dft
-    functional   libxc 401
-    gridsize   m4
-$scfconv        7
 $rundimensions
    natoms=20
    nbf(CAO)=200
    nbf(AO)=190
+$actual step      force
+$dft
+    functional   libxc 401
+    gridsize   m4
 $xctype hybrid-GGA X= 0.20000 (not to be modified here)
-$last SCF energy change = -.11365807E-06
+$orbital_max_rnorm 0.32534316899068E-04
+$last SCF energy change = -531.18623
 $charge from dscf
          -0.000 (not to be modified here)
 $dipole from dscf
-  x    -0.65392486589781    y     2.33194795883522    z     0.16675919239523    a.u.
-   | dipole | =    6.1704772053  debye
-$optinfo       file=optinfo
-$hessapprox   file=hessapprox
-$scfmo    file=mos
-$closed shells
- a       1-39                                   ( 2 )
-$actual step      force
-$orbital_max_rnorm 0.77514361677205E-04
-$restart force
+  x    -0.64625332917342    y     2.33277075575566    z     0.17877605277817    a.u.
+   | dipole | =    6.1694384806  debye
+$restart  off
 $end

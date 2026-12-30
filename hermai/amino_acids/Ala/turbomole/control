@@ -1,13 +1,7 @@
 $title
+Ala B3PW91/def2-SVP single point at Gaussian-optimized geometry
 $symmetry c1
-$user-defined bonds    file=coord
 $coord    file=coord
-$optimize
- internal   off
- redundant  off
- cartesian  on
- global     off
- basis      off
 $atoms
 n  1                                                                           \
    basis =n def2-SVP
@@ -19,7 +13,10 @@ h  7-13                                                                        \
    basis =h def2-SVP
 $basis    file=basis
 $scfmo    file=mos
+$closed shells
+ a       1-24                                   ( 2 )
 $scfiterlimit      500
+$scfconv        7
 $thize     0.10000000E-04
 $thime        5
 $scfdamp   start=0.300  step=0.050  min=0.100
@@ -28,61 +25,36 @@ $scfintunit
 $scfdiis
 $maxcor    500 MiB  per_core
 $scforbitalshift  automatic=.1
-$drvopt
-   cartesian  on
-   basis      off
-   global     off
-   hessian    on
-   dipole     on
-   nuclear polarizability
-$interconversion  off
-   qconv=1.d-7
-   maxiter=25
-$coordinateupdate
-   dqmax=0.3
-   interpolate  on
-   statistics    5
-$forceupdate
-   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
-   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
-$forceinit on
-   diag=default
 $energy    file=energy
-$grad    file=gradient
-$forceapprox    file=forceapprox
 $dft
     functional   libxc 401
     gridsize   m4
-$scfconv        7
 $rundimensions
    natoms=13
    nbf(CAO)=125
    nbf(AO)=119
+$actual step      force
 $xctype hybrid-GGA X= 0.20000 (not to be modified here)
-$last SCF energy change = -.79204256E-07
+$orbital_max_rnorm 0.66142242106407E-05
+$last SCF energy change = -323.39472
 $charge from dscf
           0.000 (not to be modified here)
 $dipole from force
-  x    -1.41994477296186    y     1.18375685088879    z    -1.09781229389836    a.u.
-   | dipole | =    5.4649234601  debye
-$optinfo       file=optinfo
-$hessapprox   file=hessapprox
-$closed shells
- a       1-24                                   ( 2 )
-$last step     force
-$orbital_max_rnorm 0.63551320540167E-04
+  x    -1.41999586902071    y     1.18550035503882    z    -1.09932149724977    a.u.
+   | dipole | =    5.4694091150  debye
 $dipgrad    file=dipgrad
 $hessian (projected)    file=hessian
 $vibrational normal modes    file=vib_normal_modes
 $vibrational reduced masses
-   4.9619179198   6.5404566147   4.5579948694   5.3448084213   4.9225717234
-   7.5436780542   4.0347970463   1.0849786377   3.0959338879   1.1969204588
-   3.0284232476   2.5172265493   5.7502200287   3.8324146329   4.4106278575
-   3.2760774527   1.5489899718   1.4595087369   1.1497406432   1.3268049955
-   1.7938796631   2.1732027334   2.0311785833   2.3680642918   1.5533552560
-   1.2696876114   1.3484249987   1.0577999029   1.3703813278   1.2260809026
-   1.1039217793  10.3287586505   1.0401275694   1.0834567150   1.1040745839
-   1.1027497816   1.0649995062   1.0529985720   1.0926386722
+   4.2781679989   5.2723017048   7.1860473898   6.8248827631   5.5960688806
+   4.7876836323   4.0151798668   1.0845726199   3.1001722032   1.1943579709
+   3.0500979045   2.5201771055   5.7474749577   3.8369316108   4.4050040400
+   3.2675178654   1.5523506396   1.4670006754   1.1447963663   1.3264403144
+   1.7937267370   2.1776158063   2.0289798442   2.3705417082   1.5551381710
+   1.2689159179   1.3484969505   1.0567458675   1.3578213725   1.2361116510
+   1.1039774740  10.3247252780   1.0402155790   1.0834348684   1.1040320049
+   1.1027421450   1.0650012775   1.0529694500   1.0926856870
 $nvibro       39
 $vibrational spectrum    file=vibspectrum
+$restart  off
 $end

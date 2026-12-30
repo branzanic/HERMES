@@ -1,13 +1,6 @@
 $title
 $symmetry c1
-$user-defined bonds    file=coord
 $coord    file=coord
-$optimize
- internal   off
- redundant  off
- cartesian  on
- global     off
- basis      off
 $atoms
 n  1                                                                           \
    basis =n def2-SVP
@@ -22,6 +15,7 @@ $scfmo    file=mos
 $closed shells
  a       1-35                                   ( 2 )
 $scfiterlimit      500
+$scfconv        7
 $thize     0.10000000E-04
 $thime        5
 $scfdamp   start=0.300  step=0.050  min=0.100
@@ -30,61 +24,22 @@ $scfintunit
 $scfdiis
 $maxcor    500 MiB  per_core
 $scforbitalshift  automatic=.1
-$drvopt
-   cartesian  on
-   basis      off
-   global     off
-   hessian    on
-   dipole     on
-   nuclear polarizability
-$interconversion  off
-   qconv=1.d-7
-   maxiter=25
-$coordinateupdate
-   dqmax=0.3
-   interpolate  on
-   statistics    5
-$forceupdate
-   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
-   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
-$forceinit on
-   diag=default
 $energy    file=energy
-$grad    file=gradient
-$forceapprox    file=forceapprox
-$dft
-    functional   libxc 401
-    gridsize   m4
-$scfconv        7
 $rundimensions
    natoms=16
    nbf(CAO)=170
    nbf(AO)=161
-$last step     force
+$actual step      force
+$dft
+    functional   libxc 401
+    gridsize   m4
 $xctype hybrid-GGA X= 0.20000 (not to be modified here)
-$last SCF energy change = -.24508171E-06
+$orbital_max_rnorm 0.93111941430186E-05
+$last SCF energy change = -511.74892
 $charge from dscf
           0.000 (not to be modified here)
-$dipole from force
-  x    -0.61294561474693    y    -0.36512951798212    z     0.87287989626907    a.u.
-   | dipole | =    2.8654856731  debye
-$optinfo       file=optinfo
-$hessapprox   file=hessapprox
-$orbital_max_rnorm 0.13695009066367E-03
-$dipgrad    file=dipgrad
-$hessian (projected)    file=hessian
-$vibrational normal modes    file=vib_normal_modes
-$vibrational reduced masses
-   9.7976826966   7.3611186246   7.2122899462   7.2539783344   8.8379294053
-   6.9965803883   7.2071834627   5.2865733993   4.5392560645   4.9353095871
-   8.9746600250   2.6755976423   2.4608541096   1.6422348347   2.1844105673
-   1.4400046351   6.9077005274   1.8212568559   4.1203491428   4.9021298982
-   6.5301220020   2.3088103169   2.3617610675   2.1471833528   2.0250682665
-   1.3914375065   1.8765653815   1.2179240932   1.7905470323   2.1484056547
-   1.7765816342   1.7902885176   1.5734773888   1.9865782685   1.5617450096
-   2.2539899340   1.1041487621   1.7952922789   1.1006724806  10.6735175075
-  10.4319013532   1.0673456439   1.0838702059   1.0986647555   1.0651152123
-   1.0528996332   1.0921013368   1.0663502199
-$nvibro       48
-$vibrational spectrum    file=vibspectrum
+$dipole from dscf
+  x    -0.62810991016045    y    -0.37966391334848    z     0.87844925793652    a.u.
+   | dipole | =    2.9095611225  debye
+$restart  off
 $end

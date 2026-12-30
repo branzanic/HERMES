@@ -1,0 +1,371 @@
+
+ dscf (Tarhuna) : TURBOMOLE rev. V7-8-1 compiled 26 Feb 2024 at 17:03:36
+ Copyright (C) 2024 TURBOMOLE GmbH, Karlsruhe
+
+
+    2026-05-05 14:17:13.432 
+
+
+
+                             d s c f - program
+
+                   idea & directorship : reinhart ahlrichs
+                   program development : marco haeser
+                                         michael baer
+                           dft version : oliver treutler
+
+
+                          quantum chemistry group
+                          universitaet  karlsruhe
+                                  germany
+
+
+
+   *-----------------------------------------------------------------------*
+   |                     program will use  1 thread(s)                     |
+   *-----------------------------------------------------------------------*
+
+
+              +--------------------------------------------------+
+              | Atomic coordinate, charge and isotop information |
+              +--------------------------------------------------+
+
+                    atomic coordinates            atom    charge  isotop
+          1.94128149    0.12254306   -0.26694458    n      7.000     0
+          4.67955114   -0.21340298   -0.24282790    c      6.000     0
+          5.61237091   -2.59137558    1.10739644    c      6.000     0
+          4.78492037   -2.69125894    3.63265806    o      8.000     0
+          5.68700753   -0.05728515   -2.96725909    c      6.000     0
+          7.76218178   -0.76268018   -3.56965082    o      8.000     0
+          4.04115824    0.99065483   -4.54454723    o      8.000     0
+          1.31292493    0.83616407    1.40445758    h      1.000     0
+          1.06081091   -1.58210883   -0.47953687    h      1.000     0
+          5.50255138    1.44814427    0.72302050    h      1.000     0
+          7.68480317   -2.71430792    0.91570830    h      1.000     0
+          4.82595577   -4.26853007    0.14814507    h      1.000     0
+          5.87729160   -1.63353395    4.63539958    h      1.000     0
+          2.52771827    1.28880446   -3.48121731    h      1.000     0
+ 
+       center of nuclear mass  :    4.88647616   -0.74932337   -0.92107806
+       center of nuclear charge:    4.83858370   -0.76153970   -0.82984104
+
+              +--------------------------------------------------+
+              |               basis set information              |
+              +--------------------------------------------------+
+
+              we will work with the 1s 3p 5d 7f 9g ... basis set
+              ...i.e. with spherical basis functions...
+
+   type   atoms  prim   cont   basis
+   ---------------------------------------------------------------------------
+    n        1     24     14   def2-SVP   [3s2p1d|7s4p1d]
+    c        3     24     14   def2-SVP   [3s2p1d|7s4p1d]
+    o        3     24     14   def2-SVP   [3s2p1d|7s4p1d]
+    h        7      7      5   def2-SVP   [2s1p|4s1p]
+   ---------------------------------------------------------------------------
+   total:   14    217    133
+   ---------------------------------------------------------------------------
+
+   total number of primitive shells          :   41
+   total number of contracted shells         :   63
+   total number of cartesian basis functions :  140
+   total number of SCF-basis functions       :  133
+
+
+ integral neglect threshold       :  0.24E-10
+ integral storage threshold THIZE :  0.10E-04
+ integral storage threshold THIME :         5
+
+
+ symmetry group of the molecule :   c1 
+
+ the group has the following generators :
+   c1(z)
+
+    1 symmetry operations found
+
+ there are 1 real representations :   a   
+
+ maximum number of shells which are related by symmetry :  1
+
+  
+           ------------------
+           density functional
+           ------------------
+ Libxc version: 6.0.0
+ S. Lehtola, C. Steigemann, M.J.T. Oliveira, and M.A.L. Marques, Software X 7, 1 (2018)
+ M.A.L. Marques, M.J.T. Oliveira, and T. Burnus, Comput. Phys. Commun. 183, 2272 (2012)
+ TURBOMOLE integration by Christof Holzer
+
+ Name of XC-Functional: The original (ACM, B3PW91) hybrid of Becke
+ XC-family: Hybrid GGA
+ XC-kind:   an exchange-correlation functional
+ FLAGS=                         10001111
+ 0th order properties  available
+ 1th order derivatives available
+ 2nd order derivatives available
+ 3rd order derivatives available
+ HF exchange scaling factor =    0.20000
+ [1] A. D. Becke.,  J. Chem. Phys. 98, 5648 (1993)
+ iterations will be done with small grid
+  
+ spherical integration : Lebedev's spherical grid
+ spherical gridsize    :                     4
+    i.e. gridpoints    :                   434
+  maximum batchsize    :                   100
+ value for diffuse not defined
+ radial integration    : Chebyshev 2nd kind (scaling 3)
+ radial gridsize       :                     6
+ integration cells     :                    14
+ partition function    : becke
+ partition sharpness   :                     3
+  
+
+          ------------------------
+          nuclear repulsion energy  :   322.551702507    
+          ------------------------
+
+
+         -----------------
+         -S,T+V- integrals
+         -----------------
+
+ 1e-integrals will be neglected if expon. factor < 0.238712E-11
+ 
+ Difference densities algorithm switched on.
+ The maximal number of linear combinations of
+ difference densities is  20.
+
+ DIIS switched on: error vector is FDS-SDF
+ Max. Iterations for DIIS is     :   4
+ DIIS matrix (see manual) 
+    Scaling factor of diagonals  :  1.200
+    threshold for scaling factor :  0.000
+
+ scf convergence criterion : increment of total energy < .1000000D-06
+                  and increment of one-electron energy < .1000000D-03
+
+ MOs are in ASCII format !
+
+
+    mo occupation :
+   irrep   mo's   occupied
+    a      133       28
+ 
+ number of basis functions   :   133
+ number of occupied orbitals :    28
+ 
+
+ reading orbital data $scfmo  from file mos
+ orbital characterization : expanded
+ virtual MOs provided and orthogonalized by Cholesky decomposition
+
+ automatic virtual orbital shift switched on 
+      shift if e(lumo)-e(homo) < 0.10000000    
+
+
+ dump of DSCF restart information has been disabled !
+
+          Overall gridpoints after grid construction =         37451
+ 
+                                              current damping :  0.300
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+   1  -396.99408642320    -1178.8131701     459.26738112    0.000D+00 0.238D-10
+                            Exc =   -41.598217756822     N = 56.000025079    
+          max. resid. norm for Fia-block=  3.792D-01 for orbital     23a         
+          max. resid. fock norm         =  1.229D+00 for orbital     52a         
+          Delta Eig. =    46.2816589117 eV 
+ 
+                                              current damping :  0.250
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+   2  -398.31140555112    -1182.7393873     461.87627922    0.207D+01 0.156D-10
+                            Exc =   -41.254830670797     N = 55.999968446    
+          Norm of current diis error:  1.2612    
+          max. resid. norm for Fia-block=  1.210D-01 for orbital     25a         
+          max. resid. fock norm         =  2.534D-01 for orbital     77a         
+          Delta Eig. =    19.4828162563 eV 
+ 
+                                              current damping :  0.150
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+   3  -398.49073886121    -1184.3848210     463.34237968    0.794D+00 0.135D-10
+                            Exc =   -41.692904251977     N = 55.999988135    
+          Norm of current diis error: 0.43854    
+          max. resid. norm for Fia-block=  3.984D-02 for orbital     28a         
+          max. resid. fock norm         =  4.785D-02 for orbital     28a         
+          Delta Eig. =     5.9308252806 eV 
+ 
+                                              current damping :  0.200
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+   4  -398.51106891804    -1183.5809787     462.51820728    0.429D+00 0.117D-10
+                            Exc =   -41.553201332557     N = 55.999982038    
+          Norm of current diis error: 0.24410    
+          max. resid. norm for Fia-block=  2.373D-02 for orbital     26a         
+          max. resid. fock norm         =  3.509D-02 for orbital     21a         
+          Delta Eig. =     2.1136162850 eV 
+ 
+                                              current damping :  0.250
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+   5  -398.51743709401    -1183.8005952     462.73145561    0.156D+00 0.113D-10
+                            Exc =   -41.582212158661     N = 55.999985325    
+          Norm of current diis error: 0.11597    
+          max. resid. norm for Fia-block=  9.742D-03 for orbital     25a         
+          max. resid. fock norm         =  1.462D-02 for orbital     25a         
+ mo-orthogonalization: Cholesky decomposition
+          Delta Eig. =     0.8416152824 eV 
+ 
+                                              current damping :  0.100
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+   6  -398.51910638268    -1183.9881097     462.91730081    0.411D-01 0.110D-10
+                            Exc =   -41.603562892478     N = 55.999983957    
+          Norm of current diis error: 0.23945E-01
+          max. resid. norm for Fia-block=  2.108D-03 for orbital     25a         
+          max. resid. fock norm         =  3.195D-03 for orbital    128a         
+          Delta Eig. =     0.2971194950 eV 
+ 
+                                              current damping :  0.150
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+   7  -398.51914585856    -1183.8811336     462.81028520    0.151D-01 0.107D-10
+                            Exc =   -41.596974719023     N = 55.999984948    
+          Norm of current diis error: 0.17356E-01
+          max. resid. norm for Fia-block=  8.845D-04 for orbital     25a         
+          max. resid. fock norm         =  1.470D-03 for orbital    128a         
+          Delta Eig. =     0.1007051595 eV 
+ 
+                                              current damping :  0.200
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+   8  -398.51918101359    -1183.9007479     462.82986437    0.302D-02 0.105D-10
+                            Exc =   -41.597173693076     N = 55.999984454    
+          Norm of current diis error: 0.28139E-02
+          max. resid. norm for Fia-block=  2.260D-04 for orbital     16a         
+          max. resid. fock norm         =  2.774D-04 for orbital     10a         
+          Delta Eig. =     0.0250399550 eV 
+ 
+                                              current damping :  0.100
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+   9  -398.51918163363    -1183.9187645     462.84788034    0.912D-03 0.103D-10
+                            Exc =   -41.598903155093     N = 55.999984516    
+          Norm of current diis error: 0.15790E-02
+          max. resid. norm for Fia-block=  1.343D-04 for orbital     25a         
+          max. resid. fock norm         =  1.912D-04 for orbital     10a         
+          Delta Eig. =     0.0159640216 eV 
+ 
+                                              current damping :  0.150
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+  10  -398.51918188625    -1183.9137015     462.84281707    0.267D-03 0.101D-10
+                            Exc =   -41.598333613146     N = 55.999984467    
+          Norm of current diis error: 0.84224E-03
+          max. resid. norm for Fia-block=  5.838D-05 for orbital     25a         
+          max. resid. fock norm         =  8.767D-05 for orbital     21a         
+ mo-orthogonalization: Cholesky decomposition
+          Delta Eig. =     0.0051745825 eV 
+ 
+                                              current damping :  0.100
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+  11  -398.51918197519    -1183.9130525     462.84216806    0.597D-04 0.992D-11
+                            Exc =   -41.598346480549     N = 55.999984480    
+          Norm of current diis error: 0.17600E-03
+          max. resid. norm for Fia-block=  1.177D-05 for orbital     21a         
+          max. resid. fock norm         =  2.017D-05 for orbital     28a         
+          Delta Eig. =     0.0011987012 eV 
+
+ ENERGY CONVERGED !
+
+ Evaluating v_xc on big grid 
+          Overall gridpoints after grid construction =        136138
+ 
+                                              current damping :  0.150
+ ITERATION  ENERGY          1e-ENERGY        2e-ENERGY     NORM[dD(SAO)]  TOL
+  12  -398.51917012895    -1183.9134163     462.84254368    0.287D-04 0.978D-11
+                            Exc =   -41.598334553796     N = 55.999987894    
+          max. resid. norm for Fia-block=  1.304D-05 for orbital     14a         
+          max. resid. fock norm         =  1.753D-05 for orbital     28a         
+
+ convergence criteria satisfied after    12 iterations
+
+
+                  ------------------------------------------ 
+                 |  total energy      =   -398.51917012895  |
+                  ------------------------------------------ 
+                 :  kinetic energy    =    395.20847332363  :
+                 :  potential energy  =   -793.72764345258  :
+                 :  virial theorem    =      1.99169250301  :
+                 :  wavefunction norm =      1.00000000000  :
+                  .......................................... 
+
+
+ <geterg> : there is no data group $energy 
+
+
+ <skperg> : $end is missing 
+
+
+ orbitals $scfmo  will be written to file mos
+
+    irrep                 24a         25a         26a         27a         28a   
+ eigenvalues H         -0.34538    -0.31287    -0.31199    -0.29552    -0.25832
+            eV          -9.3982     -8.5136     -8.4898     -8.0415     -7.0293
+ occupation              2.0000      2.0000      2.0000      2.0000      2.0000
+
+    irrep                 29a         30a         31a         32a         33a   
+ eigenvalues H          0.00612     0.04339     0.06616     0.08338     0.10587
+            eV           0.1664      1.1806      1.8003      2.2689      2.8809
+ 
+ 
+ 
+ 
+ ==============================================================================
+                           electrostatic moments
+ ==============================================================================
+
+ reference point for electrostatic moments:    0.00000   0.00000   0.00000
+
+ 
+              nuc           elec       ->  total
+ ------------------------------------------------------------------------------
+                          charge      
+ ------------------------------------------------------------------------------
+          56.000000     -56.000000       0.000000
+ 
+ ------------------------------------------------------------------------------
+                       dipole moment  
+ ------------------------------------------------------------------------------
+   x     270.960687    -271.859485      -0.898798
+   y     -42.646223      42.937326       0.291103
+   z     -46.471098      47.959751       1.488653
+ 
+   | dipole moment | =     1.7631 a.u. =     4.4815 debye 
+ 
+ ------------------------------------------------------------------------------
+                     quadrupole moment
+ ------------------------------------------------------------------------------
+  xx    1493.042021   -1532.158191     -39.116170
+  yy     146.353665    -177.267339     -30.913673
+  zz     470.961984    -507.538559     -36.576575
+  xy    -252.310520     254.512064       2.201544
+  xz    -272.426209     284.908164      12.481955
+  yz    -120.760752     123.283146       2.522394
+ 
+     1/3  trace=     -35.535473
+     anisotropy=      23.535608
+ 
+ ==============================================================================
+ 
+HOMO-LUMO Separation
+ HOMO         :   -0.25831819 H =     -7.02920 eV
+ LUMO         :    0.00611614 H =     +0.16643 eV
+ HOMO-LUMO gap:    0.26443433 H =     +7.19563 eV
+ 
+ ==============================================================================
+
+
+    ------------------------------------------------------------------------
+         total  cpu-time :   8.72 seconds
+         total wall-time :   8.75 seconds
+    ------------------------------------------------------------------------
+
+   ****  dscf : all done  ****
+
+
+    2026-05-05 14:17:22.179 
+
+ dscf ended normally

@@ -1,13 +1,6 @@
 $title
 $symmetry c1
-$user-defined bonds    file=coord
 $coord    file=coord
-$optimize
- internal   off
- redundant  off
- cartesian  on
- global     off
- basis      off
 $atoms
 n  1                                                                           \
    basis =n def2-SVP
@@ -22,6 +15,7 @@ $scfmo    file=mos
 $closed shells
  a       1-35                                   ( 2 )
 $scfiterlimit      500
+$scfconv        7
 $thize     0.10000000E-04
 $thime        5
 $scfdamp   start=0.300  step=0.050  min=0.100
@@ -30,60 +24,37 @@ $scfintunit
 $scfdiis
 $maxcor    500 MiB  per_core
 $scforbitalshift  automatic=.1
-$drvopt
-   cartesian  on
-   basis      off
-   global     off
-   hessian    on
-   dipole     on
-   nuclear polarizability
-$interconversion  off
-   qconv=1.d-7
-   maxiter=25
-$coordinateupdate
-   dqmax=0.3
-   interpolate  on
-   statistics    5
-$forceupdate
-   ahlrichs numgeo=0  mingeo=3 maxgeo=4 modus=<g|dq> dynamic fail=0.3
-   threig=0.005  reseig=0.005  thrbig=3.0  scale=1.00  damping=0.0
-$forceinit on
-   diag=default
 $energy    file=energy
-$grad    file=gradient
-$forceapprox    file=forceapprox
-$dft
-    functional   libxc 401
-    gridsize   m4
-$scfconv        7
 $rundimensions
    natoms=15
    nbf(CAO)=165
    nbf(AO)=156
-$last step     force
+$actual step      force
+$dft
+    functional   libxc 401
+    gridsize   m4
 $xctype hybrid-GGA X= 0.20000 (not to be modified here)
-$last SCF energy change = -.13607166E-06
+$orbital_max_rnorm 0.16181815280048E-04
+$last SCF energy change = -511.22219
 $charge from dscf
          -1.000 (not to be modified here)
 $dipole from force
-  x    -7.39432976769763    y     0.84470536460951    z     0.54458347891965    a.u.
-   | dipole | =   18.9674673789  debye
-$optinfo       file=optinfo
-$hessapprox   file=hessapprox
-$orbital_max_rnorm 0.84986425497678E-04
+  x    -7.40083566076521    y     0.86127896504323    z     0.53831816321527    a.u.
+   | dipole | =   18.9875096089  debye
 $dipgrad    file=dipgrad
 $hessian (projected)    file=hessian
 $vibrational normal modes    file=vib_normal_modes
 $vibrational reduced masses
-  10.4150862064  10.3256113791   9.8744223540   6.9472430036   8.9697467701
-   5.9664865352  10.1603146781  12.6723891533   3.3625323951   1.0813267671
-   4.9635161177   6.1629683924   4.3520093956   5.4831293152   3.3809034913
-   5.0772493112   3.3041995909   5.1192265859   4.3697888417   3.6831735258
-   5.8826592057   3.8825842596   2.1220159343   2.2202823485   1.8918896322
-   1.5526171283   1.7320638695   1.9096570646   1.6106225834   1.0732171822
-   1.3860219341   1.8862536098   1.5187045397   3.6820239838   1.1859357138
-   2.4669919021   1.0766089557   1.2968649553   6.2790234781   3.0161174171
-   1.0836767975   1.0686337294   1.0966954779   1.0536688949   1.0853433982
+   9.0810306235   7.9032684204  10.4331891658   9.0050193905   7.0566074368
+   7.5806343460  10.1850043635  12.6281635560   3.3438368270   1.0727492980
+   5.1658319257   6.0679497464   4.4113418054   5.4632879606   3.3673774271
+   5.0809766283   3.2981509097   5.1356942588   4.3283302529   3.6800075675
+   5.8705040292   3.8661198801   2.1195511885   2.2212922153   1.8988160798
+   1.5481288182   1.7370474931   1.9887051784   1.5665070082   1.0719173451
+   1.3885547896   1.8689628778   1.5128056509   3.6707525686   1.1869324004
+   2.4787756413   1.0766773321   1.2944893477   6.2877594058   3.0912878800
+   1.0837041843   1.0686586371   1.0966708975   1.0535708701   1.0854504170
 $nvibro       45
 $vibrational spectrum    file=vibspectrum
+$restart  off
 $end
